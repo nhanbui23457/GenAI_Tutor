@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "python": "3.12.14",
+  "checks_passed": 21,
+  "checks": [
+    "expected_partial_coverage",
+    "no_outline_as_rag_content",
+    "source_is_notebooklm_not_pdf",
+    "no_embedding_or_verified_claim",
+    "context_not_forced_to_wrong_ku",
+    "content_hashes_match",
+    "deterministic_build",
+    "reject_modified_prepared_text",
+    "reject_wrong_source_checksum",
+    "reject_wrong_ku",
+    "reject_unknown_lesson",
+    "reject_out_of_scope_series",
+    "reject_impossible_pdf_page",
+    "reject_cross_lesson_pdf",
+    "reject_outline_disguised_as_question",
+    "reject_duplicate_unit",
+    "unicode_normalization_preserves_vietnamese",
+    "sentence_boundaries_preserved",
+    "reject_unsplittable_sentence",
+    "prepare_rejects_archive_checksum_mismatch",
+    "prepare_rejects_shifted_docx_locator"
+  ],
+  "coverage": [
+    {
+      "lesson_code": "A1-B1",
+      "selected_units": 8,
+      "exported_chunks": 5,
+      "deferred_units": 3,
+      "complete_lesson": false
+    },
+    {
+      "lesson_code": "A2-B1",
+      "selected_units": 2,
+      "exported_chunks": 0,
+      "deferred_units": 2,
+      "complete_lesson": false
+    },
+    {
+      "lesson_code": "F1-B1",
+      "selected_units": 2,
+      "exported_chunks": 1,
+      "deferred_units": 1,
+      "complete_lesson": false
+    }
+  ],
+  "execution_date": "2026-10-04",
+  "scope": "Local NotebookLM pilot only; no database or network access in pipeline",
+  "script_sha256": {
+    "backend/scripts/prepare_corpus.py": "ccd8fe1d41103aca186ebc695a0734652a89a76359e444e3743f0fcb2bb3a24f",
+    "backend/scripts/build_rag_dataset.py": "ff842bab00bc0c20419665e3317baba45013235391b37c10738445b741637f95"
+  },
+  "output_sha256": {
+    "NotebookLM_Cleaned.json": "e857f12eb10c70c32afc7b52162fdac37a78da84c6c9af79b55d85a8431a21b2",
+    "Dataset_Cleaned.json": "32db79bde231bd50ae7b3efec3494a4a50d292855c4813071cc51212448a4d24",
+    "Dataset_Cleaned.md": "1939452a76cc904730c8e8d153c249a3cd65b601855bbeeb34a79dfa696eba09",
+    "review_report.json": "5d2f61427ccfdc76d599e6683103df6cba620f174e54e7e6b8ecbb13d961cafd"
+  },
+  "additional_checks": {
+    "pipeline_run_on_supplied_archive": "passed; 5 source files verified",
+    "repeat_run_byte_identical": true,
+    "python_syntax": "passed",
+    "erd_matches_migration": {
+      "tables": 20,
+      "foreign_keys": 35
+    },
+    "existing_tracked_files_changed": false
+  },
+  "limitations": [
+    "PDF reference checks are source/page checks from visual audit, not OCR or a new transcript.",
+    "The 21 checks were executed in an in-memory validation harness; no separate test runner file was added.",
+    "No live Supabase catalogue, DB import, embedding, retrieval or backend API tests were performed in this implementation."
+  ]
+}

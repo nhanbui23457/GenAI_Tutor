@@ -1,0 +1,11 @@
+# Keep source bytes consistent with the RAG pilot checksums.
+backend/scripts/prepare_corpus.py text eol=lf
+backend/scripts/build_rag_dataset.py text eol=lf
+backend/rag/pilot/source_manifest.json text eol=lf
+backend/rag/pilot/selection.json text eol=lf
+
+# Preserve the original Windows line endings of generated pilot artifacts.
+backend/rag/pilot/NotebookLM_Cleaned.json text eol=crlf
+backend/rag/pilot/Dataset_Cleaned.json text eol=crlf
+backend/rag/pilot/Dataset_Cleaned.md text eol=crlf
+backend/rag/pilot/review_report.json text eol=crlf
