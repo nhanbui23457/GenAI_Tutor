@@ -18,3 +18,9 @@ out/
 *.db
 *.sqlite3
 chroma_data/
+
+# Backend local files
+backend/.env
+backend/.venv/
+**/__pycache__/
+*.pyc
