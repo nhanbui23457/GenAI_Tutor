@@ -1,16 +1,105 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
+
 import Home from './pages/Home'
-import About from './pages/About'
+import LessonList from './pages/LessonList'
+import LessonKnowledge from './pages/LessonKnowledge'
+import LessonExercise from './pages/LessonExercise'
+import QuestionManager from './pages/QuestionManager'
+import ExerciseResult from './pages/ExerciseResult'
+import LessonManager from './pages/LessonManager'
+import LearningProgress from './pages/LearningProgress'
+import Profile from './pages/Profile'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import AITutor from './pages/AITutor'
+import StudentManager from './pages/StudentManager'
+import AdminDashboard from './pages/AdminDashboard'
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Các trang sử dụng giao diện chung */}
         <Route element={<MainLayout />}>
+          {/* Trang chủ */}
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
+
+          {/* Dashboard Giáo viên/Admin */}
+          <Route
+            path="/admin"
+            element={<AdminDashboard />}
+          />
+
+          {/* Danh sách chủ đề theo lớp */}
+          <Route
+            path="/lessons/:grade"
+            element={<LessonList />}
+          />
+
+          {/* Nội dung bài học */}
+          <Route
+            path="/lessons/computer-parts"
+            element={<LessonKnowledge />}
+          />
+
+          {/* Bài tập */}
+          <Route
+            path="/lessons/computer-parts/exercise"
+            element={<LessonExercise />}
+          />
+
+          {/* Kết quả bài tập */}
+          <Route
+            path="/lessons/computer-parts/result"
+            element={<ExerciseResult />}
+          />
+
+          {/* Tiến độ học tập */}
+          <Route
+            path="/progress"
+            element={<LearningProgress />}
+          />
+
+          {/* Hồ sơ cá nhân */}
+          <Route
+            path="/profile"
+            element={<Profile />}
+          />
+
+          {/* Gia sư AI */}
+          <Route
+            path="/ai-tutor"
+            element={<AITutor />}
+          />
+
+          {/* Ba trang quản lý hiện có */}
+          <Route
+            path="/students"
+            element={<StudentManager />}
+          />
+
+          <Route
+            path="/admin/questions"
+            element={<QuestionManager />}
+          />
+
+          <Route
+            path="/admin/lessons"
+            element={<LessonManager />}
+          />
         </Route>
+
+        {/* Đăng nhập và đăng ký */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
       </Routes>
     </BrowserRouter>
   )

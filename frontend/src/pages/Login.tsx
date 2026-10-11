@@ -1,0 +1,104 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+export default function Login() {
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+
+    if (!email.trim() || !password) {
+      setError('Vui lòng nhập đầy đủ email và mật khẩu.')
+      return
+    }
+
+    // Giao diện demo: chưa xác thực với backend
+    navigate('/')
+  }
+
+  return (
+    <main className="flex min-h-[75vh] items-center justify-center bg-[#F3F7FE] px-4 py-10">
+      <section className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-[#D8E5F7] bg-white shadow-sm md:grid-cols-2">
+        <div className="flex flex-col justify-center bg-[#EAF2FF] p-8 sm:p-10">
+          <div className="text-6xl">🤖</div>
+          <p className="mt-6 font-extrabold uppercase tracking-wider text-[#2465DE]">GenAI Tutor</p>
+          <h1 className="mt-3 text-3xl font-black leading-tight text-[#193456] sm:text-4xl">
+            Chào mừng em quay trở lại!
+          </h1>
+          <p className="mt-4 leading-7 text-[#5A7192]">
+            Đăng nhập để tiếp tục hành trình khám phá thế giới Tin học cùng gia sư AI nhé.
+          </p>
+          <div className="mt-8 rounded-2xl bg-white p-4 font-semibold text-[#193456]">
+            ⭐ Học tập · 🎯 Luyện tập · 🏆 Chinh phục thử thách
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-7 sm:p-10">
+          <h2 className="text-2xl font-black text-[#193456]">Đăng nhập</h2>
+          <p className="mt-2 text-sm text-[#5A7192]">Nhập thông tin tài khoản của em.</p>
+
+          {error && (
+            <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+              {error}
+            </p>
+          )}
+
+          <label className="mt-6 block">
+            <span className="mb-2 block text-sm font-bold text-[#193456]">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 outline-none focus:border-[#2465DE] focus:ring-2 focus:ring-[#2465DE]/20"
+            />
+          </label>
+
+          <label className="mt-4 block">
+            <span className="mb-2 block text-sm font-bold text-[#193456]">Mật khẩu</span>
+            <input
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Nhập mật khẩu"
+              className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 outline-none focus:border-[#2465DE] focus:ring-2 focus:ring-[#2465DE]/20"
+            />
+          </label>
+
+          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-[#5A7192]">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+              className="accent-[#2465DE]"
+            />
+            Hiện mật khẩu
+          </label>
+
+          <button
+            type="submit"
+            className="mt-6 w-full rounded-xl bg-[#2465DE] px-5 py-3.5 font-extrabold text-white hover:bg-blue-700"
+          >
+            Đăng nhập
+          </button>
+
+          <p className="mt-6 text-center text-sm text-[#5A7192]">
+            Chưa có tài khoản?{' '}
+            <Link to="/register" className="font-extrabold text-[#2465DE] hover:underline">
+              Đăng ký ngay
+            </Link>
+          </p>
+        </form>
+      </section>
+    </main>
+  )
+}
