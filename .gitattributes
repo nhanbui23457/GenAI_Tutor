@@ -9,3 +9,17 @@ backend/rag/pilot/NotebookLM_Cleaned.json text eol=crlf
 backend/rag/pilot/Dataset_Cleaned.json text eol=crlf
 backend/rag/pilot/Dataset_Cleaned.md text eol=crlf
 backend/rag/pilot/review_report.json text eol=crlf
+
+# Week 3 handoff manifests hash exact bytes, including line endings.
+.gitattributes -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+.gitignore -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+backend/rag/week3/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+backend/scripts/prepare_corpus.py -text
+backend/scripts/build_rag_dataset.py -text
+backend/scripts/corpus_inventory.py -text
+backend/scripts/extract_review_figures.py -text
+backend/scripts/validate_reviewed_corpus.py -text
+backend/scripts/build_mvp_dataset.py -text
+backend/scripts/batch_corpus.py -text
+backend/scripts/test_batch_corpus.py -text
+backend/scripts/test_mvp_dataset.py -text

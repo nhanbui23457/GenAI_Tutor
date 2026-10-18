@@ -1,0 +1,171 @@
+{
+  "status": "passed",
+  "date": "2026-10-18",
+  "scope": "All 250 selected MVP questions, their answers, 153 SGK chunks and 163 referenced image assets",
+  "checks": {
+    "unique_question_units": 250,
+    "per_book": {
+      "vbt-cd3": 50,
+      "vbt-ctst3": 50,
+      "vbt-kntt3": 50,
+      "vbt-cd4": 50,
+      "vbt-cd5": 50
+    },
+    "normalized_same_book_duplicate_groups": 0,
+    "obvious_encoding_or_web_noise_hits": 0,
+    "answer_section_headers_in_questions": 0,
+    "shared_question_solution_image_paths": 0,
+    "unresolved_linked_notebooklm_findings_in_mvp": 0,
+    "markdown_tables_with_consistent_columns": 12,
+    "decodable_checksum_valid_images": 163,
+    "sgk_support_keys": 153,
+    "dependent_questions": 10,
+    "questions_using_context_images": 6,
+    "distinct_context_image_assets": 4,
+    "missing_context_or_image_links": 0
+  },
+  "review_evidence": [
+    "Source/page checks and corrections in review_selection.json; linked findings in notebooklm_review.json.",
+    "Last 10 CD5 Scratch questions visually compared with embedded PDF and DOCX images before acceptance.",
+    "Text QA corrected CD5 A-B2-5 repeated save step and A-B2-6 broken sentence; prior 200 MVP questions and SGK are unchanged.",
+    "SGK CD4 hardware/software excerpt names Figure 1 but explicitly lists every software name and function; it is understandable without the figure.",
+    "Final exporter quota and context regressions: 45 tests passed; metadata and all 653 dataset chunks unchanged. See CONTEXT_USAGE.md."
+  ],
+  "limitations": [
+    "Automatic pattern checks do not prove semantic correctness; source review and targeted regressions provide the content evidence.",
+    "No full-book certification, Word layout QA, DB import or retrieval test."
+  ],
+  "artifact_sha256": {
+    "Dataset_MVP_Cleaned.json": "4cb281c200b219defddf6de1b4bb220982aeb85dea45f30862214cfc4f655924",
+    "validation_report.json": "73be02adcc2795fa50aad7ec37914f666f7268b9528baa7e2af413fd3de041a6",
+    "mvp_validation_report.json": "c752cb457b422d66942b3f62ec993434a8e02a25a14a6ba0fc850de12b0b7d6d",
+    "mvp_test_report.json": "81e293f054759a845d3f25e871c890afd6139e8afd27df8710afe331d26f4eb6",
+    "reproducibility_report.json": "ef3476cd6f5af6b0ff3d9d07ff5b2c55b543152b31f933e37a97cfd74479c877"
+  },
+  "context_questions": [
+    {
+      "unit_key": "vbt-kntt3-B2-2",
+      "question_id": "1e9ce2e5-b944-56c0-93fb-0f1d970594bf",
+      "context_unit_keys": [
+        "vbt-kntt3-B2-1"
+      ],
+      "context_question_ids": [
+        "f88a55c5-4bb5-5b1d-9533-c36895316aa0"
+      ],
+      "context_image_paths": []
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-4",
+      "question_id": "e0cd5cef-c294-5c4e-9127-41a69c970996",
+      "context_unit_keys": [
+        "vbt-kntt3-B2-3"
+      ],
+      "context_question_ids": [
+        "e5972faf-39a7-5f85-abdc-5d283dadc4ff"
+      ],
+      "context_image_paths": [
+        "assets/9ec5832e223d75f8571ce15c37938695742852e87d6a127504ea1ff7b069bb20.png"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-9",
+      "question_id": "577d1ce5-4969-56eb-a9a4-a279de0516df",
+      "context_unit_keys": [
+        "vbt-kntt3-B2-8"
+      ],
+      "context_question_ids": [
+        "cda52610-0833-5bf1-b67c-3657d945bfb3"
+      ],
+      "context_image_paths": []
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-2",
+      "question_id": "33e46f04-9d79-5109-b37c-0efb5626721d",
+      "context_unit_keys": [
+        "vbt-ctst3-B8-1"
+      ],
+      "context_question_ids": [
+        "58ff4cb8-ea86-55f1-9ea3-0a53ec4c8b05"
+      ],
+      "context_image_paths": [
+        "assets/1ccfb8860b7e8bb9a54e17cba2c32299c3df27ff19536b4064f7fcce842278cb.png"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-3",
+      "question_id": "5bfa16e8-62fe-535d-8d7f-4d0785fd3b85",
+      "context_unit_keys": [
+        "vbt-ctst3-B8-1"
+      ],
+      "context_question_ids": [
+        "58ff4cb8-ea86-55f1-9ea3-0a53ec4c8b05"
+      ],
+      "context_image_paths": [
+        "assets/1ccfb8860b7e8bb9a54e17cba2c32299c3df27ff19536b4064f7fcce842278cb.png"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-4",
+      "question_id": "43a8e732-2cdc-550e-8d01-3fe2995b5bdb",
+      "context_unit_keys": [
+        "vbt-ctst3-B8-1"
+      ],
+      "context_question_ids": [
+        "58ff4cb8-ea86-55f1-9ea3-0a53ec4c8b05"
+      ],
+      "context_image_paths": [
+        "assets/1ccfb8860b7e8bb9a54e17cba2c32299c3df27ff19536b4064f7fcce842278cb.png"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-13",
+      "question_id": "4ab7ea70-045d-52d4-a7a4-b5d781810627",
+      "context_unit_keys": [
+        "vbt-cd4-E1-B1-7"
+      ],
+      "context_question_ids": [
+        "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a"
+      ],
+      "context_image_paths": []
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B3-16",
+      "question_id": "6052baf8-b335-5bb1-848e-51d4c4e511f9",
+      "context_unit_keys": [
+        "vbt-cd4-E1-B1-7",
+        "vbt-cd4-E1-B2-13"
+      ],
+      "context_question_ids": [
+        "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a",
+        "4ab7ea70-045d-52d4-a7a4-b5d781810627"
+      ],
+      "context_image_paths": []
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B1-14",
+      "question_id": "118067e8-dd3d-585a-831a-a1b18be160a1",
+      "context_unit_keys": [
+        "vbt-cd5-C2-B1-13"
+      ],
+      "context_question_ids": [
+        "5d717333-e97a-57a6-b48f-3472a21e6693"
+      ],
+      "context_image_paths": [
+        "assets/450e5b1ca7b54c11d2f57a2cb5d2026fa4602b3cac3657042ea7247131bb2f69.jpg"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B3-12",
+      "question_id": "ef9cd111-6f1f-5460-8a72-5a54646c1340",
+      "context_unit_keys": [
+        "vbt-cd5-F-B3-11"
+      ],
+      "context_question_ids": [
+        "0c432973-398d-5835-ae38-1833bbf658a7"
+      ],
+      "context_image_paths": [
+        "assets/68f0cb75338e5df52e74e8aa701ad74519c6dffa9febeffe38d1b27f56ffb476.jpg"
+      ]
+    }
+  ]
+}
