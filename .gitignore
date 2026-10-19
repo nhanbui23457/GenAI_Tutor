@@ -24,3 +24,10 @@ backend/.env
 backend/.venv/
 **/__pycache__/
 *.pyc
+
+# Week 3 local sources and working files (deliverables use an explicit allowlist)
+/Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm/
+/tmp/
+/backend.zip
+/t3.txt
+/backend/rag/review_2026_10_15/
