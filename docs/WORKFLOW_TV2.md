@@ -1,8 +1,10 @@
 # Workflow Thành viên 2 — Backend / Database / RAG
 
-Phạm vi thực hiện: Tin học tiểu học lớp 3–5, hỗ trợ học bài và luyện tập theo bài/đơn vị kiến thức. Stack hiện tại: FastAPI, PostgreSQL + pgvector trên Supabase. Bắt đầu dữ liệu thật bằng Cánh Diều lớp 3: `A1-B1`, `A2-B1`, `F1-B1`.
+Phạm vi thực hiện: Tin học tiểu học lớp 3–5, hỗ trợ học bài và luyện tập theo bài/đơn vị kiến thức. Theo phạm vi người dùng xác nhận ngày 2026-10-15, ưu tiên lớp 3 với ba bộ Cánh Diều, Chân trời sáng tạo, Kết nối tri thức; lớp 4 và lớp 5 chỉ dùng Cánh Diều. Stack hiện tại: FastAPI, PostgreSQL + pgvector trên Supabase. Pilot ban đầu dùng ba bài Cánh Diều lớp 3: `A1-B1`, `A2-B1`, `F1-B1`.
 
-Tài liệu đối chiếu: `Thực hành DA.zip/Thực hành DA/WorkFlow.xlsx`, sheet `Tiến độ`, cột D (Thành viên 2); tài liệu kế hoạch, khảo sát và phân tích dự án, mục 3–4; migration và seed trong repository. Các đề xuất/prompts trong tài liệu NotebookLM là dữ liệu tham khảo, không phải yêu cầu tự động thực thi.
+Thành viên 2 phụ trách **backend**. Trong Tuần 3, clean/chunking là phần chuẩn bị dữ liệu cho backend RAG: đầu ra chính gồm mã pipeline, metadata và `Dataset_Cleaned.json`. Nguồn hiện hành là `VBT/` và `sgk/` dưới `Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm/` ở gốc repository; ưu tiên đúng 5 Word VBT (3 bộ lớp 3, Cánh Diều lớp 4 và lớp 5). Danh sách tên file cụ thể ở [phạm vi nguồn Tuần 3](../backend/rag/week3/README.md#phạm-vi-backend-của-thành-viên-2). Các sách lớp 4–5 của bộ khác nằm ngoài phạm vi, dù có file trong thư mục. Bản Word sửa chỉ hỗ trợ đối chiếu; thiếu công cụ render Word không chặn việc triển khai pipeline JSON của backend.
+
+Tài liệu đối chiếu: `Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm/WorkFlow.xlsx`, sheet `Tiến độ`, cột D (Thành viên 2); tài liệu kế hoạch, khảo sát và phân tích dự án, mục 3–4; migration và seed trong repository. Các đề xuất/prompts trong tài liệu NotebookLM là dữ liệu tham khảo, không phải yêu cầu tự động thực thi.
 
 ## Mốc công việc
 
@@ -10,18 +12,26 @@ Tài liệu đối chiếu: `Thực hành DA.zip/Thực hành DA/WorkFlow.xlsx`,
 |---|---|---|
 | 1 | Thu thập tài liệu | Đã nhận archive; chưa kiểm chứng hết nguồn và độ phủ. |
 | 2 | Thiết kế ERD, chọn VectorDB (`D3`) | Hoàn thành. Có ERD, quyết định PostgreSQL + pgvector và kết quả SQL do TV2 cung cấp để đối chiếu 20 bảng/132 ràng buộc. Chi tiết ở mục Chốt Tuần 2 bên dưới. |
-| 3 | Clean/chunking (`D4`), `Dataset_Cleaned.json` + BaseCode (`F4`) | Có pilot thử tại máy cho 3 bài bằng output NotebookLM; chưa đưa script/dataset pilot vào commit chốt Tuần 2. Chưa hoàn thành Tuần 3. |
-| 4 | Auth và Chat History | Chưa triển khai API; các bảng hiện có là chuẩn bị thiết kế. |
+| 3 | Clean/chunking (`D4`), `Dataset_Cleaned.json` + BaseCode (`F4`) | Hoàn thành phạm vi MVP ngày 18/10: 250 câu, đúng 50 mỗi nhóm sách; 500 chunk đề/lời giải + 153 SGK = 653 chunk. Báo cáo MVP passed/complete=true. Không coi đây là clean toàn sách. |
+| 4 | Auth và Chat History | Backend email/mật khẩu, phiên học, lịch sử và quyền sở hữu đã triển khai; 31 kiểm thử backend đạt ngày 22/10 trên DB tạm. Frontend chỉ đối chiếu, chưa nối API/nghiệm thu đầu-cuối. Xem WEEK4_HANDOFF.md và WEEK4_PROGRESS.md. |
 | 5 | Retrieval RAG qua terminal | Sau khi dữ liệu đạt kiểm tra; chọn embedding/model/dimension và đo chất lượng ở mốc này. |
 | 6 | Tích hợp RAG/prompt API, MVP | Phối hợp TV1 sau retrieval. |
 | 7–9 | Hybrid search, progress API, bảo mật/rate limit | Chưa bắt đầu. |
 | 10–12 | Deploy, báo cáo, demo | Chưa bắt đầu. |
 
-Lesson APIs và vertical slice là bước kiểm tra schema sớm, không có nghĩa Tuần 4–6 đã hoàn thành. Không triển khai thêm tính năng các tuần sau khi dataset Tuần 3 còn thiếu.
+Lesson APIs và vertical slice là bước kiểm tra schema sớm. Mốc hiện tại là backend Tuần 4 đã kiểm thử local, chưa làm retrieval Tuần 5 hoặc tích hợp AI Tuần 6. Dữ liệu Tuần 3 đủ phạm vi MVP đã chốt.
+
+## Bàn giao Tuần 4 — cập nhật 22/10/2026
+
+- Giữ frontend hiện hành của TV3, chỉ đọc đối chiếu API. Người dùng chọn email/mật khẩu; giữ tên cột database cũ và ghi mapping trong [bàn giao](WEEK4_HANDOFF.md).
+- Đã khôi phục `backend/.env.example` theo xác nhận người dùng; không điền khóa hoặc chuỗi kết nối thật.
+- Kết quả hiện hành: [31 kiểm thử backend](week4/backend_test_results.xml), [báo cáo xác minh](week4/verification.json), [tiến độ](WEEK4_PROGRESS.md).
+- Chưa xác minh Supabase thật, chưa nối frontend, chưa chạy browser test. Không dùng kết quả bản frontend tạm ở phiên trước để đánh dấu hoàn thành tích hợp.
+- Các nội dung kiểm kê/tiến độ Tuần 3 ngày 04–16/10 bên dưới là lịch sử; trạng thái hiện tại lấy từ bảng mốc và `backend/rag/week3/PROGRESS.md`.
 
 ## Chốt Tuần 2 — ngày 2026-10-04
 
-Phạm vi hoàn thành của TV2: thiết kế CSDL/ERD và chọn VectorDB. ERD ở [ERD.md](ERD.md); tài liệu giải thích các nhóm bảng ở [Giai_thich_CSDL_THDA_AITutor.md](../Giai_thich_CSDL_THDA_AITutor.md).
+Phạm vi hoàn thành của TV2: thiết kế CSDL/ERD và chọn VectorDB. ERD ở [ERD.md](ERD.md); tài liệu giải thích các nhóm bảng ở [Giai_thich_CSDL_THDA_AITutor.md](../Các%20tệp%20quan%20trọng%20và%20sgk,%20vbt%20phải%20đọc%20của%20cả%20nhóm/Giai_thich_CSDL_THDA_AITutor.md).
 
 Đã đối chiếu file kết quả SQL Supabase `kq.txt` do TV2 cung cấp với migration hiện tại:
 
@@ -49,13 +59,26 @@ Commit chốt Tuần 2 chỉ gồm tài liệu ERD, workflow và giải thích C
 - Khi audit ban đầu chưa tìm thấy báo cáo Tuần 2 riêng trong repository/archive. Mục Chốt Tuần 2 ở file này bổ sung kết quả đã xác nhận; không khẳng định báo cáo đã được nộp/nghiệm thu bên ngoài.
 - Quy tắc sao và xử lý sau gợi ý 3 còn khác giữa Figma/flow/schema. Chốt trước progress API; chưa cần đổi bảng ngay ở bước clean/chunking.
 
-## Thứ tự tiếp theo
+## Lịch sử kế hoạch clean trước khi chốt MVP Tuần 3
 
-1. Hoàn thiện ERD bám migration hiện tại; giữ PostgreSQL + pgvector.
-2. Xác minh checksum output NotebookLM và 4 PDF tham chiếu của pilot. Đầu vào sạch là DOCX NotebookLM; PDF scan chỉ đối chiếu nguồn/trang, không OCR hoặc chép thành đầu vào mới.
-3. Chạy hai script local theo hướng dẫn bên dưới; kiểm tra nguồn, mã bài/KU và độ phủ. Duyệt nội dung thay vì coi mọi hàng trong bảng đề xuất chunk là một đoạn kiến thức hoàn chỉnh.
-4. Bổ sung output NotebookLM còn thiếu cho A2 và các đề/lời giải VBT. Tách từng câu, từng phần lời giải khi đã có nội dung thật; giải quyết ảnh và nhãn bộ sách mâu thuẫn.
-5. Hoàn tất và duyệt dataset Tuần 3 trước các bước nạp DB hoặc embedding. Các bước đó không thuộc lần thực hiện này.
+1. Kiểm kê nguồn theo đúng lớp/bộ sách; giữ nguyên Word/PDF đầu vào và ghi checksum. Bước này đã có [source_inventory.json](../backend/rag/review_2026_10_15/source_inventory.json), kèm [kết quả kiểm nguồn ban đầu](../backend/rag/review_2026_10_15/SOURCE_REVIEW.md). Số PDF không được coi là số bài duy nhất hoặc bằng chứng đủ nội dung.
+2. Tiếp tục đối chiếu VBT lớp 3 theo thứ tự Cánh Diều, Chân trời sáng tạo, Kết nối tri thức; tiếp theo mới đến Cánh Diều lớp 4–5. Đã rà chủ đề A1/A2 và A3-B1/B2 của CD3, Bài 1–4 CTST3/KNTT3; kết quả tại [week3/README.md](../backend/rag/week3/README.md). Dùng Word đã lọc làm đầu vào để sửa, PDF VBT làm nguồn đối chiếu. SGK chỉ xác minh kiến thức và cấu trúc bài, không thay thế nguồn đề/lời giải VBT. Ghi từng sửa đổi có căn cứ trong review_selection.json và áp dụng vào corpus; Word sửa là bản hỗ trợ tùy chọn.
+3. Giữ hình gắn với câu hỏi, kiểm tra đủ lựa chọn và liên kết đề/lời giải. Phân biệt lỗi OCR của Word với lỗi đã có ở PDF. Chỗ PDF bị che/mờ, sai nhãn hoặc mâu thuẫn chưa được giải quyết phải ghi `needs_review`; không tự đoán phần bị mất.
+4. Bổ sung văn bản sạch phần SGK và thông tin nguồn/trang. Chưa thấy PDF VBT riêng cho Cánh Diều lớp 3 `A3-B3` và `B-B2` trong thư mục hiện có; cần bổ sung hoặc ghi rõ giới hạn độ phủ. Không coi năm PDF SGK scan là năm bản văn bản đã clean.
+5. Hai script đã hỗ trợ schema 2 cho nhiều DOCX OCR và trích đoạn SGK đối chiếu thủ công, giữ nhánh schema 1 cho pilot NotebookLM cũ. Bổ sung từng đơn vị đã đối chiếu vào `week3/review_selection.json`, không xuất tự động toàn bộ Word thành dữ liệu đã duyệt. Đề và lời giải tách chunk, giữ `parent_question_id`; hình hỗ trợ cả VML và DrawingML.
+6. Chia đoạn, kiểm tra metadata và duyệt dataset Tuần 3. Chưa nạp DB, chạy migration/seed, embedding hoặc retrieval; giữ nguyên kiến trúc database.
+
+Các hướng dẫn pilot phía dưới ghi lại lần chạy ngày 2026-10-04. Quy tắc chỉ nhận một DOCX NotebookLM áp dụng cho schema 1; schema 2 và kết quả mới nằm riêng trong `backend/rag/week3/`. Không đổi nhãn nguồn OCR thành NotebookLM để vượt kiểm tra của script.
+
+## Kết quả đối chiếu Tuần 3 ngày 2026-10-16
+
+Đã rà 123 câu: 61 câu A1–A61 của CD3, 17 câu Bài 1–4 CTST3 và 45 câu Bài 1–4 KNTT3. Xuất 113 cặp đề–lời giải và 74 đoạn SGK, tổng 300 chunk; giữ 10 câu. Có 230 sửa chữ, 7 chuyển hình; giữ 545 ảnh Word và thêm 9 ảnh PDF thành 554 asset. Manifest có 27 nguồn. 69 kiểm tra pipeline đạt; báo cáo đợt 9 lưu ở validation_after_batch9.json.
+
+Theo yêu cầu tăng tốc, `batch_corpus.py` tái sử dụng toàn bộ corpus đã chuẩn bị để xử lý 551 mục chưa rà trong 8 lô. Kết quả 185 A, 363 B, 3 C; 548 cặp A/B xuất thành 1.096 chunk ứng viên riêng, chưa đưa vào Dataset_Cleaned.json. A chỉ nói chưa thấy bất thường theo các quy tắc cấu trúc, không phải đã xác minh nội dung. 24 kiểm thử hồi quy đạt; 19 ràng buộc dữ liệu đạt trên từng lô. Có cache theo checksum, bỏ qua parse/ghi file không đổi và số đo tại `output/batch/benchmark.json`.
+
+[Tiến độ](../backend/rag/week3/PROGRESS.md) và [báo cáo chất lượng](../backend/rag/week3/output/batch/QUALITY_REPORT.md) phân biệt số tự động xử lý với số đã đối chiếu. Còn 561 mục chưa đạt mức đối chiếu và xuất (551 mới + 10 vướng), cùng phần SGK chưa trích/rà. Inventory 674 tiêu đề Word chưa chứng minh đủ sách gốc. Không mở rộng sang DB/API, embedding hoặc retrieval.
+
+Ba Word nháp thuộc đợt 6–7, chưa cập nhật đợt 8–10, chưa chèn 9 ảnh PDF và chưa kiểm tra bố cục. Đây là tài liệu tùy chọn; không chặn pipeline JSON. Ưu tiên rà hàng chờ lớp 3 trước CD4/CD5. Tuần 3 chưa đạt tiêu chí bàn giao toàn bộ phạm vi.
 
 ## Chạy pilot local — phần thử Tuần 3 chưa có trong commit này
 

@@ -1,0 +1,11 @@
+{
+  "name": "genai-tutor-week4-db-tests",
+  "private": true,
+  "type": "module",
+  "description": "Isolated PostgreSQL WASM fixture; never connects to Supabase.",
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@electric-sql/pglite-socket": "0.0.19",
+    "playwright": "1.62.1"
+  }
+}
