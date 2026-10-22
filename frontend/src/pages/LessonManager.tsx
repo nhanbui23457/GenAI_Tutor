@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { SUPPORTED_GRADES } from '../lib/grades'
 
 type Lesson = {
   id: number
@@ -76,6 +77,11 @@ function LessonManager() {
 
   const saveLesson = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    if (!SUPPORTED_GRADES.some((grade) => form.level === `Lớp ${grade}`)) {
+      window.alert('Vui lòng chọn lớp 3, lớp 4 hoặc lớp 5.')
+      return
+    }
 
     if (!form.title.trim()) {
       window.alert('Vui lòng nhập tên bài học.')
@@ -333,11 +339,7 @@ function LessonManager() {
                   }
                   className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 text-base text-[#193456] outline-none focus:border-[#2465DE]"
                 >
-                  <option>Lớp 1</option>
-                  <option>Lớp 2</option>
-                  <option>Lớp 3</option>
-                  <option>Lớp 4</option>
-                  <option>Lớp 5</option>
+                  {SUPPORTED_GRADES.map((grade) => <option key={grade}>Lớp {grade}</option>)}
                 </select>
               </label>
 

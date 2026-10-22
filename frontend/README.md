@@ -2,6 +2,8 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+Tích hợp Auth và Chat History Tuần 4: xem [hướng dẫn chạy local, giới hạn và kết quả kiểm thử](../docs/WEEK4_FRONTEND_INTEGRATION.md). Mặc định `npm run dev` dùng proxy `/api` tới Backend `http://127.0.0.1:8001`.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

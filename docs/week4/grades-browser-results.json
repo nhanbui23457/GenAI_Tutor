@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "frontend": "http://127.0.0.1:5173",
+  "completed_at": "2026-10-22T04:04:57.463Z",
+  "browser": "Chromium (Chrome), headless",
+  "checks": [
+    "home_only_grades_3_4_5",
+    "grades_3_4_5_navigation_reload_and_unchanged_topics",
+    "invalid_and_obsolete_nested_grade_urls_redirect_home",
+    "existing_grade_3_lesson_and_exercise_routes_preserved",
+    "student_filter_and_sample_data_only_supported_grades",
+    "lesson_editor_only_supported_grades",
+    "out_of_scope_progress_samples_removed",
+    "migrate_both_storage_types_without_touching_unrelated_values",
+    "register_grade_5_and_login_with_unchanged_api_payload",
+    "profile_saves_and_restores_each_supported_grade",
+    "legacy_profile_requires_valid_reselection_and_preserves_auth",
+    "ai_tutor_demo_and_history_survive_grade_migration",
+    "no_browser_runtime_errors"
+  ]
+}
