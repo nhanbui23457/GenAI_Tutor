@@ -16,7 +16,7 @@ Mở địa chỉ Vite hiển thị trong Terminal, thường là `http://localh
 |---:|---|---|
 | 1 | Trang chủ | http://localhost:5173/ |
 | 2 | Dashboard Giáo viên/Admin | http://localhost:5173/admin |
-| 3 | Danh sách bài học | http://localhost:5173/lessons/1 |
+| 3 | Danh sách bài học | http://localhost:5173/lessons/3 |
 | 4 | Kiến thức bài học | http://localhost:5173/lessons/computer-parts |
 | 5 | Bài tập bài học | http://localhost:5173/lessons/computer-parts/exercise |
 | 6 | Kết quả bài tập | http://localhost:5173/lessons/computer-parts/result |
@@ -40,6 +40,8 @@ Trang Dashboard tại `/admin` có 3 chức năng điều hướng:
 Các trang Manager được sử dụng lại từ những component hiện có, không tạo thêm trang quản lý trùng lặp.
 
 ## 4. Lưu ý
+
+- Phạm vi khối lớp: lớp 3, lớp 4, lớp 5 (`/lessons/3`, `/lessons/4`, `/lessons/5`). URL lớp không hợp lệ được điều hướng về trang chọn lớp.
 
 - Nếu Terminal hiển thị cổng khác `5173`, hãy thay cổng tương ứng trong các URL.
 - Các đường dẫn trên dựa theo cấu hình route trong `App.tsx`; component tương ứng phải tồn tại thì trang mới hiển thị.

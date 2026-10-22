@@ -1,15 +1,25 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import { errorMessage } from '../lib/api'
 
 export default function Login() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const { login, student, loading, expired } = useAuth()
+  const [email, setEmail] = useState(location.state?.email || '')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const from = location.state?.from
+  const destination = typeof from === 'string' && /^\/(ai-tutor|profile)(\?|$)/.test(from) ? from : '/ai-tutor'
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  if (student && !loading) return <Navigate to={destination} replace />
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (submitting) return
     setError('')
 
     if (!email.trim() || !password) {
@@ -17,8 +27,15 @@ export default function Login() {
       return
     }
 
-    // Giao diện demo: chưa xác thực với backend
-    navigate('/')
+    setSubmitting(true)
+    try {
+      await login(email.trim(), password)
+      navigate(destination, { replace: true })
+    } catch (cause) {
+      setError(errorMessage(cause))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -41,6 +58,8 @@ export default function Login() {
         <form onSubmit={handleSubmit} className="p-7 sm:p-10">
           <h2 className="text-2xl font-black text-[#193456]">Đăng nhập</h2>
           <p className="mt-2 text-sm text-[#5A7192]">Nhập thông tin tài khoản của em.</p>
+          {location.state?.registered && <p role="status" className="mt-4 text-sm text-[#24734B]">Đăng ký thành công. Em hãy đăng nhập.</p>}
+          {expired && <p role="status" className="mt-4 text-sm text-amber-700">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</p>}
 
           {error && (
             <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
@@ -53,6 +72,7 @@ export default function Login() {
             <input
               type="email"
               autoComplete="email"
+              maxLength={254}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -66,6 +86,7 @@ export default function Login() {
             <input
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
+              maxLength={128}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -86,9 +107,10 @@ export default function Login() {
 
           <button
             type="submit"
-            className="mt-6 w-full rounded-xl bg-[#2465DE] px-5 py-3.5 font-extrabold text-white hover:bg-blue-700"
+            disabled={submitting || loading}
+            className="mt-6 w-full rounded-xl bg-[#2465DE] px-5 py-3.5 font-extrabold text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            Đăng nhập
+            {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
 
           <p className="mt-6 text-center text-sm text-[#5A7192]">
