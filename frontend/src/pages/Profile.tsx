@@ -1,13 +1,18 @@
 import { useState } from 'react'
+import { useAuth } from '../auth/useAuth'
+import { isSupportedGrade, readSavedGrade, SUPPORTED_GRADES } from '../lib/grades'
 
 export default function Profile() {
-  const [name, setName] = useState('Nguyễn Minh Anh')
-  const [grade, setGrade] = useState('3')
-  const [school, setSchool] = useState('Trường Tiểu học')
-  const [editing, setEditing] = useState(false)
+  const { student } = useAuth()
+  const name = student?.name || ''
+  const [grade, setGrade] = useState<string>(() => readSavedGrade(student?.id))
+  const [school, setSchool] = useState('')
+  const [editing, setEditing] = useState(!grade)
   const [saved, setSaved] = useState(false)
 
   function saveProfile() {
+    if (!isSupportedGrade(grade)) return
+    try { localStorage.setItem(`genai-grade:${student?.id}`, grade) } catch { /* Keep the selection in this view. */ }
     setEditing(false)
     setSaved(true)
   }
@@ -41,7 +46,10 @@ export default function Profile() {
           </div>
 
           <h2 className="mt-4 text-2xl font-black text-[#193456]">{name}</h2>
-          <p className="mt-1 text-[#5A7192]">Học sinh · Lớp {grade}</p>
+          <p className="mt-1 text-[#5A7192]">Học sinh · {grade ? `Lớp ${grade}` : 'Chưa chọn lớp'}</p>
+          {!grade && <p role="status" className="mt-2 text-sm text-[#5A7192]">Vui lòng chọn lại lớp 3, lớp 4 hoặc lớp 5.</p>}
+          <p className="mt-1 break-words text-[#5A7192]">{student?.email}</p>
+          <p className="mt-2 text-sm text-[#5A7192]">Tên và email lấy từ tài khoản. Lớp/trường chỉ là lựa chọn trên thiết bị; chưa hỗ trợ sửa hồ sơ trên máy chủ.</p>
 
           {saved && (
             <p className="mt-3 rounded-xl bg-[#E7F5ED] p-3 font-semibold text-[#24734B]">
@@ -54,8 +62,7 @@ export default function Profile() {
               <span className="mb-2 block text-sm font-bold text-[#5A7192]">Họ và tên</span>
               <input
                 value={name}
-                disabled={!editing}
-                onChange={(e) => setName(e.target.value)}
+                disabled
                 className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 text-[#193456] outline-none focus:border-[#2465DE] disabled:bg-[#F7F9FD]"
               />
             </label>
@@ -68,7 +75,8 @@ export default function Profile() {
                 onChange={(e) => setGrade(e.target.value)}
                 className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 text-[#193456] outline-none focus:border-[#2465DE] disabled:bg-[#F7F9FD]"
               >
-                {[1, 2, 3, 4, 5].map((n) => (
+                <option value="" disabled>Chọn lớp</option>
+                {SUPPORTED_GRADES.map((n) => (
                   <option key={n} value={n}>Lớp {n}</option>
                 ))}
               </select>
@@ -88,7 +96,8 @@ export default function Profile() {
           {editing && (
             <button
               onClick={saveProfile}
-              className="mt-5 rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white hover:bg-blue-700"
+              disabled={!isSupportedGrade(grade)}
+              className="mt-5 rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:opacity-50"
             >
               Lưu thay đổi
             </button>

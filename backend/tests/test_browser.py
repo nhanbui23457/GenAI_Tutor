@@ -1,0 +1,76 @@
+"""Optional full browser check, against a fresh in-memory DB and patched frontend."""
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def wait_http(url, process):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        assert process.poll() is None, "Local server exited early"
+        try:
+            with urllib.request.urlopen(url, timeout=2) as response:
+                if response.status == 200:
+                    return
+        except (OSError, urllib.error.URLError):
+            time.sleep(0.2)
+    raise AssertionError("Timed out waiting for " + url)
+
+
+def test_frontend_real_api(client, test_database, tmp_path):
+    frontend = os.environ.get("WEEK4_FRONTEND")
+    if not frontend:
+        pytest.skip("Set WEEK4_FRONTEND to the patched frontend to run the browser check.")
+    frontend = Path(frontend).resolve()
+    assert (frontend / "src/lib/api.ts").is_file()
+    node = os.environ.get("WEEK4_NODE") or shutil.which("node")
+    backend = Path(__file__).resolve().parents[1]
+    api_port, frontend_port = free_port(), free_port()
+    env = os.environ.copy()
+    env.update({
+        "PYTHON_DOTENV_DISABLED": "1", "DATABASE_URL": test_database, "APP_ENV": "test",
+        "DEMO_REPLIES": "true", "CORS_ORIGINS": f"http://127.0.0.1:{frontend_port}",
+        "VITE_API_URL": f"http://127.0.0.1:{api_port}/api/v1",
+        "WEEK4_FRONTEND_URL": f"http://127.0.0.1:{frontend_port}",
+        "PYTHONPATH": str(backend) + os.pathsep + env.get("PYTHONPATH", ""),
+    })
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    processes = []
+    with (tmp_path / "servers.log").open("w", encoding="utf-8") as log:
+        try:
+            api = subprocess.Popen([sys.executable, "-B", "-m", "uvicorn", "app.main:app",
+                                    "--host", "127.0.0.1", "--port", str(api_port)],
+                                   env=env, stdout=log, stderr=log, creationflags=flags)
+            processes.append(api)
+            wait_http(f"http://127.0.0.1:{api_port}/health/db", api)
+            vite = subprocess.Popen([node, str(frontend / "node_modules/vite/bin/vite.js"),
+                                     "--host", "127.0.0.1", "--port", str(frontend_port), "--strictPort"],
+                                    cwd=frontend, env=env, stdout=log, stderr=log, creationflags=flags)
+            processes.append(vite)
+            wait_http(env["WEEK4_FRONTEND_URL"], vite)
+            result = subprocess.run([node, str(Path(__file__).with_name("browser_smoke.mjs"))],
+                                    env=env, capture_output=True, text=True, encoding="utf-8",
+                                    timeout=90, creationflags=flags)
+            assert result.returncode == 0, result.stdout + result.stderr
+            print(result.stdout)
+        finally:
+            for process in reversed(processes):
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)

@@ -29,6 +29,6 @@ def database_health() -> dict[str, str]:
         if not check_database():
             raise RuntimeError("Database health query returned an unexpected result")
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Database unavailable: {exc}") from exc
+        raise HTTPException(status_code=503, detail="Database unavailable") from exc
 
     return {"status": "ok", "database": "connected"}

@@ -1,15 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 
 const subjects = [
-  { name: 'Tin học lớp 1', completed: 8, total: 12, score: 90, stars: 24 },
-  { name: 'Tin học lớp 2', completed: 5, total: 10, score: 85, stars: 16 },
   { name: 'Tin học lớp 3', completed: 3, total: 12, score: 78, stars: 9 },
 ]
 
 const activities = [
   { title: 'Các bộ phận của máy tính', detail: 'Hoàn thành bài học', score: '+3 ⭐', date: 'Hôm nay' },
-  { title: 'Làm quen chuột và bàn phím', detail: 'Hoàn thành bài tập', score: '+5 ⭐', date: 'Hôm qua' },
-  { title: 'Thông tin và dữ liệu', detail: 'Đạt điểm tốt', score: '+4 ⭐', date: 'Gần đây' },
 ]
 
 export default function LearningProgress() {
@@ -17,6 +13,7 @@ export default function LearningProgress() {
   const totalCompleted = subjects.reduce((sum, item) => sum + item.completed, 0)
   const totalLessons = subjects.reduce((sum, item) => sum + item.total, 0)
   const totalStars = subjects.reduce((sum, item) => sum + item.stars, 0)
+  const averageScore = Math.round(subjects.reduce((sum, item) => sum + item.score, 0) / subjects.length)
 
   return (
     <main className="w-full space-y-7 px-4 py-7 sm:px-7 lg:px-10 xl:px-12">
@@ -35,7 +32,7 @@ export default function LearningProgress() {
           { label: 'Bài đã hoàn thành', value: totalCompleted, icon: '📚' },
           { label: 'Tổng số bài học', value: totalLessons, icon: '🎯' },
           { label: 'Tổng số sao', value: totalStars, icon: '⭐' },
-          { label: 'Điểm trung bình', value: '84/100', icon: '🏆' },
+          { label: 'Điểm trung bình', value: `${averageScore}/100`, icon: '🏆' },
         ].map((item) => (
           <article key={item.label} className="rounded-3xl border border-[#D8E5F7] bg-white p-5">
             <div className="flex items-center justify-between">

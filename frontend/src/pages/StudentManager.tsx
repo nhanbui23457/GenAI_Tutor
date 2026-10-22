@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { SUPPORTED_GRADES } from '../lib/grades'
 
 type Student = {
   id: number
@@ -12,9 +13,6 @@ type Student = {
 }
 
 const initialStudents: Student[] = [
-  { id: 1, name: 'Nguyễn Minh Anh', grade: 1, completed: 8, total: 12, score: 92, stars: 24, status: 'Đang học' },
-  { id: 2, name: 'Trần Gia Bảo', grade: 1, completed: 5, total: 12, score: 68, stars: 12, status: 'Cần hỗ trợ' },
-  { id: 3, name: 'Lê Ngọc Hà', grade: 2, completed: 9, total: 12, score: 95, stars: 31, status: 'Đang học' },
   { id: 4, name: 'Phạm Đức Minh', grade: 3, completed: 4, total: 12, score: 62, stars: 10, status: 'Cần hỗ trợ' },
   { id: 5, name: 'Vũ Khánh Linh', grade: 4, completed: 10, total: 12, score: 88, stars: 28, status: 'Đang học' },
   { id: 6, name: 'Đỗ Hoàng Nam', grade: 5, completed: 7, total: 12, score: 79, stars: 19, status: 'Đang học' },
@@ -120,7 +118,7 @@ export default function StudentManager() {
             className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 outline-none focus:border-[#2465DE]"
           >
             <option value="all">Tất cả các lớp</option>
-            {[1, 2, 3, 4, 5].map((grade) => (
+            {SUPPORTED_GRADES.map((grade) => (
               <option key={grade} value={grade}>Lớp {grade}</option>
             ))}
           </select>

@@ -1,22 +1,7 @@
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 
 const grades = [
-  {
-    id: 1,
-    title: 'Lớp 1',
-    description: 'Khám phá thế giới máy tính',
-    icon: '🌱',
-    color: 'bg-[#EAF2FF]',
-    accent: 'text-[#2465DE]',
-  },
-  {
-    id: 2,
-    title: 'Lớp 2',
-    description: 'Học hỏi thêm điều mới',
-    icon: '📘',
-    color: 'bg-[#F0ECFC]',
-    accent: 'text-[#6352B8]',
-  },
   {
     id: 3,
     title: 'Lớp 3',
@@ -132,6 +117,7 @@ function RobotMascot() {
 
 export default function Home() {
   const navigate = useNavigate()
+  const { student } = useAuth()
 
   return (
     <div className="w-full px-4 pb-10 pt-7 sm:px-7 lg:px-10 xl:px-12">
@@ -143,7 +129,7 @@ export default function Home() {
           </p>
 
           <h1 className="text-2xl font-black leading-tight tracking-tight text-[#193456] sm:text-[32px]">
-            Chào Minh! Em học lớp mấy?
+            Chào {student?.name || 'em'}! Em học lớp mấy?
           </h1>
 
           <p className="mt-2 text-base font-semibold text-[#5A7192] sm:text-xl">

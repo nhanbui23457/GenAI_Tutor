@@ -1,18 +1,27 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { api, errorMessage } from '../lib/api'
+import { isSupportedGrade, SUPPORTED_GRADES } from '../lib/grades'
 
 export default function Register() {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [grade, setGrade] = useState('1')
+  const [grade, setGrade] = useState('3')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (submitting) return
     setError('')
+
+    if (!isSupportedGrade(grade)) {
+      setError('Vui lòng chọn lớp 3, lớp 4 hoặc lớp 5.')
+      return
+    }
 
     if (password.length < 8) {
       setError('Mật khẩu cần có ít nhất 8 ký tự.')
@@ -24,8 +33,21 @@ export default function Register() {
       return
     }
 
-    // Giao diện demo: chưa tạo tài khoản trên backend
-    navigate('/login')
+    if (!name.trim()) {
+      setError('Vui lòng nhập họ và tên.')
+      return
+    }
+    setSubmitting(true)
+    try {
+      const { student } = await api.register(name.trim(), email.trim(), password)
+      // Grade is a device preference, not part of the Week 4 student schema.
+      try { localStorage.setItem(`genai-grade:${student.id}`, grade) } catch { /* Storage may be unavailable. */ }
+      navigate('/login', { replace: true, state: { email: student.email, registered: true } })
+    } catch (cause) {
+      setError(errorMessage(cause))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -57,6 +79,8 @@ export default function Register() {
             <input
               required
               value={name}
+              maxLength={80}
+              autoComplete="name"
               onChange={(e) => setName(e.target.value)}
               placeholder="Nhập họ và tên"
               className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 outline-none focus:border-[#2465DE]"
@@ -69,6 +93,7 @@ export default function Register() {
               required
               type="email"
               autoComplete="email"
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
@@ -83,10 +108,11 @@ export default function Register() {
               onChange={(e) => setGrade(e.target.value)}
               className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 outline-none focus:border-[#2465DE]"
             >
-              {[1, 2, 3, 4, 5].map((n) => (
+              {SUPPORTED_GRADES.map((n) => (
                 <option key={n} value={n}>Lớp {n}</option>
               ))}
             </select>
+            <span className="mt-1 block text-xs text-[#5A7192]">Lựa chọn trên thiết bị này, chưa lưu vào hồ sơ máy chủ.</span>
           </label>
 
           <label className="mt-4 block">
@@ -96,6 +122,7 @@ export default function Register() {
               type="password"
               autoComplete="new-password"
               minLength={8}
+              maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Ít nhất 8 ký tự"
@@ -110,6 +137,7 @@ export default function Register() {
               type="password"
               autoComplete="new-password"
               value={confirmPassword}
+              maxLength={128}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu"
               className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 outline-none focus:border-[#2465DE]"
@@ -118,9 +146,10 @@ export default function Register() {
 
           <button
             type="submit"
-            className="mt-6 w-full rounded-xl bg-[#2465DE] px-5 py-3.5 font-extrabold text-white hover:bg-blue-700"
+            disabled={submitting}
+            className="mt-6 w-full rounded-xl bg-[#2465DE] px-5 py-3.5 font-extrabold text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            Đăng ký
+            {submitting ? 'Đang đăng ký…' : 'Đăng ký'}
           </button>
 
           <p className="mt-5 text-center text-sm text-[#5A7192]">
