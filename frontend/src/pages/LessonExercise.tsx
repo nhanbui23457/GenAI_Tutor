@@ -16,9 +16,6 @@ const questions: ExerciseQuestion[] = [
 const labels: Record<ExerciseQuestion['type'], string> = {
   'multiple-choice': 'Chọn một đáp án', 'true-false': 'Đúng hay sai?', 'image-selection': 'Chọn trên hình', matching: 'Nối / ghép cặp', 'drag-and-drop': 'Kéo thả để sắp xếp', 'fill-answer': 'Điền đáp án', 'sequence-order': 'Sắp xếp trình tự', scenario: 'Câu hỏi tình huống',
 };
-const typeNames: Record<ExerciseQuestion['type'], string> = {
-  'multiple-choice': 'Trắc nghiệm', 'true-false': 'Đúng / Sai', 'image-selection': 'Chọn vùng trên hình', matching: 'Nối / Ghép cặp', 'drag-and-drop': 'Kéo thả', 'fill-answer': 'Điền đáp án', 'sequence-order': 'Sắp xếp trình tự', scenario: 'Câu hỏi tình huống',
-};
 function isCorrect(q: ExerciseQuestion, a: ExerciseAnswer | undefined) {
   if (a === undefined) return false;
   if (Array.isArray(q.answer)) return Array.isArray(a) && q.answer.length === a.length && q.answer.every((v, i) => v === a[i]);

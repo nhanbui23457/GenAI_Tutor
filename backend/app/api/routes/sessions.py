@@ -1,5 +1,6 @@
 from uuid import UUID
-
+import json
+from fastapi.responses import StreamingResponse
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import CurrentStudent
@@ -39,3 +40,63 @@ def messages(session_id: UUID, student: CurrentStudent, limit: int = Query(50, g
 @router.post("/{session_id}/messages", response_model=MessageResult, status_code=201)
 def send(session_id: UUID, body: MessageCreate, student: CurrentStudent) -> dict:
     return session_service.add_message(student["id"], session_id, body.content)
+
+@router.post("/{session_id}/messages/stream")
+def send_stream(
+    session_id: UUID,
+    body: MessageCreate,
+    student: CurrentStudent,
+) -> StreamingResponse:
+    result = session_service.add_message(
+        student["id"],
+        session_id,
+        body.content,
+    )
+
+    # Lấy phản hồi assistant nếu chế độ demo đang bật.
+    assistant_message = next(
+        (
+            message
+            for message in result["messages"]
+            if message["role"] == "assistant"
+        ),
+        None,
+    )
+
+    def event(data: dict) -> str:
+        return f"data: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+
+    def generate():
+        if assistant_message is None:
+            yield event({
+                "type": "error",
+                "message": (
+                    "Chưa có phản hồi từ gia sư AI. "
+                    "Hãy kiểm tra cấu hình demo_replies hoặc kết nối AI."
+                ),
+            })
+            return
+
+        content = assistant_message["content"]
+
+        # Chia nội dung thành các đoạn nhỏ để frontend hiển thị dần.
+        chunk_size = 8
+        for index in range(0, len(content), chunk_size):
+            yield event({
+                "type": "delta",
+                "content": content[index:index + chunk_size],
+            })
+
+        yield event({
+            "type": "done",
+            "message": assistant_message,
+        })
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )

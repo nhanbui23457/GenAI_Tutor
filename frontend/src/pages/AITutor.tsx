@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FormEvent } from 'react'
+import MarkdownMessage from '../components/ai/MarkdownMessage'
 import { useTutor } from '../lib/useTutor'
 
 const suggestions = [
@@ -82,7 +83,11 @@ export default function AITutor() {
                 }`}
               >
                 {message.is_demo && <span className="mb-1 block text-xs font-extrabold text-amber-800">Phản hồi thử nghiệm</span>}
-                <span>{message.content}</span>
+                {message.role === 'assistant' ? (
+                  <MarkdownMessage content={message.content} />
+                ) : (
+                  <span className="whitespace-pre-wrap">{message.content}</span>
+                )}
               </div>
             </div>
           ))}

@@ -139,25 +139,107 @@ export function useTutor() {
   })
 
   const canSend = !busy && historyReady && active?.status === 'active' && !needsReview
+  
   const sendMessage = async (content: string) => {
     const question = content.trim()
+
     if (!question || !active || !canSend) return
+
     if ([...question].length > 4000) {
       setError('Tin nhắn không được dài quá 4.000 ký tự.')
       return
     }
+
+    const sessionId = active.id
+    const pendingUserId = `pending-user-${Date.now()}`
+    const pendingAssistantId = `pending-assistant-${Date.now()}`
+    const createdAt = new Date().toISOString()
+
+    const pendingUser: Message = {
+      id: pendingUserId,
+      session_id: sessionId,
+      role: 'user',
+      content: question,
+      created_at: createdAt,
+      is_demo: false,
+    }
+
+    const pendingAssistant: Message = {
+      id: pendingAssistantId,
+      session_id: sessionId,
+      role: 'assistant',
+      content: '',
+      created_at: createdAt,
+      is_demo: false,
+    }
+
     await run(async () => {
+      setInput('')
+      setMessages((previous) =>
+        unique([...previous, pendingUser, pendingAssistant]),
+      )
+
       try {
-        const result = await api.send(active.id, question)
-        setMessages((previous) => unique([...previous, ...result.messages]))
-        setInput('')
-        if (result.reply_mode === 'none') setNotice('Đã lưu tin nhắn. Máy chủ chưa bật phản hồi demo; chưa có AI thật.')
+        const finalMessage = await api.streamMessage(
+          sessionId,
+          question,
+          (delta) => {
+            setMessages((previous) =>
+              previous.map((message) =>
+                message.id === pendingAssistantId
+                  ? { ...message, content: message.content + delta }
+                  : message,
+              ),
+            )
+          },
+        )
+
+        if (finalMessage) {
+          setMessages((previous) =>
+            previous.map((message) =>
+              message.id === pendingAssistantId
+                ? finalMessage
+                : message,
+            ),
+          )
+        }
+
+        // Đồng bộ ID và nội dung chính thức từ máy chủ.
+        try {
+          const page = await api.messages(sessionId)
+          setMessages(page.items)
+          setMessageCursor(page.next_cursor)
+        } catch {
+          // Không coi lỗi tải lại lịch sử là lỗi gửi tin nhắn.
+          setNotice(
+            'Câu trả lời đã nhận được. Lịch sử chưa đồng bộ, em có thể tải lại sau.',
+          )
+        }
       } catch (cause) {
         if (cause instanceof ApiError && cause.uncertain) {
           setNeedsReview(true)
-          throw new Error('Chưa xác định tin nhắn đã được lưu hay chưa. Hãy bấm “Tải lại lịch sử” và kiểm tra trước khi gửi tiếp.', { cause })
+          throw new Error(
+            'Luồng trả lời bị gián đoạn. Tin nhắn có thể đã được lưu. Hãy bấm “Tải lại lịch sử” để kiểm tra trước khi gửi lại.',
+            { cause },
+          )
         }
-        if (cause instanceof ApiError && (cause.status === 404 || cause.status === 409)) setHistoryReady(false)
+
+        setMessages((previous) =>
+          previous.filter(
+            (message) =>
+              message.id !== pendingUserId &&
+              message.id !== pendingAssistantId,
+          ),
+        )
+        setInput(question)
+
+        if (
+          cause instanceof ApiError &&
+          (cause.status === 404 || cause.status === 409)
+        ) {
+          setHistoryReady(false)
+        }
+
         throw cause
       }
     })
