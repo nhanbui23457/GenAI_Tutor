@@ -1,0 +1,3123 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-10-18",
+  "targets": {
+    "vbt-cd3": 50,
+    "vbt-ctst3": 50,
+    "vbt-kntt3": 50,
+    "vbt-cd4": 50,
+    "vbt-cd5": 50
+  },
+  "selection_policy": "Verified questions grouped by related lessons; preserve base dataset and all prior checks.",
+  "rationale_by_book": {
+    "vbt-cd3": "50 verified questions in computing basics, mouse, safety, information decisions and keyboard lessons. Excludes additional Internet and information-format lessons to keep SGK preparation focused.",
+    "vbt-ctst3": "Reuse all 22 verified questions from lessons 1-5. Next: Internet, organisation, privacy and stepwise problem solving; promote only after source checks.",
+    "vbt-kntt3": "50 verified questions in lessons 1-5. Exclude two repeated keyboard-row drills and two repeated start/shutdown practice tasks. Keep prerequisite context questions.",
+    "vbt-cd4": "50 câu thuộc các nhóm phần cứng/phần mềm, gõ phím, thông tin và an toàn web, tìm kiếm, thư mục, tôn trọng quyền tác giả, trình chiếu. Có nhận biết, ghép nối, giải thích, sắp xếp thao tác và chuỗi thực hành tạo–bổ sung–lưu bài trình chiếu có liên kết ngữ cảnh. Bỏ câu C2-B1-13 vì chính PDF thiếu nội dung; bỏ E1-B1-4/E1-B3-14 vì lệnh Close bị mô tả lẫn đóng tệp với thoát phần mềm.",
+    "vbt-cd5": "Chọn các nhóm kĩ năng tiêu biểu: lợi ích và tạo sản phẩm số, tìm/chia sẻ thông tin, thu thập thông tin giải quyết vấn đề, cây thư mục, soạn thảo và lập trình. Ưu tiên câu có nguồn đầy đủ, kết hợp nhận biết, giải thích, sắp xếp thao tác và thực hành."
+  },
+  "questions": [
+    {
+      "unit_key": "vbt-cd3-A1-B1-A1",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B1",
+      "question_code": "A1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b1-benefits",
+        "cd3-a1-b1-components",
+        "cd3-a1-b1-functions"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B1-A4",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B1",
+      "question_code": "A4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b1-benefits",
+        "cd3-a1-b1-components",
+        "cd3-a1-b1-functions"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B1-A5",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B1",
+      "question_code": "A5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b1-benefits",
+        "cd3-a1-b1-components",
+        "cd3-a1-b1-functions"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B1-A6",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B1",
+      "question_code": "A6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b1-benefits",
+        "cd3-a1-b1-components",
+        "cd3-a1-b1-functions"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B1-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b1-weather",
+        "ctst3-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B1-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b1-weather",
+        "ctst3-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B1-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b1-weather",
+        "ctst3-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-1",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-2",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-3",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-4",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-5",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-6",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-7",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-8",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-9",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-10",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B1-11",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B1",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b1-alarm",
+        "kntt3-b1-definition",
+        "kntt3-b1-forms"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B2-A7",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B2",
+      "question_code": "A7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b2-types",
+        "cd3-a1-b2-touchscreen",
+        "cd3-a1-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B2-A8",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B2",
+      "question_code": "A8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b2-types",
+        "cd3-a1-b2-touchscreen",
+        "cd3-a1-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B2-A9",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B2",
+      "question_code": "A9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b2-types",
+        "cd3-a1-b2-touchscreen",
+        "cd3-a1-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B2-A10",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B2",
+      "question_code": "A10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b2-types",
+        "cd3-a1-b2-touchscreen",
+        "cd3-a1-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B2-A11",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B2",
+      "question_code": "A11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b2-types",
+        "cd3-a1-b2-touchscreen",
+        "cd3-a1-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B2-A12",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B2",
+      "question_code": "A12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b2-types",
+        "cd3-a1-b2-touchscreen",
+        "cd3-a1-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B3-A13",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B3",
+      "question_code": "A13",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b3-grip",
+        "cd3-a1-b3-move",
+        "cd3-a1-b3-operations",
+        "cd3-a1-b3-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B3-A15",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B3",
+      "question_code": "A15",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b3-grip",
+        "cd3-a1-b3-move",
+        "cd3-a1-b3-operations",
+        "cd3-a1-b3-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B3-A16",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B3",
+      "question_code": "A16",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b3-grip",
+        "cd3-a1-b3-move",
+        "cd3-a1-b3-operations",
+        "cd3-a1-b3-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B3-A17",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B3",
+      "question_code": "A17",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b3-grip",
+        "cd3-a1-b3-move",
+        "cd3-a1-b3-operations",
+        "cd3-a1-b3-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B3-A18",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B3",
+      "question_code": "A18",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b3-grip",
+        "cd3-a1-b3-move",
+        "cd3-a1-b3-operations",
+        "cd3-a1-b3-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B3-A19",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B3",
+      "question_code": "A19",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b3-grip",
+        "cd3-a1-b3-move",
+        "cd3-a1-b3-operations",
+        "cd3-a1-b3-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B4-A20",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B4",
+      "question_code": "A20",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b4-startup",
+        "cd3-a1-b4-software",
+        "cd3-a1-b4-shutdown",
+        "cd3-a1-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B4-A21",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B4",
+      "question_code": "A21",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b4-startup",
+        "cd3-a1-b4-software",
+        "cd3-a1-b4-shutdown",
+        "cd3-a1-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B4-A22",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B4",
+      "question_code": "A22",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b4-startup",
+        "cd3-a1-b4-software",
+        "cd3-a1-b4-shutdown",
+        "cd3-a1-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B4-A23",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B4",
+      "question_code": "A23",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b4-startup",
+        "cd3-a1-b4-software",
+        "cd3-a1-b4-shutdown",
+        "cd3-a1-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B4-A24",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B4",
+      "question_code": "A24",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b4-startup",
+        "cd3-a1-b4-software",
+        "cd3-a1-b4-shutdown",
+        "cd3-a1-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B4-A25",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B4",
+      "question_code": "A25",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b4-startup",
+        "cd3-a1-b4-software",
+        "cd3-a1-b4-shutdown",
+        "cd3-a1-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B5-A26",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B5",
+      "question_code": "A26",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b5-posture",
+        "cd3-a1-b5-breaks",
+        "cd3-a1-b5-electricity",
+        "cd3-a1-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B5-A27",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B5",
+      "question_code": "A27",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b5-posture",
+        "cd3-a1-b5-breaks",
+        "cd3-a1-b5-electricity",
+        "cd3-a1-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B5-A29",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B5",
+      "question_code": "A29",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b5-posture",
+        "cd3-a1-b5-breaks",
+        "cd3-a1-b5-electricity",
+        "cd3-a1-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B5-A30",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B5",
+      "question_code": "A30",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b5-posture",
+        "cd3-a1-b5-breaks",
+        "cd3-a1-b5-electricity",
+        "cd3-a1-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B5-A34",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B5",
+      "question_code": "A34",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b5-posture",
+        "cd3-a1-b5-breaks",
+        "cd3-a1-b5-electricity",
+        "cd3-a1-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A2-B1-A35",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A2-B1",
+      "question_code": "A35",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a2-b1-information",
+        "cd3-a2-b1-action",
+        "cd3-a2-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A2-B1-A36",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A2-B1",
+      "question_code": "A36",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a2-b1-information",
+        "cd3-a2-b1-action",
+        "cd3-a2-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A2-B1-A37",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A2-B1",
+      "question_code": "A37",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a2-b1-information",
+        "cd3-a2-b1-action",
+        "cd3-a2-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A2-B1-A38",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A2-B1",
+      "question_code": "A38",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a2-b1-information",
+        "cd3-a2-b1-action",
+        "cd3-a2-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A2-B1-A39",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A2-B1",
+      "question_code": "A39",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a2-b1-information",
+        "cd3-a2-b1-action",
+        "cd3-a2-b1-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B2-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B2",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b2-weather",
+        "ctst3-b2-forms",
+        "ctst3-b2-brain",
+        "ctst3-b2-machines",
+        "ctst3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B2-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B2",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b2-weather",
+        "ctst3-b2-forms",
+        "ctst3-b2-brain",
+        "ctst3-b2-machines",
+        "ctst3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B2-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B2",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b2-weather",
+        "ctst3-b2-forms",
+        "ctst3-b2-brain",
+        "ctst3-b2-machines",
+        "ctst3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B2-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B2",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b2-weather",
+        "ctst3-b2-forms",
+        "ctst3-b2-brain",
+        "ctst3-b2-machines",
+        "ctst3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B2-5",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B2",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b2-weather",
+        "ctst3-b2-forms",
+        "ctst3-b2-brain",
+        "ctst3-b2-machines",
+        "ctst3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-1",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-2",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-3",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-4",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-5",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-6",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-7",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-8",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-9",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-10",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B2-11",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B2",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b2-singing",
+        "kntt3-b2-brain",
+        "kntt3-b2-machines",
+        "kntt3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A49",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A49",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A50",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A50",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A51",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A51",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A52",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A52",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A53",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A53",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A54",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A54",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B1-A55",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B1",
+      "question_code": "A55",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B3-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B3",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b3-desktop",
+        "ctst3-b3-laptop",
+        "ctst3-b3-mobile-devices",
+        "ctst3-b3-device-summary",
+        "ctst3-b3-input-output",
+        "ctst3-b3-touchscreen"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B3-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B3",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b3-desktop",
+        "ctst3-b3-laptop",
+        "ctst3-b3-mobile-devices",
+        "ctst3-b3-device-summary",
+        "ctst3-b3-input-output",
+        "ctst3-b3-touchscreen"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B3-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B3",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b3-desktop",
+        "ctst3-b3-laptop",
+        "ctst3-b3-mobile-devices",
+        "ctst3-b3-device-summary",
+        "ctst3-b3-input-output",
+        "ctst3-b3-touchscreen"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-1",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-2",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-3",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-4",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-5",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-6",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-7",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-8",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-9",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B3-10",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B3",
+      "question_code": "10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b3-basic-parts",
+        "kntt3-b3-parts-and-speakers",
+        "kntt3-b3-portable-computers",
+        "kntt3-b3-touch-input",
+        "kntt3-b3-electrical-safety-do",
+        "kntt3-b3-electrical-safety-dont"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B2-A56",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B2",
+      "question_code": "A56",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B2-A57",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B2",
+      "question_code": "A57",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B2-A58",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B2",
+      "question_code": "A58",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B2-A59",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B2",
+      "question_code": "A59",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B2-A60",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B2",
+      "question_code": "A60",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B2-A61",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B2",
+      "question_code": "A61",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B4-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B4",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b4-start",
+        "ctst3-b4-mouse-grip",
+        "ctst3-b4-mouse-actions",
+        "ctst3-b4-shutdown",
+        "ctst3-b4-posture",
+        "ctst3-b4-electrical-safety"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B4-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B4",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b4-start",
+        "ctst3-b4-mouse-grip",
+        "ctst3-b4-mouse-actions",
+        "ctst3-b4-shutdown",
+        "ctst3-b4-posture",
+        "ctst3-b4-electrical-safety"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B4-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B4",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b4-start",
+        "ctst3-b4-mouse-grip",
+        "ctst3-b4-mouse-actions",
+        "ctst3-b4-shutdown",
+        "ctst3-b4-posture",
+        "ctst3-b4-electrical-safety"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B4-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B4",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b4-start",
+        "ctst3-b4-mouse-grip",
+        "ctst3-b4-mouse-actions",
+        "ctst3-b4-shutdown",
+        "ctst3-b4-posture",
+        "ctst3-b4-electrical-safety"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B4-5",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B4",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b4-start",
+        "ctst3-b4-mouse-grip",
+        "ctst3-b4-mouse-actions",
+        "ctst3-b4-shutdown",
+        "ctst3-b4-posture",
+        "ctst3-b4-electrical-safety"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-1",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-2",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-3",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-4",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-5",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-6",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-7",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-8",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-9",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B4-10",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B4",
+      "question_code": "10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b4-posture",
+        "kntt3-b4-mouse-grip",
+        "kntt3-b4-mouse-actions",
+        "kntt3-b4-start",
+        "kntt3-b4-desktop-actions",
+        "kntt3-b4-shutdown",
+        "kntt3-b4-cautions"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B4-A67",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B4",
+      "question_code": "A67",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers",
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary",
+        "cd3-a3-b3-fingers",
+        "cd3-a3-b3-movement",
+        "cd3-a3-b3-rapidtyping",
+        "cd3-a3-b3-summary",
+        "cd3-a3-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B4-A68",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B4",
+      "question_code": "A68",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers",
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary",
+        "cd3-a3-b3-fingers",
+        "cd3-a3-b3-movement",
+        "cd3-a3-b3-rapidtyping",
+        "cd3-a3-b3-summary",
+        "cd3-a3-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B4-A69",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B4",
+      "question_code": "A69",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers",
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary",
+        "cd3-a3-b3-fingers",
+        "cd3-a3-b3-movement",
+        "cd3-a3-b3-rapidtyping",
+        "cd3-a3-b3-summary",
+        "cd3-a3-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A3-B4-A70",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A3-B4",
+      "question_code": "A70",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a3-b1-keyboard-zones",
+        "cd3-a3-b1-keyboard-rows",
+        "cd3-a3-b1-home-key-markers",
+        "cd3-a3-b2-hand-position",
+        "cd3-a3-b2-rapidtyping",
+        "cd3-a3-b2-result",
+        "cd3-a3-b2-summary",
+        "cd3-a3-b3-fingers",
+        "cd3-a3-b3-movement",
+        "cd3-a3-b3-rapidtyping",
+        "cd3-a3-b3-summary",
+        "cd3-a3-b4-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B5-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B5",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b5-rows",
+        "ctst3-b5-start",
+        "ctst3-b5-movement",
+        "ctst3-b5-practice",
+        "ctst3-b5-results"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B5-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B5",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b5-rows",
+        "ctst3-b5-start",
+        "ctst3-b5-movement",
+        "ctst3-b5-practice",
+        "ctst3-b5-results"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B5-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B5",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b5-rows",
+        "ctst3-b5-start",
+        "ctst3-b5-movement",
+        "ctst3-b5-practice",
+        "ctst3-b5-results"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B5-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B5",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b5-rows",
+        "ctst3-b5-start",
+        "ctst3-b5-movement",
+        "ctst3-b5-practice",
+        "ctst3-b5-results"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B5-5",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B5",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b5-rows",
+        "ctst3-b5-start",
+        "ctst3-b5-movement",
+        "ctst3-b5-practice",
+        "ctst3-b5-results"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B5-6",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B5",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b5-rows",
+        "ctst3-b5-start",
+        "ctst3-b5-movement",
+        "ctst3-b5-practice",
+        "ctst3-b5-results"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-1",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-2",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-5",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-6",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-7",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-8",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-9",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-kntt3-B5-10",
+      "document_key": "vbt-kntt3",
+      "lesson_code": "B5",
+      "question_code": "10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "kntt3-b5-start",
+        "kntt3-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd3-A1-B5-A31",
+      "document_key": "vbt-cd3",
+      "lesson_code": "A1-B5",
+      "question_code": "A31",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd3-a1-b5-posture",
+        "cd3-a1-b5-breaks",
+        "cd3-a1-b5-electricity",
+        "cd3-a1-b5-summary"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B6-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B6",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b6-weather",
+        "ctst3-b6-music",
+        "ctst3-b6-diversity",
+        "ctst3-b6-appropriate"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B6-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B6",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b6-weather",
+        "ctst3-b6-music",
+        "ctst3-b6-diversity",
+        "ctst3-b6-appropriate"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B6-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B6",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b6-weather",
+        "ctst3-b6-music",
+        "ctst3-b6-diversity",
+        "ctst3-b6-appropriate"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B6-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B6",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b6-weather",
+        "ctst3-b6-music",
+        "ctst3-b6-diversity",
+        "ctst3-b6-appropriate"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B6-5",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B6",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b6-weather",
+        "ctst3-b6-music",
+        "ctst3-b6-diversity",
+        "ctst3-b6-appropriate"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B9-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B9",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b9-personal-family",
+        "ctst3-b9-exchange",
+        "ctst3-b9-password",
+        "ctst3-b9-protect"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B9-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B9",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b9-personal-family",
+        "ctst3-b9-exchange",
+        "ctst3-b9-password",
+        "ctst3-b9-protect"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B9-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B9",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b9-personal-family",
+        "ctst3-b9-exchange",
+        "ctst3-b9-password",
+        "ctst3-b9-protect"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B9-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B9",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b9-personal-family",
+        "ctst3-b9-exchange",
+        "ctst3-b9-password",
+        "ctst3-b9-protect"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B7-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B7",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b7-classification",
+        "ctst3-b7-search-steps",
+        "ctst3-b7-tree"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B7-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B7",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b7-classification",
+        "ctst3-b7-search-steps",
+        "ctst3-b7-tree"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B12-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B12",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b12-steps",
+        "ctst3-b12-web-steps",
+        "ctst3-b12-presentation-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B12-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B12",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b12-steps",
+        "ctst3-b12-web-steps",
+        "ctst3-b12-presentation-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B12-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B12",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b12-steps",
+        "ctst3-b12-web-steps",
+        "ctst3-b12-presentation-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B13-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B13",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b13-decomposition",
+        "ctst3-b13-ants-books",
+        "ctst3-b13-weigh-elephant"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B13-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B13",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b13-decomposition",
+        "ctst3-b13-ants-books",
+        "ctst3-b13-weigh-elephant"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B13-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B13",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b13-decomposition",
+        "ctst3-b13-ants-books",
+        "ctst3-b13-weigh-elephant"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B13-5",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B13",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b13-decomposition",
+        "ctst3-b13-ants-books",
+        "ctst3-b13-weigh-elephant"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B14-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B14",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b14-condition",
+        "ctst3-b14-condition-examples"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B14-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B14",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b14-condition",
+        "ctst3-b14-condition-examples"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B8",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b8-files-folders-drives",
+        "ctst3-b8-explorer",
+        "ctst3-b8-parent-child",
+        "ctst3-b8-tree-path",
+        "ctst3-b8-create",
+        "ctst3-b8-rename-delete"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B8",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b8-files-folders-drives",
+        "ctst3-b8-explorer",
+        "ctst3-b8-parent-child",
+        "ctst3-b8-tree-path",
+        "ctst3-b8-create",
+        "ctst3-b8-rename-delete"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B8",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b8-files-folders-drives",
+        "ctst3-b8-explorer",
+        "ctst3-b8-parent-child",
+        "ctst3-b8-tree-path",
+        "ctst3-b8-create",
+        "ctst3-b8-rename-delete"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-4",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B8",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b8-files-folders-drives",
+        "ctst3-b8-explorer",
+        "ctst3-b8-parent-child",
+        "ctst3-b8-tree-path",
+        "ctst3-b8-create",
+        "ctst3-b8-rename-delete"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B8-5",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B8",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b8-files-folders-drives",
+        "ctst3-b8-explorer",
+        "ctst3-b8-parent-child",
+        "ctst3-b8-tree-path",
+        "ctst3-b8-create",
+        "ctst3-b8-rename-delete"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B15-1",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B15",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b15-describe-task",
+        "ctst3-b15-task-example",
+        "ctst3-b15-divide-assign",
+        "ctst3-b15-computer-use"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B15-2",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B15",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b15-describe-task",
+        "ctst3-b15-task-example",
+        "ctst3-b15-divide-assign",
+        "ctst3-b15-computer-use"
+      ]
+    },
+    {
+      "unit_key": "vbt-ctst3-B15-3",
+      "document_key": "vbt-ctst3",
+      "lesson_code": "B15",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "ctst3-b15-describe-task",
+        "ctst3-b15-task-example",
+        "ctst3-b15-divide-assign",
+        "ctst3-b15-computer-use"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B1-1",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b1-hardware",
+        "cd4-a1-b1-internal"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B1-3",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b1-hardware",
+        "cd4-a1-b1-internal"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B1-4",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b1-hardware",
+        "cd4-a1-b1-internal"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B1-5",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b1-hardware",
+        "cd4-a1-b1-internal"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B2-6",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B2",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b2-relationship",
+        "cd4-a1-b2-software",
+        "cd4-a1-b2-errors"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B2-7",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B2",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b2-relationship",
+        "cd4-a1-b2-software",
+        "cd4-a1-b2-errors"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A1-B2-9",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A1-B2",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a1-b2-relationship",
+        "cd4-a1-b2-software",
+        "cd4-a1-b2-errors"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B1-12",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B1",
+      "question_code": "12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b1-fingers",
+        "cd4-a2-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B1-13",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B1",
+      "question_code": "13",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b1-fingers",
+        "cd4-a2-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B1-14",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B1",
+      "question_code": "14",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b1-fingers",
+        "cd4-a2-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B2-16",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B2",
+      "question_code": "16",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b2-benefits"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B2-17",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B2",
+      "question_code": "17",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b2-benefits"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B1-1",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b1-information",
+        "cd4-b-b1-hyperlink"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B1-2",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b1-information",
+        "cd4-b-b1-hyperlink"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B1-4",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b1-information",
+        "cd4-b-b1-hyperlink"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B1-5",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b1-information",
+        "cd4-b-b1-hyperlink"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B2-6",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B2",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b2-address",
+        "cd4-b-b2-harm"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B2-7",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B2",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b2-address",
+        "cd4-b-b2-harm"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B2-8",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B2",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b2-address",
+        "cd4-b-b2-harm"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-B-B2-9",
+      "document_key": "vbt-cd4",
+      "lesson_code": "B-B2",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-b-b2-address",
+        "cd4-b-b2-harm"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B1-1",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b1-search",
+        "cd4-c1-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B1-2",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b1-search",
+        "cd4-c1-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B1-3",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b1-search",
+        "cd4-c1-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B1-4",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b1-search",
+        "cd4-c1-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B1-5",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b1-search",
+        "cd4-c1-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B1-6",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B1",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b1-search",
+        "cd4-c1-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B2-7",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B2",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b2-images"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C1-B2-9",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C1-B2",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c1-b2-images"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C2-B1-11",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C2-B1",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c2-b1-commands"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-C2-B1-12",
+      "document_key": "vbt-cd4",
+      "lesson_code": "C2-B1",
+      "question_code": "12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-c2-b1-commands"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-D-B1-1",
+      "document_key": "vbt-cd4",
+      "lesson_code": "D-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-d-b1-permission"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-D-B1-2",
+      "document_key": "vbt-cd4",
+      "lesson_code": "D-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-d-b1-permission"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-D-B1-3",
+      "document_key": "vbt-cd4",
+      "lesson_code": "D-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-d-b1-permission"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B1-15",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B1",
+      "question_code": "15",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b1-fingers",
+        "cd4-a2-b1-steps"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B2-18",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B2",
+      "question_code": "18",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b2-benefits"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-A2-B2-19",
+      "document_key": "vbt-cd4",
+      "lesson_code": "A2-B2",
+      "question_code": "19",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-a2-b2-benefits"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B1-1",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b1-start",
+        "cd4-e1-b1-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B1-2",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b1-start",
+        "cd4-e1-b1-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B1-3",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b1-start",
+        "cd4-e1-b1-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B1-5",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b1-start",
+        "cd4-e1-b1-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B1-6",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B1",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b1-start",
+        "cd4-e1-b1-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B1-7",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B1",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b1-start",
+        "cd4-e1-b1-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-8",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B2",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b2-format",
+        "cd4-e1-b2-bullets"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-9",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B2",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b2-format",
+        "cd4-e1-b2-bullets"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-10",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B2",
+      "question_code": "10",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b2-format",
+        "cd4-e1-b2-bullets"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-11",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B2",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b2-format",
+        "cd4-e1-b2-bullets"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-12",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B2",
+      "question_code": "12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b2-format",
+        "cd4-e1-b2-bullets"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B2-13",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B2",
+      "question_code": "13",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b2-format",
+        "cd4-e1-b2-bullets"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B3-15",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B3",
+      "question_code": "15",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b3-transitions",
+        "cd4-e1-b3-save"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd4-E1-B3-16",
+      "document_key": "vbt-cd4",
+      "lesson_code": "E1-B3",
+      "question_code": "16",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd4-e1-b3-transitions",
+        "cd4-e1-b3-save"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-A-B1-1",
+      "document_key": "vbt-cd5",
+      "lesson_code": "A-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-a-b1-benefits",
+        "cd5-a-b1-software"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-A-B1-3",
+      "document_key": "vbt-cd5",
+      "lesson_code": "A-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-a-b1-benefits",
+        "cd5-a-b1-software"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-A-B2-4",
+      "document_key": "vbt-cd5",
+      "lesson_code": "A-B2",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-a-b2-products"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-A-B2-5",
+      "document_key": "vbt-cd5",
+      "lesson_code": "A-B2",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-a-b2-products"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-A-B2-6",
+      "document_key": "vbt-cd5",
+      "lesson_code": "A-B2",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-a-b2-products"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-A-B3-9",
+      "document_key": "vbt-cd5",
+      "lesson_code": "A-B3",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-a-b3-skills"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-B-B1-1",
+      "document_key": "vbt-cd5",
+      "lesson_code": "B-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-b-b1-components"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-B-B1-2",
+      "document_key": "vbt-cd5",
+      "lesson_code": "B-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-b-b1-components"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-B-B1-3",
+      "document_key": "vbt-cd5",
+      "lesson_code": "B-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-b-b1-components"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-B-B1-4",
+      "document_key": "vbt-cd5",
+      "lesson_code": "B-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-b-b1-components"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-B-B2-5",
+      "document_key": "vbt-cd5",
+      "lesson_code": "B-B2",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-b-b2-cooperation"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-B-B2-6",
+      "document_key": "vbt-cd5",
+      "lesson_code": "B-B2",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-b-b2-cooperation"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C1-B1-1",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C1-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c1-b1-information"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C1-B1-4",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C1-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c1-b1-information"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C1-B1-5",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C1-B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c1-b1-information"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C1-B2-7",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C1-B2",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c1-b2-selection"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C1-B2-8",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C1-B2",
+      "question_code": "8",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c1-b2-selection"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B1-11",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B1",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b1-folders"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B1-12",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B1",
+      "question_code": "12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b1-folders"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B1-13",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B1",
+      "question_code": "13",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b1-folders"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B1-14",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B1",
+      "question_code": "14",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b1-folders"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B2-15",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B2",
+      "question_code": "15",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b2-search"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B2-16",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B2",
+      "question_code": "16",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b2-search"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C2-B2-17",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C2-B2",
+      "question_code": "17",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c2-b2-search"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-D-B1-1",
+      "document_key": "vbt-cd5",
+      "lesson_code": "D-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-d-b1-copyright",
+        "cd5-d-b1-privacy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-D-B1-2",
+      "document_key": "vbt-cd5",
+      "lesson_code": "D-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-d-b1-copyright",
+        "cd5-d-b1-privacy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-D-B1-3",
+      "document_key": "vbt-cd5",
+      "lesson_code": "D-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-d-b1-copyright",
+        "cd5-d-b1-privacy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-D-B1-4",
+      "document_key": "vbt-cd5",
+      "lesson_code": "D-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-d-b1-copyright",
+        "cd5-d-b1-privacy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-C1-B1-6",
+      "document_key": "vbt-cd5",
+      "lesson_code": "C1-B1",
+      "question_code": "6",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-c1-b1-information"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B1-1",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b1-copy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B1-2",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b1-copy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B1-3",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b1-copy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B1-4",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b1-copy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B1-5",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B1",
+      "question_code": "5",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b1-copy"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B2-7",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B2",
+      "question_code": "7",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b2-move"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B3-11",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B3",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b3-border",
+        "cd5-e-b3-insert-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B3-12",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B3",
+      "question_code": "12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b3-border",
+        "cd5-e-b3-insert-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B3-13",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B3",
+      "question_code": "13",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b3-border",
+        "cd5-e-b3-insert-layout"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B4-16",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B4",
+      "question_code": "16",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b4-font"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-E-B4-17",
+      "document_key": "vbt-cd5",
+      "lesson_code": "E-B4",
+      "question_code": "17",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-e-b4-font"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B1-1",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B1",
+      "question_code": "1",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b1-pen"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B1-2",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B1",
+      "question_code": "2",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b1-pen"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B1-3",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B1",
+      "question_code": "3",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b1-pen"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B1-4",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B1",
+      "question_code": "4",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b1-pen"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B3-9",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B3",
+      "question_code": "9",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b3-costumes"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B3-11",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B3",
+      "question_code": "11",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b3-costumes"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B3-12",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B3",
+      "question_code": "12",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b3-costumes"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B5-17",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B5",
+      "question_code": "17",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b5-sequence"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B6-21",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B6",
+      "question_code": "21",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b6-repeat"
+      ]
+    },
+    {
+      "unit_key": "vbt-cd5-F-B7-26",
+      "document_key": "vbt-cd5",
+      "lesson_code": "F-B7",
+      "question_code": "26",
+      "status": "source_checked",
+      "support_theory_keys": [
+        "cd5-f-b7-until"
+      ]
+    }
+  ],
+  "candidate_plan": {
+    "vbt-ctst3": {
+      "B6": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "B7": [
+        "1",
+        "2"
+      ],
+      "B8": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "B9": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "B12": [
+        "1",
+        "2",
+        "3"
+      ],
+      "B13": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "B14": [
+        "1",
+        "2"
+      ],
+      "B15": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "knowledge_mapping_note": "support_theory_keys reference existing SGK excerpts only; database KU mapping remains empty.",
+  "selection_notes_ctst3": "Đủ 50 câu: 22 câu B1–B5 giữ nguyên, 28 câu B6–B9/B12–B15. Không lấy B7 câu 3, B12 câu 4–5, B13 câu 1, B14 câu 3; ưu tiên nguồn/hình đầy đủ và tránh lặp bài luộc trứng. B8/B15 phân biệt rõ câu cùng số thuộc ôn tập."
+}

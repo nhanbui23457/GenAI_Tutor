@@ -1,10 +1,5 @@
-import { useState, type FormEvent } from 'react'
-
-type Message = {
-  id: number
-  role: 'user' | 'assistant'
-  content: string
-}
+import { useEffect, useRef, type FormEvent } from 'react'
+import { useTutor } from '../lib/useTutor'
 
 const suggestions = [
   'Máy tính gồm những bộ phận nào?',
@@ -13,61 +8,22 @@ const suggestions = [
   'Hãy đố em một câu hỏi Tin học!',
 ]
 
-function getDemoAnswer(question: string) {
-  const text = question.toLocaleLowerCase('vi')
-
-  if (text.includes('bộ phận') || text.includes('máy tính gồm')) {
-    return 'Máy tính để bàn thường có màn hình, thân máy, bàn phím và chuột. Màn hình giúp em xem thông tin, bàn phím dùng để nhập chữ, chuột giúp điều khiển con trỏ và thân máy xử lý dữ liệu. Em thử kể tên 4 bộ phận này nhé! 😊'
-  }
-
-  if (text.includes('internet')) {
-    return 'Internet là mạng kết nối nhiều máy tính và thiết bị trên khắp thế giới. Nhờ Internet, em có thể tìm kiếm thông tin, học trực tuyến và trao đổi với mọi người. Khi dùng Internet, em nhớ hỏi người lớn nếu gặp nội dung lạ nhé!'
-  }
-
-  if (text.includes('an toàn') || text.includes('bảo vệ')) {
-    return 'Để an toàn khi dùng máy tính, em hãy ngồi đúng tư thế, nghỉ mắt thường xuyên, không chia sẻ mật khẩu và không tự ý cung cấp thông tin cá nhân cho người lạ. Nếu gặp điều khiến em lo lắng trên mạng, hãy báo với người lớn đáng tin cậy.'
-  }
-
-  if (text.includes('đố') || text.includes('câu hỏi')) {
-    return 'Câu đố dành cho em đây! ⭐ Bộ phận nào thường được dùng để di chuyển con trỏ trên màn hình: A. Màn hình, B. Chuột, hay C. Loa? Em hãy nhập A, B hoặc C nhé!'
-  }
-
-  return 'Câu hỏi hay đấy! 😊 Em hãy cho gia sư biết em đang học lớp mấy hoặc nói rõ hơn phần em chưa hiểu nhé. Gia sư sẽ giúp em chia vấn đề thành những bước nhỏ, dễ hiểu hơn.'
-}
-
 export default function AITutor() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      role: 'assistant',
-      content: 'Chào em! 👋 Cô Tí Bot sẵn sàng giúp em học Tin học. Em muốn tìm hiểu điều gì hôm nay?',
-    },
-  ])
-  const [input, setInput] = useState('')
-
-  function sendMessage(content: string) {
-    const question = content.trim()
-    if (!question) return
-
-    const userMessage: Message = {
-      id: Date.now(),
-      role: 'user',
-      content: question,
-    }
-
-    const answer: Message = {
-      id: Date.now() + 1,
-      role: 'assistant',
-      content: getDemoAnswer(question),
-    }
-
-    setMessages((previous) => [...previous, userMessage, answer])
-    setInput('')
-  }
+  const {
+    sessions, sessionCursor, active, messages, messageCursor, input, setInput, busy, error,
+    notice, canSend, historyReady, createSession, selectSession, refreshHistory, moreSessions,
+    olderMessages, closeSession, sendMessage,
+  } = useTutor()
+  const historyRef = useRef<HTMLDivElement>(null)
+  const lastMessageId = messages.at(-1)?.id
+  useEffect(() => {
+    // Appending a reply scrolls down; prepending older messages does not scroll to the bottom.
+    if (historyRef.current) historyRef.current.scrollTop = historyRef.current.scrollHeight
+  }, [lastMessageId])
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    sendMessage(input)
+    void sendMessage(input)
   }
 
   return (
@@ -76,10 +32,28 @@ export default function AITutor() {
         <p className="font-bold text-[#2465DE]">BẠN ĐỒNG HÀNH HỌC TẬP</p>
         <h1 className="mt-2 text-3xl font-black text-[#193456] sm:text-4xl">Gia sư AI</h1>
         <p className="mt-2 text-[#5A7192]">
-          Hỏi bài, khám phá kiến thức và luyện tập theo cách của em.
+          Bản thử nghiệm Tuần 4: phản hồi demo từ máy chủ, chưa có AI thật.
         </p>
       </header>
 
+      <div className="mx-auto mb-4 flex max-w-5xl flex-wrap items-center gap-3">
+        <label className="w-full min-w-0 text-sm font-bold text-[#193456] sm:w-auto sm:flex-1">
+          Phiên học
+          <select aria-label="Phiên học" value={active?.id || ''} disabled={busy} onChange={(e) => void selectSession(e.target.value)} className="mt-1 block w-full rounded-xl border border-[#D8E5F7] bg-white p-3 disabled:opacity-50">
+            <option value="" disabled>Chọn hoặc tạo phiên học</option>
+            {sessions.map((session) => <option key={session.id} value={session.id}>
+              {new Date(session.started_at).toLocaleString('vi-VN')} · {session.status === 'active' ? 'Đang học' : 'Đã kết thúc'} · {session.id.slice(0, 8)}
+            </option>)}
+          </select>
+        </label>
+        <button type="button" disabled={busy} onClick={() => void createSession()} className="rounded-xl bg-[#2465DE] px-4 py-3 font-bold text-white disabled:opacity-50">Phiên mới</button>
+        {sessionCursor && <button type="button" disabled={busy} onClick={() => void moreSessions()} className="font-bold text-[#2465DE] disabled:opacity-50">Thêm phiên cũ</button>}
+        <button type="button" disabled={busy} onClick={() => void refreshHistory()} className="font-bold text-[#2465DE] disabled:opacity-50">Tải lại lịch sử</button>
+        {active?.status === 'active' && <button type="button" disabled={busy || !historyReady} onClick={() => void closeSession()} className="font-bold text-[#5A7192] disabled:opacity-50">Kết thúc phiên</button>}
+      </div>
+      {error && <p role="alert" className="mx-auto mb-3 max-w-5xl rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
+      {notice && <p role="status" className="mx-auto mb-3 max-w-5xl rounded-xl bg-[#EAF2FF] p-3 text-sm">{notice}</p>}
+      {active && active.status !== 'active' && <p role="status" className="mx-auto mb-3 max-w-5xl text-sm">Phiên học đã kết thúc. Em có thể mở phiên mới.</p>}
       <section className="mx-auto flex h-[min(680px,75vh)] min-h-[500px] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#D8E5F7] bg-white shadow-sm">
         <div className="flex items-center gap-3 border-b border-[#E7EEF8] bg-[#F8FAFF] p-4 sm:p-5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF2FF] text-3xl">
@@ -91,20 +65,24 @@ export default function AITutor() {
           </div>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+        <div ref={historyRef} aria-label="Lịch sử trò chuyện" aria-busy={busy} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+          {messageCursor && <button type="button" disabled={busy || !historyReady} onClick={() => void olderMessages()} className="w-full text-sm font-bold text-[#2465DE] disabled:opacity-50">Tin nhắn cũ hơn</button>}
+          {busy && <p role="status" className="text-sm text-[#5A7192]">Đang xử lý…</p>}
+          {!busy && messages.length === 0 && <p className="text-sm text-[#5A7192]">{active ? 'Phiên này chưa có tin nhắn.' : 'Bấm “Phiên mới” để bắt đầu trò chuyện.'}</p>}
           {messages.map((message) => (
             <div
               key={message.id}
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 leading-7 sm:max-w-[75%] ${
+                className={`max-w-[88%] break-words whitespace-pre-wrap rounded-2xl px-4 py-3 leading-7 sm:max-w-[75%] ${
                   message.role === 'user'
                     ? 'rounded-br-md bg-[#2465DE] text-white'
                     : 'rounded-bl-md bg-[#F0F5FD] text-[#193456]'
                 }`}
               >
-                {message.content}
+                {message.is_demo && <span className="mb-1 block text-xs font-extrabold text-amber-800">Phản hồi thử nghiệm</span>}
+                <span>{message.content}</span>
               </div>
             </div>
           ))}
@@ -119,8 +97,9 @@ export default function AITutor() {
               <button
                 key={suggestion}
                 type="button"
-                onClick={() => sendMessage(suggestion)}
-                className="rounded-full border border-[#D8E5F7] px-3 py-2 text-left text-xs font-bold text-[#2465DE] hover:bg-[#EAF2FF] sm:text-sm"
+                disabled={!canSend}
+                onClick={() => void sendMessage(suggestion)}
+                className="rounded-full border border-[#D8E5F7] px-3 py-2 text-left text-xs font-bold text-[#2465DE] hover:bg-[#EAF2FF] disabled:opacity-50 sm:text-sm"
               >
                 {suggestion}
               </button>
@@ -130,6 +109,8 @@ export default function AITutor() {
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <input
               value={input}
+              disabled={!canSend}
+              maxLength={4000}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Nhập câu hỏi của em..."
               aria-label="Tin nhắn gửi gia sư AI"
@@ -137,7 +118,7 @@ export default function AITutor() {
             />
             <button
               type="submit"
-              disabled={!input.trim()}
+              disabled={!input.trim() || !canSend}
               className="rounded-xl bg-[#2465DE] px-4 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Gửi

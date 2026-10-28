@@ -1,10 +1,13 @@
 
 import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../auth/useAuth'
 
 function MainLayout() {
   const [profileOpen, setProfileOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+  const { student, logout } = useAuth()
 
   return (
     <div className="min-h-screen bg-[#F3F7FE] text-[#193456]">
@@ -48,12 +51,13 @@ function MainLayout() {
                 type="button"
                 onClick={() => setProfileOpen(!profileOpen)}
                 aria-expanded={profileOpen}
+                aria-label={student ? `Tài khoản ${student.name}` : 'Tài khoản'}
                 className="flex items-center gap-2 rounded-full p-1 transition hover:bg-slate-50 sm:gap-3"
               >
                 <div className="flex h-[48px] w-[48px] items-center justify-center overflow-hidden rounded-full bg-[#FFF3D5] text-[30px]">
                   👦🏻
                 </div>
-                <span className="hidden font-extrabold sm:inline">Minh</span>
+                <span className="hidden max-w-40 truncate font-extrabold sm:inline">{student?.name || 'Tài khoản'}</span>
                 <svg viewBox="0 0 20 20" fill="none" className="hidden h-4 w-4 text-[#5A7192] sm:block">
                   <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -61,7 +65,12 @@ function MainLayout() {
 
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-3 w-48 rounded-2xl border border-slate-100 bg-white p-3 shadow-lg">
-                  <p className="px-3 py-2 font-extrabold">Xin chào, Minh!</p>
+                  <p className="break-words px-3 py-2 font-extrabold">{student ? `Xin chào, ${student.name}!` : 'Chào em!'}</p>
+                  <Link to="/ai-tutor" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Gia sư AI · Demo</Link>
+                  {student ? <>
+                    <Link to="/profile" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Hồ sơ cá nhân</Link>
+                    <button type="button" onClick={() => { logout(); setProfileOpen(false); navigate('/login', { replace: true }) }} className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Đăng xuất</button>
+                  </> : <Link to="/login" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Đăng nhập</Link>}
                   <Link
                     to="/about"
                     onClick={() => setProfileOpen(false)}

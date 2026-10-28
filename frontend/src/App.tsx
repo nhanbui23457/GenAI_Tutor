@@ -1,5 +1,7 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
+import AuthProvider from './auth/AuthProvider'
+import RequireAuth from './auth/RequireAuth'
 
 import Home from './pages/Home'
 import LessonList from './pages/LessonList'
@@ -19,6 +21,7 @@ import AdminDashboard from './pages/AdminDashboard'
 function App() {
   return (
     <BrowserRouter>
+      <AuthProvider>
       <Routes>
         {/* Các trang sử dụng giao diện chung */}
         <Route element={<MainLayout />}>
@@ -36,6 +39,8 @@ function App() {
             path="/lessons/:grade"
             element={<LessonList />}
           />
+          {/* Unknown lesson URLs return to the grade picker, including obsolete nested links. */}
+          <Route path="/lessons/*" element={<Navigate to="/" replace />} />
 
           {/* Nội dung bài học */}
           <Route
@@ -64,13 +69,13 @@ function App() {
           {/* Hồ sơ cá nhân */}
           <Route
             path="/profile"
-            element={<Profile />}
+            element={<RequireAuth><Profile /></RequireAuth>}
           />
 
           {/* Gia sư AI */}
           <Route
             path="/ai-tutor"
-            element={<AITutor />}
+            element={<RequireAuth><AITutor /></RequireAuth>}
           />
 
           {/* Ba trang quản lý hiện có */}
@@ -101,6 +106,7 @@ function App() {
           element={<Register />}
         />
       </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

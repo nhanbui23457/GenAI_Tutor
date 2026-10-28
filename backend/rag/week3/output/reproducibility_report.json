@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "date": "2026-10-18",
+  "method": "Empty temporary output; copied only code, four review inputs and three immutable regression baselines; extracted all restored figures from original PDFs; ran five CLIs. Original source files supplied separately.",
+  "steps": [
+    {
+      "script": "extract_review_figures.py",
+      "exit_code": 0
+    },
+    {
+      "script": "prepare_corpus.py",
+      "exit_code": 0
+    },
+    {
+      "script": "build_rag_dataset.py",
+      "exit_code": 0
+    },
+    {
+      "script": "validate_reviewed_corpus.py",
+      "exit_code": 0
+    },
+    {
+      "script": "build_mvp_dataset.py",
+      "exit_code": 0
+    }
+  ],
+  "compared_artifacts": {
+    "Dataset_Cleaned.json": {
+      "original_sha256": "e3d735744ae66d92c09d0965133cad4e17e98f8c0eda64f1cc592776373efdb6",
+      "rebuilt_sha256": "e3d735744ae66d92c09d0965133cad4e17e98f8c0eda64f1cc592776373efdb6"
+    },
+    "Dataset_Cleaned.md": {
+      "original_sha256": "9ea0411f93e202a3d40ffe5b2592c43a748bca6116fea0f5ea1fba8e880ef03d",
+      "rebuilt_sha256": "9ea0411f93e202a3d40ffe5b2592c43a748bca6116fea0f5ea1fba8e880ef03d"
+    },
+    "Dataset_MVP_Cleaned.json": {
+      "original_sha256": "4cb281c200b219defddf6de1b4bb220982aeb85dea45f30862214cfc4f655924",
+      "rebuilt_sha256": "4cb281c200b219defddf6de1b4bb220982aeb85dea45f30862214cfc4f655924"
+    },
+    "Dataset_MVP_Grade3.json": {
+      "original_sha256": "1f039a75519810d0ae5f4943b3cb190e167a5f6f098ac0f312e2ed291c5276b1",
+      "rebuilt_sha256": "1f039a75519810d0ae5f4943b3cb190e167a5f6f098ac0f312e2ed291c5276b1"
+    },
+    "SGK_Cleaned.json": {
+      "original_sha256": "673125e1897d1c08d4708567ab43ed009b20d9aec902f8baa9eac58d4970e85b",
+      "rebuilt_sha256": "673125e1897d1c08d4708567ab43ed009b20d9aec902f8baa9eac58d4970e85b"
+    },
+    "review_report.json": {
+      "original_sha256": "5ddfd7ae9369799e4c51762258598f1deee32867618bd01d282f250e0c1b3f32",
+      "rebuilt_sha256": "5ddfd7ae9369799e4c51762258598f1deee32867618bd01d282f250e0c1b3f32"
+    },
+    "question_inventory.json": {
+      "original_sha256": "8c492bf76ab65febb7845506d1e40cee0edf1f2e09ee90f1a69f49475cb36338",
+      "rebuilt_sha256": "8c492bf76ab65febb7845506d1e40cee0edf1f2e09ee90f1a69f49475cb36338"
+    }
+  },
+  "regenerated_assets": 574,
+  "limitations": [
+    "Original DOCX/PDF and the five NotebookLM reports are external inputs identified by checksums; they are not shipped in Git."
+  ],
+  "script_sha256": {
+    "prepare_corpus.py": "cce3be3112c24071108246d2400bdc63242a4a268d6f483b0859fc55d4b4c35b",
+    "build_rag_dataset.py": "7f390d9cbc82c280b65b6f434db70a31bec0d70efb1bdfbbf66e28267456a556",
+    "corpus_inventory.py": "64c215ee3c74c436b0d7a5d6a7264a620f57409d986d40b6c65cb04db9b88b37",
+    "extract_review_figures.py": "e38c9ed8bbeff840182e39133da2f0636b2ac1800def1d3864da8b722ca77240",
+    "validate_reviewed_corpus.py": "1921ded457ec549bc0872ec6608051750f1615e19d0a14d242398740acf42bd0",
+    "build_mvp_dataset.py": "d005289adcf760be1a9ac0fb61cb62c225d898f104c07323452fe40d8a1619c2"
+  }
+}

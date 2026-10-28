@@ -1,0 +1,3 @@
+# Versions used for the 2026-10-18 reproducibility check; Python 3.10+
+pypdf==6.10.0
+Pillow==12.3.0

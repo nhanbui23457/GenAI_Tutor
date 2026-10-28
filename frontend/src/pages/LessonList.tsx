@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { isSupportedGrade } from '../lib/grades'
 
 type Topic = {
   id: string
@@ -12,67 +13,6 @@ type Topic = {
 }
 
 const topicsByGrade: Record<number, Topic[]> = {
-  1: [
-    {
-      id: 'computer-parts',
-      title: 'Các bộ phận của máy tính',
-      description: 'Nhận biết màn hình, thân máy, chuột và bàn phím.',
-      icon: '🖥️',
-      theme: 'bg-[#EAF2FF]',
-      lessonCount: 3,
-      route: '/lessons/computer-parts',
-    },
-    {
-      id: 'information',
-      title: 'Thông tin và dữ liệu',
-      description: 'Làm quen với thông tin qua hình ảnh, âm thanh và chữ viết.',
-      icon: '🧩',
-      theme: 'bg-[#F0ECFC]',
-      lessonCount: 3,
-    },
-    {
-      id: 'mouse-keyboard',
-      title: 'Làm quen chuột và bàn phím',
-      description: 'Tìm hiểu các thao tác cơ bản với chuột và bàn phím.',
-      icon: '⌨️',
-      theme: 'bg-[#FFF5DC]',
-      lessonCount: 4,
-    },
-    {
-      id: 'safety',
-      title: 'An toàn khi sử dụng máy tính',
-      description: 'Học cách sử dụng máy tính an toàn và đúng cách.',
-      icon: '🛡️',
-      theme: 'bg-[#E7F5ED]',
-      lessonCount: 2,
-    },
-  ],
-  2: [
-    {
-      id: 'computer-use',
-      title: 'Sử dụng máy tính',
-      description: 'Luyện tập các thao tác sử dụng máy tính.',
-      icon: '💻',
-      theme: 'bg-[#EAF2FF]',
-      lessonCount: 3,
-    },
-    {
-      id: 'typing',
-      title: 'Tập gõ bàn phím',
-      description: 'Làm quen cách gõ và nhập văn bản.',
-      icon: '⌨️',
-      theme: 'bg-[#FFF5DC]',
-      lessonCount: 4,
-    },
-    {
-      id: 'digital-information',
-      title: 'Thông tin quanh em',
-      description: 'Nhận biết thông tin trong học tập và cuộc sống.',
-      icon: '🧩',
-      theme: 'bg-[#F0ECFC]',
-      lessonCount: 3,
-    },
-  ],
   3: [
     {
       id: 'files-folders',
@@ -180,31 +120,7 @@ export default function LessonList() {
     )
   }, [topics, search])
 
-  if (!Number.isInteger(grade) || grade < 1 || grade > 5 || !topics) {
-    return (
-      <div className="w-full px-4 pb-10 pt-7 sm:px-7 lg:px-10 xl:px-12">
-        <section className="rounded-[26px] border border-[#D8E5F7] bg-white px-5 py-8 text-center sm:px-7">
-          <div className="text-5xl">📚</div>
-
-          <h1 className="mt-4 text-2xl font-black text-[#193456] sm:text-[32px]">
-            Không tìm thấy lớp học
-          </h1>
-
-          <p className="mt-2 text-base font-semibold text-[#5A7192]">
-            Vui lòng chọn lớp từ lớp 1 đến lớp 5.
-          </p>
-
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="mt-5 rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white transition hover:bg-blue-700"
-          >
-            Quay lại chọn lớp
-          </button>
-        </section>
-      </div>
-    )
-  }
+  if (!isSupportedGrade(gradeParam) || !topics) return <Navigate to="/" replace />
 
   return (
     <div className="w-full px-4 pb-10 pt-7 sm:px-7 lg:px-10 xl:px-12">
