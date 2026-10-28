@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "kind": "RETRIEVAL_CORE_SOURCE_EDITION_REVIEW_PACKET",
+  "record_id": "week5-core-source-edition-review",
+  "review_status": "needs_review",
+  "ready_for_import": false,
+  "authority_notice": "Đề xuất để người phụ trách trả lời; không phải OWNER_CATALOG_BINDING_DECISIONS, không được đăng ký làm hồ sơ phê duyệt hoặc dùng cờ tự khai báo để mở preflight.",
+  "scope": {
+    "source_count": 10,
+    "reference_groups": 5,
+    "approved_primary_chunks": 449,
+    "approved_supporting_links": 11,
+    "excluded_primary_chunks": 204,
+    "source_warnings_to_preserve": 78,
+    "mapping_review_reopened": false
+  },
+  "input_sha256": {
+    "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md": "ed70b53c8f87d91ac663ae309a51c614dacb0a413710ededfe1ec5406d7c96fb",
+    "docs/WEEK5_RETRIEVAL.md": "5db7d301d910f1c1fdcdb56209f67040497b1515308b61dc1541b043e821b2a8",
+    "backend/rag/week3/output/Dataset_MVP_Cleaned.json": "4cb281c200b219defddf6de1b4bb220982aeb85dea45f30862214cfc4f655924",
+    "backend/rag/week5/mapping_plan.json": "ca8241569cf3a2a59c112244552a2e0889837b132fb21173ad582c46f3dc2c47",
+    "backend/rag/week5/proposal_source_observations.json": "ff205ee7c123925c4916374dec305fa9b6a6726a152349309108fcd9dfeccf24",
+    "backend/rag/week5/stage2_scope_owner_decisions.json": "d5169dcda3021315a249156bfb64949229461fac098901afbdca77ed9e1e143f",
+    "backend/rag/week5/stage2_mapping_owner_decisions.json": "a61b41e6dfb9ccf56dd2c7da593b6df0ececbbe2a589d92564f54b987217868a",
+    "backend/rag/pilot/source_manifest.json": "c253fc3a27859ae8121a16d89bb0e1bbce5ac67a4e8cce59c44650b7ed68be7a",
+    "backend/db/seeds/001_vertical_slice.sql": "377861b5e68d980d7603875efe6531c8c7212418e3bcd276b6b7c69eda08adb7"
+  },
+  "policy_proposal": "Edition tham chiếu gắn với SGK có checksum cụ thể. Dùng chung cho học liệu web là quan hệ tham khảo chương trình được chủ dự án quyết định riêng cho từng source, không phải xác thực NXB hoặc cùng ấn bản. Chấp nhận cơ sở tham chiếu với UUID null chưa phải duyệt binding cụ thể.",
+  "catalog_scope_notice": "E1–E5 và S01–S10 là nhãn biểu mẫu, không phải UUID/catalog mới. Chưa biết DB có edition khác hay không. Ưu tiên UUID đã có chứng cứ; nếu chưa có, cần quyết định và quyền chuẩn bị catalog riêng.",
+  "edition_references": [
+    {
+      "reference_label": "E1",
+      "grade_level": 3,
+      "series_code": "CD",
+      "reference_title": "Tin học 3 – Cánh Diều",
+      "existing_textbook_edition_id": "3e929b83-486d-5d12-b7fa-52059993ba86",
+      "catalog_evidence": "Có trong seed; SGK CD3 trùng checksum pilot ghi rõ edition.",
+      "reference_source": "sgk-cd3",
+      "web_reference_source": "vbt-cd3",
+      "edition_year": null,
+      "shared_reference_proposal": "SGK có căn cứ tái sử dụng; đề nghị giữ riêng VBT CD3 đến khi có quyết định về mâu thuẫn nhãn bộ sách.",
+      "owner_response": null
+    },
+    {
+      "reference_label": "E2",
+      "grade_level": 3,
+      "series_code": "CTST",
+      "reference_title": "Tin học 3 – Chân trời sáng tạo",
+      "existing_textbook_edition_id": null,
+      "catalog_evidence": "Chưa có edition tương ứng trong seed local; chưa kiểm tra DB.",
+      "reference_source": "sgk-ctst3",
+      "web_reference_source": "vbt-ctst3",
+      "edition_year": null,
+      "shared_reference_proposal": "Đề nghị cùng edition tham chiếu về chương trình nếu người phụ trách chấp nhận căn cứ riêng của từng source; không khẳng định cùng ấn bản xuất bản.",
+      "owner_response": null
+    },
+    {
+      "reference_label": "E3",
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "reference_title": "Tin học 3 – Kết nối tri thức",
+      "existing_textbook_edition_id": null,
+      "catalog_evidence": "Chưa có edition tương ứng trong seed local; chưa kiểm tra DB.",
+      "reference_source": "sgk-kntt3",
+      "web_reference_source": "vbt-kntt3",
+      "edition_year": null,
+      "shared_reference_proposal": "Đề nghị cùng edition tham chiếu về chương trình nếu người phụ trách chấp nhận căn cứ riêng của từng source; không khẳng định cùng ấn bản xuất bản.",
+      "owner_response": null
+    },
+    {
+      "reference_label": "E4",
+      "grade_level": 4,
+      "series_code": "CD",
+      "reference_title": "Tin học 4 – Cánh Diều",
+      "existing_textbook_edition_id": null,
+      "catalog_evidence": "Chưa có edition tương ứng trong seed local; chưa kiểm tra DB.",
+      "reference_source": "sgk-cd4",
+      "web_reference_source": "vbt-cd4",
+      "edition_year": null,
+      "shared_reference_proposal": "Đề nghị cùng edition tham chiếu về chương trình nếu người phụ trách chấp nhận căn cứ riêng của từng source; không khẳng định cùng ấn bản xuất bản.",
+      "owner_response": null
+    },
+    {
+      "reference_label": "E5",
+      "grade_level": 5,
+      "series_code": "CD",
+      "reference_title": "Tin học 5 – Cánh Diều",
+      "existing_textbook_edition_id": null,
+      "catalog_evidence": "Chưa có edition tương ứng trong seed local; chưa kiểm tra DB.",
+      "reference_source": "sgk-cd5",
+      "web_reference_source": "vbt-cd5",
+      "edition_year": null,
+      "shared_reference_proposal": "Đề nghị cùng edition tham chiếu về chương trình nếu người phụ trách chấp nhận căn cứ riêng của từng source; không khẳng định cùng ấn bản xuất bản.",
+      "owner_response": null
+    }
+  ],
+  "source_decision_requests": [
+    {
+      "decision_id": "S01",
+      "document_key": "sgk-cd3",
+      "source_document_id": "045cb68e-c50a-5c09-9440-ce5c9591804c",
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "source_class": "sgk_sample",
+      "approved_primary_chunk_count": 29,
+      "reference_label": "E1",
+      "proposed_textbook_edition_id": "3e929b83-486d-5d12-b7fa-52059993ba86",
+      "proposed_action": "approve_exact_binding_if_owner_agrees",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=sgk-cd3]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=045cb68e-c50a-5c09-9440-ce5c9591804c]",
+        "backend/rag/week5/proposal_source_observations.json#/books[document_key=sgk-cd3]",
+        "backend/rag/week5/mapping_plan.json#/evidence/EV00003..EV00012",
+        "backend/rag/pilot/source_manifest.json#/textbook_edition_id",
+        "backend/db/seeds/001_vertical_slice.sql:textbook_editions[id=3e929b83-486d-5d12-b7fa-52059993ba86]"
+      ],
+      "evidence_summary": {
+        "pdf_pages": [
+          1,
+          3,
+          5
+        ],
+        "publisher_observed": "Nhà xuất bản Đại học Sư phạm",
+        "publication_note": "Bìa BẢN MẪU; không suy năm xuất bản. Edition trong seed đã có bằng chứng pilot riêng."
+      },
+      "rationale": "Có chuỗi checksum PDF → pilot edition → seed UUID.",
+      "decision_requested": "Duyệt hoặc giữ binding đúng source/hash → 3e929b83-486d-5d12-b7fa-52059993ba86 (E1), chấp nhận bản mẫu tham chiếu và giữ năm null.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S02",
+      "document_key": "vbt-cd3",
+      "source_document_id": "a4a6600f-40f2-548e-979e-2329f0ae8403",
+      "source_sha256": "b9fda19e976dbb755320cac1d5fbfb4a4543d7cf0bd661b4712e7c72efad8a97",
+      "source_class": "web_compilation_publication_unverified",
+      "approved_primary_chunk_count": 16,
+      "reference_label": "E1",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "hold",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=vbt-cd3]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=a4a6600f-40f2-548e-979e-2329f0ae8403]",
+        "backend/rag/week5/proposal_source_observations.json#/solution_source_observations[source_document_key=vbt-cd3]"
+      ],
+      "evidence_summary": {
+        "reference_pdf": "pdf-cd3-b1",
+        "reference_pdf_sha256": "999a2f2aedb2906f7e9cfebcfa527cac3bcdef640f1815106dc4131fde932e8e",
+        "pdf_pages": [
+          2,
+          3,
+          4
+        ],
+        "observation": "Header/URL Cánh Diều, lời dẫn CTST; bốn thành phần/chức năng phù hợp SGK CD3. Đánh giá chi tiết cho 7 nguồn ở warning_assessments."
+      },
+      "rationale": "Đối chiếu nội dung cung cấp căn cứ liên hệ chương trình; không chứng minh xuất bản, toàn bộ DOCX cùng ấn bản hoặc quyền dùng UUID của SGK.",
+      "decision_requested": "Giữ lại theo đề nghị. Nếu chọn E1 làm tham chiếu giảng dạy, cần xác nhận riêng mối liên hệ cho DOCX web này, xử lý rõ mâu thuẫn nhãn CD/CTST và nêu UUID/evidence cụ thể; không tự nhận binding SGK.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S03",
+      "document_key": "sgk-ctst3",
+      "source_document_id": "b656843a-4c56-5f6b-8db7-6d0d6a3293c4",
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "source_class": "sgk_sample",
+      "approved_primary_chunk_count": 51,
+      "reference_label": "E2",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=sgk-ctst3]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=b656843a-4c56-5f6b-8db7-6d0d6a3293c4]",
+        "backend/rag/week5/proposal_source_observations.json#/books[document_key=sgk-ctst3]"
+      ],
+      "evidence_summary": {
+        "pdf_pages": [
+          1,
+          2,
+          5,
+          85,
+          86,
+          87
+        ],
+        "publisher_observed": "Nhà xuất bản Giáo dục Việt Nam",
+        "publication_note": "BẢN MẪU; trang 85 ghi copyright 2021, ngày in còn trống. Trang 87 là quảng cáo website. Copyright không phải năm edition."
+      },
+      "rationale": "Có chứng cứ danh tính sách; thiếu UUID edition catalog được xác nhận.",
+      "decision_requested": "Chấp nhận hoặc giữ bản SGK có checksum này làm tham chiếu E2; cung cấp UUID catalog có chứng cứ trước khi duyệt binding cụ thể.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S04",
+      "document_key": "vbt-ctst3",
+      "source_document_id": "c4f5ea4b-f6db-5ad3-b2f1-de9cce527fa3",
+      "source_sha256": "5ac251c95759211681fe784f1cf0025c6367c31cb9422d151b76ba0bf118a4e5",
+      "source_class": "web_compilation_publication_unverified",
+      "approved_primary_chunk_count": 77,
+      "reference_label": "E2",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=vbt-ctst3]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=c4f5ea4b-f6db-5ad3-b2f1-de9cce527fa3]",
+        "backend/rag/week5/proposal_source_observations.json#/solution_source_observations[source_document_key=vbt-ctst3]"
+      ],
+      "evidence_summary": {
+        "reference_pdf": "pdf-ctst3-b1",
+        "reference_pdf_sha256": "7f74c3b13e476ed80adb16d69b687f41dedac4304e059e32e430c638eecb2787",
+        "pdf_pages": [
+          2
+        ],
+        "observation": "Header/URL Chân trời sáng tạo; bài 1 phân biệt thông tin/quyết định theo thời tiết, thời khoá biểu, chào cô; phù hợp SGK CTST3 bài 1."
+      },
+      "rationale": "Đối chiếu nội dung cung cấp căn cứ liên hệ chương trình; không chứng minh xuất bản, toàn bộ DOCX cùng ấn bản hoặc quyền dùng UUID của SGK.",
+      "decision_requested": "Chấp nhận hoặc giữ liên hệ học liệu web → tham chiếu E2, dựa trên đối chiếu nội dung đã ghi nhận; cung cấp UUID và duyệt riêng source này, không suy từ quyết định cho SGK.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S05",
+      "document_key": "sgk-kntt3",
+      "source_document_id": "5c734bc1-7915-5314-b640-1713ad559da9",
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "source_class": "sgk_publication_unconfirmed",
+      "approved_primary_chunk_count": 19,
+      "reference_label": "E3",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=sgk-kntt3]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=5c734bc1-7915-5314-b640-1713ad559da9]",
+        "backend/rag/week5/proposal_source_observations.json#/books[document_key=sgk-kntt3]"
+      ],
+      "evidence_summary": {
+        "pdf_pages": [
+          1,
+          2,
+          5,
+          77,
+          78
+        ],
+        "publisher_observed": "Nhà xuất bản Giáo dục Việt Nam",
+        "publication_note": "Trang 77 copyright 2022, ISBN 978-604-0-30703-3; ngày in còn trống. Chưa xác nhận năm của lần xuất bản cụ thể."
+      },
+      "rationale": "Có chứng cứ danh tính sách; thiếu UUID edition catalog được xác nhận.",
+      "decision_requested": "Chấp nhận hoặc giữ bản SGK có checksum này làm tham chiếu E3; cung cấp UUID catalog có chứng cứ trước khi duyệt binding cụ thể.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S06",
+      "document_key": "vbt-kntt3",
+      "source_document_id": "e5489e68-61cb-5831-85c0-b713c389de47",
+      "source_sha256": "a4d9b94c60d0306cb2232f06d93a2e627aa3bc0d9feda5d873dc4e6c2bb0f16e",
+      "source_class": "web_compilation_publication_unverified",
+      "approved_primary_chunk_count": 66,
+      "reference_label": "E3",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=vbt-kntt3]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=e5489e68-61cb-5831-85c0-b713c389de47]",
+        "backend/rag/week5/proposal_source_observations.json#/solution_source_observations[source_document_key=vbt-kntt3]"
+      ],
+      "evidence_summary": {
+        "reference_pdf": "pdf-kntt3-b1",
+        "reference_pdf_sha256": "94e569595d9851a9d89d3fd17f90402f02c226da5c0fc728b7d48790110c0b89",
+        "pdf_pages": [
+          2
+        ],
+        "observation": "Header/URL Kết nối tri thức; câu 1 dạng thông tin trên thời khoá biểu. SGK KNTT3 B1 PDF 8 có ba dạng thông tin. Không nhầm với KU quyết định chỉ vì cùng B1."
+      },
+      "rationale": "Đối chiếu nội dung cung cấp căn cứ liên hệ chương trình; không chứng minh xuất bản, toàn bộ DOCX cùng ấn bản hoặc quyền dùng UUID của SGK.",
+      "decision_requested": "Chấp nhận hoặc giữ liên hệ học liệu web → tham chiếu E3, dựa trên đối chiếu nội dung đã ghi nhận; cung cấp UUID và duyệt riêng source này, không suy từ quyết định cho SGK.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S07",
+      "document_key": "sgk-cd4",
+      "source_document_id": "1c82986f-e5b7-5abd-98e8-771776df4b77",
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "source_class": "sgk_sample",
+      "approved_primary_chunk_count": 21,
+      "reference_label": "E4",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=sgk-cd4]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=1c82986f-e5b7-5abd-98e8-771776df4b77]",
+        "backend/rag/week5/proposal_source_observations.json#/books[document_key=sgk-cd4]"
+      ],
+      "evidence_summary": {
+        "pdf_pages": [
+          1,
+          2,
+          5,
+          73,
+          74
+        ],
+        "publisher_observed": "Nhà xuất bản Đại học Sư phạm",
+        "publication_note": "BẢN MẪU; trang 73 có ISBN 978-604-54-9416-5 và dòng nộp lưu chiểu 2022 nhưng các ô đăng ký còn trống. Không dùng làm năm edition đã xác nhận."
+      },
+      "rationale": "Có chứng cứ danh tính sách; thiếu UUID edition catalog được xác nhận.",
+      "decision_requested": "Chấp nhận hoặc giữ bản SGK có checksum này làm tham chiếu E4; cung cấp UUID catalog có chứng cứ trước khi duyệt binding cụ thể.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S08",
+      "document_key": "vbt-cd4",
+      "source_document_id": "15b1c142-0534-563f-9b90-81f11fc3e76a",
+      "source_sha256": "9a97aee313d92452d6eca5fea872c348b1876799b545bb9ea89432ec806ae54c",
+      "source_class": "web_compilation_publication_unverified",
+      "approved_primary_chunk_count": 78,
+      "reference_label": "E4",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=vbt-cd4]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=15b1c142-0534-563f-9b90-81f11fc3e76a]",
+        "backend/rag/week5/proposal_source_observations.json#/solution_source_observations[source_document_key=vbt-cd4]"
+      ],
+      "evidence_summary": {
+        "reference_pdf": "pdf-cd4-a-b3",
+        "reference_pdf_sha256": "6a67ddcb7aed13b17380dee952b277d2dfb7eb12afc0e2a2a02c236446a8d08f",
+        "pdf_pages": [
+          2,
+          3,
+          4
+        ],
+        "observation": "Header Bài 1: Em tập gõ hàng phím số; câu 12–15 phân biệt hàng phím số, phân công ngón và luyện gõ. Khớp SGK CD4 A2-B1 PDF 10–11 dù filename B3."
+      },
+      "rationale": "Đối chiếu nội dung cung cấp căn cứ liên hệ chương trình; không chứng minh xuất bản, toàn bộ DOCX cùng ấn bản hoặc quyền dùng UUID của SGK.",
+      "decision_requested": "Chấp nhận hoặc giữ liên hệ học liệu web → tham chiếu E4, dựa trên đối chiếu nội dung đã ghi nhận; cung cấp UUID và duyệt riêng source này, không suy từ quyết định cho SGK.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S09",
+      "document_key": "sgk-cd5",
+      "source_document_id": "2a5711c6-0f10-5966-af4a-fbe394c666ef",
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "source_class": "sgk_review_sample",
+      "approved_primary_chunk_count": 20,
+      "reference_label": "E5",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=sgk-cd5]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=2a5711c6-0f10-5966-af4a-fbe394c666ef]",
+        "backend/rag/week5/proposal_source_observations.json#/books[document_key=sgk-cd5]"
+      ],
+      "evidence_summary": {
+        "pdf_pages": [
+          1,
+          2,
+          3,
+          6,
+          90,
+          91
+        ],
+        "publisher_observed": null,
+        "publication_note": "BẢN MẪU GÓP Ý, watermark BlogTailieu; trang 2 nêu quyết định hội đồng năm 2023, trang 90 có dòng năm 2023 nhưng ô ISBN/đăng ký trống. VEPIC là đơn vị được nêu, chưa dùng thay tên NXB."
+      },
+      "rationale": "Có chứng cứ danh tính sách; thiếu UUID edition catalog được xác nhận.",
+      "decision_requested": "Chấp nhận hoặc giữ bản SGK có checksum này làm tham chiếu E5; cung cấp UUID catalog có chứng cứ trước khi duyệt binding cụ thể.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    },
+    {
+      "decision_id": "S10",
+      "document_key": "vbt-cd5",
+      "source_document_id": "98fdc471-5fe3-5c10-997e-439e1915d8a6",
+      "source_sha256": "a81ea66b29aaafefa8fe2c7c2c3baef5ab569a84b0c9c5ad1f95848d1eb29141",
+      "source_class": "web_compilation_publication_unverified",
+      "approved_primary_chunk_count": 72,
+      "reference_label": "E5",
+      "proposed_textbook_edition_id": null,
+      "proposed_action": "accept_reference_basis_pending_catalog_uuid",
+      "evidence_refs": [
+        "docs/WEEK5_SOURCE_EDITION_EVIDENCE.md:table[document_key=vbt-cd5]",
+        "backend/rag/week3/output/Dataset_MVP_Cleaned.json#/source_documents[id=98fdc471-5fe3-5c10-997e-439e1915d8a6]",
+        "backend/rag/week5/proposal_source_observations.json#/solution_source_observations[source_document_key=vbt-cd5]"
+      ],
+      "evidence_summary": {
+        "reference_pdf": "pdf-cd5-a-b1",
+        "reference_pdf_sha256": "460d29557ce16d14f1e0191980770723dfdbb893781e08931559987221c66da7",
+        "pdf_pages": [
+          2
+        ],
+        "observation": "Header/URL Tin học 5 Cánh Diều; câu 1 học, giải trí, tìm ảnh phù hợp SGK CD5 PDF 7–8."
+      },
+      "rationale": "Đối chiếu nội dung cung cấp căn cứ liên hệ chương trình; không chứng minh xuất bản, toàn bộ DOCX cùng ấn bản hoặc quyền dùng UUID của SGK.",
+      "decision_requested": "Chấp nhận hoặc giữ liên hệ học liệu web → tham chiếu E5, dựa trên đối chiếu nội dung đã ghi nhận; cung cấp UUID và duyệt riêng source này, không suy từ quyết định cho SGK.",
+      "review_status": "needs_review",
+      "owner_response": {
+        "choice": null,
+        "textbook_edition_id": null,
+        "evidence_ref": null,
+        "reason": null
+      }
+    }
+  ],
+  "decision_choices": {
+    "approve_exact_binding": "Chỉ khi xác nhận đúng source/hash/UUID/evidence cụ thể.",
+    "accept_reference_basis_pending_catalog_uuid": "Chấp nhận cơ sở tham chiếu; chưa đủ để preflight công nhận binding.",
+    "hold": "Giữ needs_review; nêu thông tin hoặc chứng cứ còn thiếu."
+  },
+  "model_acceptance": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "dimensions": 384,
+    "max_tokens": 512,
+    "upstream_revision": null,
+    "onnx_export_revision": null,
+    "artifact_sha256": null,
+    "current_evidence": "Lượt trước đã import ORT 1.30.0/tokenizers 0.23.2/NumPy 2.5.3 và thấy CPUExecutionProvider; chưa có model, graph thật hoặc benchmark. Chưa tải hay inference trong lượt này.",
+    "checklist": [
+      {
+        "id": "M1",
+        "gate": "before_receipt",
+        "check": "Xác nhận nguồn cấp intfloat/multilingual-e5-small, giấy phép, upstream commit 40 ký tự và nguồn/revision/cách export ONNX. URL/tên model/provenance tự khai báo không chứng minh xuất xứ.",
+        "status": "pending",
+        "owner_response": null
+      },
+      {
+        "id": "M2",
+        "gate": "before_receipt",
+        "check": "Yêu cầu danh mục model.onnx, tokenizer.json, config.json, embedding_bundle.json và SHA-256 từ bên cung cấp được xác minh; giữ checksum riêng cho cả manifest. Chưa có revision hoặc checksum model thực tế để chốt.",
+        "status": "pending",
+        "owner_response": null
+      },
+      {
+        "id": "M3",
+        "gate": "after_authorized_receipt_without_inference",
+        "check": "Đối chiếu byte/hash, manifest model_id, dimension 384, max_tokens 512, source_revision và config. ONNX tự chứa trọng số, không shard ngoài/custom op; ưu tiên FP32 CPU. Hash chỉ chứng minh tính toàn vẹn.",
+        "status": "pending",
+        "owner_response": null
+      },
+      {
+        "id": "M4",
+        "gate": "after_authorized_receipt_without_inference",
+        "check": "Tokenizer/config cùng revision; có special tokens, postprocessor, pad token; query:/passage: và giới hạn 512 gồm tiền tố/special tokens. Kiểm tra độ dài trước khi tạo vector; không tự cắt hay chunk lại dữ liệu.",
+        "status": "pending",
+        "owner_response": null
+      },
+      {
+        "id": "M5",
+        "gate": "requires_separate_cpu_inference_permission",
+        "check": "CPUExecutionProvider; graph/opset/IR tương thích ORT; batch/sequence động; input int64 input_ids/attention_mask (token_type_ids tùy chọn); output last_hidden_state [B,T,384]. Thử batch 1 và 8, masked mean pooling/L2, đo RAM/thời gian và kiểm tra vector hữu hạn.",
+        "status": "pending",
+        "owner_response": null
+      },
+      {
+        "id": "M6",
+        "gate": "requires_separate_embedding_and_database_permissions",
+        "check": "Dùng cùng profile hash cho query/document. Chỉ tạo 449 vector khi được cấp quyền; phát hiện văn bản quá dài và báo lại. DB/import/chạy Retrieval thật được cấp quyền riêng; chưa thay ready_for_import.",
+        "status": "pending",
+        "owner_response": null
+      }
+    ]
+  },
+  "next_step_after_owner_response": "Đối chiếu câu trả lời thực tế và UUID có chứng cứ; chỉ lưu hồ sơ binding chính thức cho các source được duyệt cụ thể. Không tự duyệt chung theo nhóm và không tự đăng ký packet đề xuất vào trust registry."
+}

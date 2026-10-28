@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "purpose": "Offline review policy only; no approvals and no import authorization.",
+  "pinned_sha256": {
+    "backend/rag/week5/mapping_audit.json": "8d150c3348fae952922b70e87276d284187cd0591759add41a4b79632fba2818",
+    "backend/rag/pilot/selection.json": "898081e3b1ea643a75912c6b351cf4a679d574c2fe27dc4244bb1df15f35ac65"
+  },
+  "pilot_conflicts": [
+    {
+      "issue_code": "vbt_series_label_conflict",
+      "document_keys": ["vbt_a1_b1", "vbt_a2_b1", "vbt_f1_b1"],
+      "scope_basis": "source_issues explicitly refers to all three VBT PDFs in the pilot manifest",
+      "expected_detail": "Tiêu đề Cánh Diều nhưng câu dẫn ghi Chân trời sáng tạo; giữ mâu thuẫn để duyệt, không tự xác thực nguồn."
+    }
+  ],
+  "unresolved_identity_notes": [
+    "Hình Word còn nguyên; câu có nhãn bộ sách mâu thuẫn ở phần dẫn website.",
+    "Tiêu đề/URL PDF là Cánh Diều nhưng dòng dẫn câu hỏi ghi Chân trời sáng tạo; giữ cảnh báo nguồn, chưa xác thực bản VBT chính thức.",
+    "Tiêu đề/URL PDF là Cánh Diều nhưng dòng dẫn ghi Chân trời sáng tạo; chưa xác thực bản VBT chính thức."
+  ],
+  "interpretation": "Exact quoted notes identify unresolved identity conflicts. Other notes are retained for review, not classified by substring. Source-page overlap with pilot KU is only a candidate; never an approval."
+}

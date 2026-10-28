@@ -1,0 +1,4513 @@
+{
+  "report_version": 1,
+  "stage": "week5_stage2",
+  "integrity_status": "passed",
+  "status": "needs_review",
+  "ready_for_import": false,
+  "input_sha256": {
+    "backend/db/migrations/001_initial_schema.sql": "82661195492cd6b1d4cb99f9e40e1e30912c5aab018c088a3fefa877d5122fa0",
+    "backend/db/seeds/001_vertical_slice.sql": "377861b5e68d980d7603875efe6531c8c7212418e3bcd276b6b7c69eda08adb7",
+    "backend/db/migrations/002_fix_f1_topic_mapping.sql": "01e3d801f5729db5349d4310855dafe2da6118281ffb0de5c8dc9e0454814c6c",
+    "backend/rag/week3/output/Dataset_MVP_Cleaned.json": "4cb281c200b219defddf6de1b4bb220982aeb85dea45f30862214cfc4f655924",
+    "backend/rag/week3/output/mvp_validation_report.json": "c752cb457b422d66942b3f62ec993434a8e02a25a14a6ba0fc850de12b0b7d6d",
+    "backend/rag/week3/source_manifest.json": "4af785563c2d64f3434bb97e08e3c2ba31fb24a50894b3660c4ae81210884984",
+    "backend/rag/week3/review_selection.json": "8fe9ba1401267df9e5abc9a85f672c2e9972da9681f343e84fa07a16736c1f3a",
+    "backend/rag/week3/mvp_selection.json": "7da6e3bbe9deba68172ea9f9256fb6a0bfbd366f6282461d9d32f9747cf62cf7",
+    "backend/rag/pilot/source_manifest.json": "c253fc3a27859ae8121a16d89bb0e1bbce5ac67a4e8cce59c44650b7ed68be7a",
+    "backend/scripts/build_mvp_dataset.py": "d005289adcf760be1a9ac0fb61cb62c225d898f104c07323452fe40d8a1619c2",
+    "backend/scripts/build_rag_dataset.py": "7f390d9cbc82c280b65b6f434db70a31bec0d70efb1bdfbbf66e28267456a556",
+    "backend/scripts/audit_rag_mapping.py": "c6e3db5aa41c5b51053d20f55b1915f562852f7bbf3bab8f8cec2e303d1ce34e",
+    "backend/rag/week5/mapping_audit.json": "8d150c3348fae952922b70e87276d284187cd0591759add41a4b79632fba2818",
+    "backend/rag/pilot/selection.json": "898081e3b1ea643a75912c6b351cf4a679d574c2fe27dc4244bb1df15f35ac65",
+    "backend/rag/week5/evidence_policy.json": "31379408f4e483b9878ff74f360134fd915c0ff70536a60e95f5ec3c8350402a",
+    "backend/scripts/prepare_rag_mapping.py": "e5a392854a209618716d2c7eea6f1a1acb49d44ec2a5c2996915aa5391e1b697",
+    "backend/scripts/verify_rag_evidence.py": "ac710ba0ca5d3704863bb56c7e110d3bd8ec93b8b44c30ac7f735441a111c6b5",
+    "backend/scripts/prepare_corpus.py": "cce3be3112c24071108246d2400bdc63242a4a268d6f483b0859fc55d4b4c35b",
+    "backend/scripts/corpus_inventory.py": "64c215ee3c74c436b0d7a5d6a7264a620f57409d986d40b6c65cb04db9b88b37"
+  },
+  "evidence_registry": "mapping_plan.json#/evidence",
+  "proposals": [
+    {
+      "proposal_id": "CAT001",
+      "table": "book_series",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "series_code": "CTST"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B1",
+        "G3-CTST-A-B2",
+        "G3-CTST-A-B3",
+        "G3-CTST-A-B4",
+        "G3-CTST-A-B5",
+        "G3-CTST-B-B6",
+        "G3-CTST-C-B7",
+        "G3-CTST-C-B8",
+        "G3-CTST-D-B9",
+        "G3-CTST-F-B12",
+        "G3-CTST-F-B13",
+        "G3-CTST-F-B14",
+        "G3-CTST-F-B15"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "name",
+        "id"
+      ],
+      "required_schema_columns": [
+        "code",
+        "name"
+      ],
+      "foreign_key_dependencies": {},
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT002",
+      "table": "book_series",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "series_code": "KNTT"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B1",
+        "G3-KNTT-1-B2",
+        "G3-KNTT-1-B3",
+        "G3-KNTT-1-B4",
+        "G3-KNTT-1-B5"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "name",
+        "id"
+      ],
+      "required_schema_columns": [
+        "code",
+        "name"
+      ],
+      "foreign_key_dependencies": {},
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT003",
+      "table": "textbook_editions",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B1",
+        "G3-CTST-A-B2",
+        "G3-CTST-A-B3",
+        "G3-CTST-A-B4",
+        "G3-CTST-A-B5",
+        "G3-CTST-B-B6",
+        "G3-CTST-C-B7",
+        "G3-CTST-C-B8",
+        "G3-CTST-D-B9",
+        "G3-CTST-F-B12",
+        "G3-CTST-F-B13",
+        "G3-CTST-F-B14",
+        "G3-CTST-F-B15"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "book_series_id",
+        "title",
+        "edition_identity",
+        "edition_year_if_known",
+        "id"
+      ],
+      "required_schema_columns": [
+        "book_series_id",
+        "grade_level",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "book_series_id": "book_series.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT004",
+      "table": "textbook_editions",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B1",
+        "G3-KNTT-1-B2",
+        "G3-KNTT-1-B3",
+        "G3-KNTT-1-B4",
+        "G3-KNTT-1-B5"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "book_series_id",
+        "title",
+        "edition_identity",
+        "edition_year_if_known",
+        "id"
+      ],
+      "required_schema_columns": [
+        "book_series_id",
+        "grade_level",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "book_series_id": "book_series.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT005",
+      "table": "textbook_editions",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A1-A1-B1",
+        "G4-CD-A1-A1-B2",
+        "G4-CD-A2-A2-B1",
+        "G4-CD-A2-A2-B2",
+        "G4-CD-B-B-B1",
+        "G4-CD-B-B-B2",
+        "G4-CD-C1-C1-B1",
+        "G4-CD-C1-C1-B2",
+        "G4-CD-C2-C2-B1",
+        "G4-CD-D-D-B1",
+        "G4-CD-E1-E1-B1",
+        "G4-CD-E1-E1-B2",
+        "G4-CD-E1-E1-B3"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "book_series_id",
+        "title",
+        "edition_identity",
+        "edition_year_if_known",
+        "id"
+      ],
+      "required_schema_columns": [
+        "book_series_id",
+        "grade_level",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "book_series_id": "book_series.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT006",
+      "table": "textbook_editions",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-A-A-B1",
+        "G5-CD-A-A-B2",
+        "G5-CD-A-A-B3",
+        "G5-CD-B-B-B1",
+        "G5-CD-B-B-B2",
+        "G5-CD-C1-C1-B1",
+        "G5-CD-C1-C1-B2",
+        "G5-CD-C2-C2-B1",
+        "G5-CD-C2-C2-B2",
+        "G5-CD-D-D-B1",
+        "G5-CD-E-E-B1",
+        "G5-CD-E-E-B2",
+        "G5-CD-E-E-B3",
+        "G5-CD-E-E-B4",
+        "G5-CD-F-F-B1",
+        "G5-CD-F-F-B3",
+        "G5-CD-F-F-B5",
+        "G5-CD-F-F-B6",
+        "G5-CD-F-F-B7"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "book_series_id",
+        "title",
+        "edition_identity",
+        "edition_year_if_known",
+        "id"
+      ],
+      "required_schema_columns": [
+        "book_series_id",
+        "grade_level",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "book_series_id": "book_series.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT007",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A3-A3-B1",
+        "G3-CD-A3-A3-B2",
+        "G3-CD-A3-A3-B3",
+        "G3-CD-A3-A3-B4"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00042",
+        "EV00047",
+        "EV00060",
+        "EV00069",
+        "EV00142",
+        "EV00148",
+        "EV00254",
+        "EV00293",
+        "EV00313",
+        "EV00346",
+        "EV00376",
+        "EV00378",
+        "EV00466",
+        "EV00479",
+        "EV00501",
+        "EV00549",
+        "EV00586",
+        "EV00629",
+        "EV00633",
+        "EV00637",
+        "EV00660",
+        "EV00683",
+        "EV00690",
+        "EV00738",
+        "EV00757",
+        "EV00822",
+        "EV00885",
+        "EV01008",
+        "EV01097"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT008",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "A"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B1",
+        "G3-CTST-A-B2",
+        "G3-CTST-A-B3",
+        "G3-CTST-A-B4",
+        "G3-CTST-A-B5"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00084",
+        "EV00116",
+        "EV00183",
+        "EV00190",
+        "EV00193",
+        "EV00214",
+        "EV00237",
+        "EV00263",
+        "EV00267",
+        "EV00271",
+        "EV00297",
+        "EV00317",
+        "EV00319",
+        "EV00341",
+        "EV00353",
+        "EV00451",
+        "EV00461",
+        "EV00503",
+        "EV00554",
+        "EV00588",
+        "EV00596",
+        "EV00612",
+        "EV00624",
+        "EV00639",
+        "EV00646",
+        "EV00648",
+        "EV00658",
+        "EV00688",
+        "EV00714",
+        "EV00755",
+        "EV00760",
+        "EV00762",
+        "EV00769",
+        "EV00790",
+        "EV00817",
+        "EV00868",
+        "EV00921",
+        "EV00941",
+        "EV00944",
+        "EV00989",
+        "EV00995",
+        "EV01022",
+        "EV01040",
+        "EV01066",
+        "EV01114",
+        "EV01141"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT009",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "B"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-B-B6"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00089",
+        "EV00394",
+        "EV00420",
+        "EV00430",
+        "EV00534",
+        "EV00566",
+        "EV00698",
+        "EV00997",
+        "EV01092"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT010",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "C"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-C-B7",
+        "G3-CTST-C-B8"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00188",
+        "EV00370",
+        "EV00406",
+        "EV00449",
+        "EV00527",
+        "EV00564",
+        "EV00590",
+        "EV00619",
+        "EV00644",
+        "EV00664",
+        "EV00716",
+        "EV00766",
+        "EV00829",
+        "EV00852",
+        "EV00934",
+        "EV01137"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT011",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "D"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-D-B9"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00122",
+        "EV00137",
+        "EV00212",
+        "EV00269",
+        "EV00459",
+        "EV00730",
+        "EV00982",
+        "EV01059"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT012",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "F"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-F-B12",
+        "G3-CTST-F-B13",
+        "G3-CTST-F-B14",
+        "G3-CTST-F-B15"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00063",
+        "EV00079",
+        "EV00082",
+        "EV00092",
+        "EV00097",
+        "EV00099",
+        "EV00107",
+        "EV00110",
+        "EV00135",
+        "EV00167",
+        "EV00384",
+        "EV00388",
+        "EV00411",
+        "EV00484",
+        "EV00568",
+        "EV00626",
+        "EV00693",
+        "EV00710",
+        "EV00734",
+        "EV00740",
+        "EV00928",
+        "EV00980",
+        "EV01109",
+        "EV01159"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT013",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT",
+        "topic_code": "1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B1",
+        "G3-KNTT-1-B2",
+        "G3-KNTT-1-B3",
+        "G3-KNTT-1-B4",
+        "G3-KNTT-1-B5"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029",
+        "EV00031",
+        "EV00033",
+        "EV00049",
+        "EV00067",
+        "EV00073",
+        "EV00094",
+        "EV00105",
+        "EV00114",
+        "EV00125",
+        "EV00144",
+        "EV00159",
+        "EV00195",
+        "EV00203",
+        "EV00216",
+        "EV00218",
+        "EV00242",
+        "EV00256",
+        "EV00265",
+        "EV00291",
+        "EV00311",
+        "EV00339",
+        "EV00355",
+        "EV00358",
+        "EV00360",
+        "EV00380",
+        "EV00424",
+        "EV00453",
+        "EV00455",
+        "EV00472",
+        "EV00476",
+        "EV00493",
+        "EV00505",
+        "EV00511",
+        "EV00540",
+        "EV00543",
+        "EV00552",
+        "EV00575",
+        "EV00579",
+        "EV00603",
+        "EV00606",
+        "EV00610",
+        "EV00662",
+        "EV00669",
+        "EV00671",
+        "EV00678",
+        "EV00680",
+        "EV00700",
+        "EV00708",
+        "EV00718",
+        "EV00723",
+        "EV00727",
+        "EV00736",
+        "EV00749",
+        "EV00751",
+        "EV00787",
+        "EV00793",
+        "EV00804",
+        "EV00808",
+        "EV00812",
+        "EV00834",
+        "EV00864",
+        "EV00905",
+        "EV00958",
+        "EV00977",
+        "EV01001",
+        "EV01029",
+        "EV01032",
+        "EV01034",
+        "EV01045",
+        "EV01077",
+        "EV01135",
+        "EV01143"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT014",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "A1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A1-A1-B1",
+        "G4-CD-A1-A1-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00288",
+        "EV00306",
+        "EV00392",
+        "EV00518",
+        "EV00524",
+        "EV00573",
+        "EV00635",
+        "EV00695",
+        "EV00936",
+        "EV00974",
+        "EV00984",
+        "EV01148"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT015",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "A2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A2-A2-B1",
+        "G4-CD-A2-A2-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00039",
+        "EV00299",
+        "EV00304",
+        "EV00309",
+        "EV00332",
+        "EV00457",
+        "EV00558",
+        "EV00601",
+        "EV00642",
+        "EV00913",
+        "EV00923"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT016",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "B"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-B-B-B1",
+        "G4-CD-B-B-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00051",
+        "EV00251",
+        "EV00400",
+        "EV00520",
+        "EV00522",
+        "EV00556",
+        "EV00570",
+        "EV00581",
+        "EV00814",
+        "EV00947",
+        "EV01071",
+        "EV01123"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT017",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "C1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-C1-C1-B1",
+        "G4-CD-C1-C1-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00036",
+        "EV00065",
+        "EV00146",
+        "EV00240",
+        "EV00315",
+        "EV00321",
+        "EV00367",
+        "EV00774",
+        "EV00827",
+        "EV00915",
+        "EV01051"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT018",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "C2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-C2-C2-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00445",
+        "EV00685",
+        "EV00842"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT019",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "D"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-D-D-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00150",
+        "EV00207",
+        "EV00230",
+        "EV00532"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT020",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "E1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-E1-E1-B1",
+        "G4-CD-E1-E1-B2",
+        "G4-CD-E1-E1-B3"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00076",
+        "EV00226",
+        "EV00258",
+        "EV00334",
+        "EV00351",
+        "EV00422",
+        "EV00442",
+        "EV00481",
+        "EV00545",
+        "EV00577",
+        "EV00592",
+        "EV00622",
+        "EV00743",
+        "EV00746",
+        "EV00771",
+        "EV00847",
+        "EV00862",
+        "EV00931",
+        "EV01120",
+        "EV01162"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT021",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "A"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-A-A-B1",
+        "G5-CD-A-A-B2",
+        "G5-CD-A-A-B3"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00180",
+        "EV00275",
+        "EV00283",
+        "EV00336",
+        "EV00396",
+        "EV00418",
+        "EV00837",
+        "EV00859",
+        "EV00951",
+        "EV00993"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT022",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "B"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-B-B-B1",
+        "G5-CD-B-B-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00054",
+        "EV00174",
+        "EV00223",
+        "EV00323",
+        "EV00440",
+        "EV00538",
+        "EV00785",
+        "EV01106"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT023",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "C1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-C1-C1-B1",
+        "G5-CD-C1-C1-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00155",
+        "EV00210",
+        "EV00302",
+        "EV00373",
+        "EV00433",
+        "EV00608",
+        "EV00615",
+        "EV00918"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT024",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "C2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-C2-C2-B1",
+        "G5-CD-C2-C2-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00057",
+        "EV00132",
+        "EV00169",
+        "EV00279",
+        "EV00329",
+        "EV00344",
+        "EV00499",
+        "EV00515",
+        "EV00530"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT025",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "D"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-D-D-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00119",
+        "EV00153",
+        "EV00806",
+        "EV00832",
+        "EV00870",
+        "EV00986"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT026",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "E"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-E-E-B1",
+        "G5-CD-E-E-B2",
+        "G5-CD-E-E-B3",
+        "G5-CD-E-E-B4"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00102",
+        "EV00112",
+        "EV00220",
+        "EV00348",
+        "EV00362",
+        "EV00364",
+        "EV00427",
+        "EV00464",
+        "EV00470",
+        "EV00486",
+        "EV00508",
+        "EV00536",
+        "EV00594",
+        "EV00856",
+        "EV01010",
+        "EV01018"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT027",
+      "table": "curriculum_topics",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "F"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-F-F-B1",
+        "G5-CD-F-F-B3",
+        "G5-CD-F-F-B5",
+        "G5-CD-F-F-B6",
+        "G5-CD-F-F-B7"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00128",
+        "EV00139",
+        "EV00171",
+        "EV00177",
+        "EV00249",
+        "EV00295",
+        "EV00327",
+        "EV00414",
+        "EV00468",
+        "EV00490",
+        "EV00547",
+        "EV00631",
+        "EV00675",
+        "EV00877",
+        "EV01020"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "textbook_edition_id",
+        "title",
+        "parent_id_if_applicable",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "parent_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT028",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A1",
+        "lesson_code": "A1-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A1-A1-B2"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00045",
+        "EV00232",
+        "EV00261",
+        "EV00281",
+        "EV00398",
+        "EV00495",
+        "EV00666",
+        "EV00902",
+        "EV01132"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT029",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A1",
+        "lesson_code": "A1-B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A1-A1-B3"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00086",
+        "EV00228",
+        "EV00273",
+        "EV00277",
+        "EV00562",
+        "EV00673",
+        "EV00721",
+        "EV00909",
+        "EV01012",
+        "EV01155"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT030",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A1",
+        "lesson_code": "A1-B4"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A1-A1-B4"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00244",
+        "EV00247",
+        "EV00386",
+        "EV00416",
+        "EV00777",
+        "EV00781",
+        "EV00802",
+        "EV00839",
+        "EV00875",
+        "EV01129"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT031",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A1",
+        "lesson_code": "A1-B5"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A1-A1-B5"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00186",
+        "EV00402",
+        "EV00474",
+        "EV00583",
+        "EV00652",
+        "EV00655",
+        "EV00854",
+        "EV00966",
+        "EV01073",
+        "EV01151"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT032",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A3",
+        "lesson_code": "A3-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A3-A3-B1"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00042",
+        "EV00047",
+        "EV00148",
+        "EV00293",
+        "EV00313",
+        "EV00549",
+        "EV00629",
+        "EV00690",
+        "EV00885",
+        "EV01097"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT033",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A3",
+        "lesson_code": "A3-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A3-A3-B2"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00069",
+        "EV00142",
+        "EV00346",
+        "EV00378",
+        "EV00466",
+        "EV00637",
+        "EV00660",
+        "EV00683",
+        "EV00757",
+        "EV00822"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT034",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A3",
+        "lesson_code": "A3-B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A3-A3-B3"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00376",
+        "EV00479",
+        "EV00501",
+        "EV00738"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT035",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CD",
+        "topic_code": "A3",
+        "lesson_code": "A3-B4"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CD-A3-A3-B4"
+      ],
+      "evidence": [
+        "EV00003",
+        "EV00023",
+        "EV00060",
+        "EV00254",
+        "EV00586",
+        "EV00633",
+        "EV01008"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT036",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "A",
+        "lesson_code": "B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B1"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00341",
+        "EV00760",
+        "EV00769",
+        "EV00989",
+        "EV01114"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT037",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "A",
+        "lesson_code": "B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B2"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00084",
+        "EV00116",
+        "EV00193",
+        "EV00503",
+        "EV00596",
+        "EV00648",
+        "EV00658",
+        "EV00755",
+        "EV00762",
+        "EV00921"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT038",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "A",
+        "lesson_code": "B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B3"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00183",
+        "EV00588",
+        "EV00868",
+        "EV00941",
+        "EV00944",
+        "EV00995",
+        "EV01022",
+        "EV01066",
+        "EV01141"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT039",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "A",
+        "lesson_code": "B4"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B4"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00237",
+        "EV00263",
+        "EV00267",
+        "EV00271",
+        "EV00297",
+        "EV00317",
+        "EV00461",
+        "EV00624",
+        "EV00688",
+        "EV00817",
+        "EV01040"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT040",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "A",
+        "lesson_code": "B5"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-A-B5"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00190",
+        "EV00214",
+        "EV00319",
+        "EV00353",
+        "EV00451",
+        "EV00554",
+        "EV00612",
+        "EV00639",
+        "EV00646",
+        "EV00714",
+        "EV00790"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT041",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "B",
+        "lesson_code": "B6"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-B-B6"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00089",
+        "EV00394",
+        "EV00420",
+        "EV00430",
+        "EV00534",
+        "EV00566",
+        "EV00698",
+        "EV00997",
+        "EV01092"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT042",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "C",
+        "lesson_code": "B7"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-C-B7"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00188",
+        "EV00527",
+        "EV00590",
+        "EV00664",
+        "EV00766"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT043",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "C",
+        "lesson_code": "B8"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-C-B8"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00370",
+        "EV00406",
+        "EV00449",
+        "EV00564",
+        "EV00619",
+        "EV00644",
+        "EV00716",
+        "EV00829",
+        "EV00852",
+        "EV00934",
+        "EV01137"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT044",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "D",
+        "lesson_code": "B9"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-D-B9"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00122",
+        "EV00137",
+        "EV00212",
+        "EV00269",
+        "EV00459",
+        "EV00730",
+        "EV00982",
+        "EV01059"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT045",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "F",
+        "lesson_code": "B12"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-F-B12"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00063",
+        "EV00107",
+        "EV00388",
+        "EV00484",
+        "EV00693",
+        "EV00740"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT046",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "F",
+        "lesson_code": "B13"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-F-B13"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00135",
+        "EV00167",
+        "EV00411",
+        "EV00710",
+        "EV00734",
+        "EV00980",
+        "EV01109"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT047",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "F",
+        "lesson_code": "B14"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-F-B14"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00092",
+        "EV00097",
+        "EV00099",
+        "EV00384"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT048",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "CTST",
+        "topic_code": "F",
+        "lesson_code": "B15"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-CTST-F-B15"
+      ],
+      "evidence": [
+        "EV00025",
+        "EV00027",
+        "EV00079",
+        "EV00082",
+        "EV00110",
+        "EV00568",
+        "EV00626",
+        "EV00928",
+        "EV01159"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT049",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT",
+        "topic_code": "1",
+        "lesson_code": "B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B1"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029",
+        "EV00203",
+        "EV00291",
+        "EV00424",
+        "EV00455",
+        "EV00476",
+        "EV00493",
+        "EV00505",
+        "EV00540",
+        "EV00603",
+        "EV00610",
+        "EV00671",
+        "EV00751",
+        "EV01001",
+        "EV01029"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT050",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT",
+        "topic_code": "1",
+        "lesson_code": "B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B2"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029",
+        "EV00073",
+        "EV00144",
+        "EV00195",
+        "EV00216",
+        "EV00265",
+        "EV00339",
+        "EV00380",
+        "EV00543",
+        "EV00680",
+        "EV00723",
+        "EV00727",
+        "EV00812",
+        "EV00834",
+        "EV01045",
+        "EV01143"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT051",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT",
+        "topic_code": "1",
+        "lesson_code": "B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B3"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029",
+        "EV00105",
+        "EV00125",
+        "EV00242",
+        "EV00355",
+        "EV00360",
+        "EV00453",
+        "EV00472",
+        "EV00552",
+        "EV00579",
+        "EV00669",
+        "EV00749",
+        "EV00864",
+        "EV00905",
+        "EV00958",
+        "EV00977",
+        "EV01034"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT052",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT",
+        "topic_code": "1",
+        "lesson_code": "B4"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B4"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029",
+        "EV00031",
+        "EV00033",
+        "EV00049",
+        "EV00067",
+        "EV00114",
+        "EV00218",
+        "EV00311",
+        "EV00358",
+        "EV00575",
+        "EV00662",
+        "EV00678",
+        "EV00700",
+        "EV00708",
+        "EV00787",
+        "EV00804",
+        "EV01032",
+        "EV01135"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT053",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 3,
+        "series_code": "KNTT",
+        "topic_code": "1",
+        "lesson_code": "B5"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G3-KNTT-1-B5"
+      ],
+      "evidence": [
+        "EV00019",
+        "EV00029",
+        "EV00094",
+        "EV00159",
+        "EV00256",
+        "EV00511",
+        "EV00606",
+        "EV00718",
+        "EV00736",
+        "EV00793",
+        "EV00808",
+        "EV01077"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT054",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "A1",
+        "lesson_code": "A1-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A1-A1-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00288",
+        "EV00392",
+        "EV00518",
+        "EV00573",
+        "EV00635",
+        "EV00695"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT055",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "A1",
+        "lesson_code": "A1-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A1-A1-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00306",
+        "EV00524",
+        "EV00936",
+        "EV00974",
+        "EV00984",
+        "EV01148"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT056",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "A2",
+        "lesson_code": "A2-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A2-A2-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00299",
+        "EV00304",
+        "EV00558",
+        "EV00601",
+        "EV00913",
+        "EV00923"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT057",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "A2",
+        "lesson_code": "A2-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-A2-A2-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00039",
+        "EV00309",
+        "EV00332",
+        "EV00457",
+        "EV00642"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT058",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "B",
+        "lesson_code": "B-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-B-B-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00251",
+        "EV00400",
+        "EV00556",
+        "EV00570",
+        "EV00581",
+        "EV01071"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT059",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "B",
+        "lesson_code": "B-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-B-B-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00051",
+        "EV00520",
+        "EV00522",
+        "EV00814",
+        "EV00947",
+        "EV01123"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT060",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "C1",
+        "lesson_code": "C1-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-C1-C1-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00036",
+        "EV00065",
+        "EV00146",
+        "EV00240",
+        "EV00315",
+        "EV00321",
+        "EV00367",
+        "EV01051"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT061",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "C1",
+        "lesson_code": "C1-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-C1-C1-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00774",
+        "EV00827",
+        "EV00915"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT062",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "C2",
+        "lesson_code": "C2-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-C2-C2-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00445",
+        "EV00685",
+        "EV00842"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT063",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "D",
+        "lesson_code": "D-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-D-D-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00150",
+        "EV00207",
+        "EV00230",
+        "EV00532"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT064",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "E1",
+        "lesson_code": "E1-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-E1-E1-B1"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00076",
+        "EV00226",
+        "EV00351",
+        "EV00422",
+        "EV00592",
+        "EV00622",
+        "EV00746",
+        "EV00862"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT065",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "E1",
+        "lesson_code": "E1-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-E1-E1-B2"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00258",
+        "EV00334",
+        "EV00481",
+        "EV00743",
+        "EV00771",
+        "EV00847",
+        "EV00931",
+        "EV01120"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT066",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 4,
+        "series_code": "CD",
+        "topic_code": "E1",
+        "lesson_code": "E1-B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G4-CD-E1-E1-B3"
+      ],
+      "evidence": [
+        "EV00013",
+        "EV00015",
+        "EV00442",
+        "EV00545",
+        "EV00577",
+        "EV01162"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT067",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "A",
+        "lesson_code": "A-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-A-A-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00336",
+        "EV00396",
+        "EV00418",
+        "EV00993"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT068",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "A",
+        "lesson_code": "A-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-A-A-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00180",
+        "EV00275",
+        "EV00837",
+        "EV00951"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT069",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "A",
+        "lesson_code": "A-B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-A-A-B3"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00283",
+        "EV00859"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT070",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "B",
+        "lesson_code": "B-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-B-B-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00223",
+        "EV00323",
+        "EV00440",
+        "EV00538",
+        "EV01106"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT071",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "B",
+        "lesson_code": "B-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-B-B-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00054",
+        "EV00174",
+        "EV00785"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT072",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "C1",
+        "lesson_code": "C1-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-C1-C1-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00210",
+        "EV00373",
+        "EV00433",
+        "EV00608",
+        "EV00615"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT073",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "C1",
+        "lesson_code": "C1-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-C1-C1-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00155",
+        "EV00302",
+        "EV00918"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT074",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "C2",
+        "lesson_code": "C2-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-C2-C2-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00057",
+        "EV00169",
+        "EV00344",
+        "EV00499",
+        "EV00515"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT075",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "C2",
+        "lesson_code": "C2-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-C2-C2-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00132",
+        "EV00279",
+        "EV00329",
+        "EV00530"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT076",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "D",
+        "lesson_code": "D-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-D-D-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00119",
+        "EV00153",
+        "EV00806",
+        "EV00832",
+        "EV00870",
+        "EV00986"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT077",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "E",
+        "lesson_code": "E-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-E-E-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00112",
+        "EV00220",
+        "EV00348",
+        "EV00464",
+        "EV00536",
+        "EV00594"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT078",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "E",
+        "lesson_code": "E-B2"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-E-E-B2"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00508",
+        "EV01018"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT079",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "E",
+        "lesson_code": "E-B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-E-E-B3"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00364",
+        "EV00427",
+        "EV00470",
+        "EV00486",
+        "EV00856"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT080",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "E",
+        "lesson_code": "E-B4"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-E-E-B4"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00102",
+        "EV00362",
+        "EV01010"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT081",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "F",
+        "lesson_code": "F-B1"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-F-F-B1"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00171",
+        "EV00327",
+        "EV00468",
+        "EV00631",
+        "EV01020"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT082",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "F",
+        "lesson_code": "F-B3"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-F-F-B3"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00139",
+        "EV00249",
+        "EV00295",
+        "EV00877"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT083",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "F",
+        "lesson_code": "F-B5"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-F-F-B5"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00547",
+        "EV00675"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT084",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "F",
+        "lesson_code": "F-B6"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-F-F-B6"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00177",
+        "EV00490"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT085",
+      "table": "lessons",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "grade_level": 5,
+        "series_code": "CD",
+        "topic_code": "F",
+        "lesson_code": "F-B7"
+      },
+      "proposed_id": null,
+      "affected_groups": [
+        "G5-CD-F-F-B7"
+      ],
+      "evidence": [
+        "EV00017",
+        "EV00021",
+        "EV00128",
+        "EV00414"
+      ],
+      "evidence_scope": "Observed dataset key, not a verified publication/catalog definition.",
+      "unresolved_fields": [
+        "curriculum_topic_id",
+        "title",
+        "lesson_number",
+        "sort_order",
+        "id"
+      ],
+      "required_schema_columns": [
+        "curriculum_topic_id",
+        "code",
+        "title"
+      ],
+      "foreign_key_dependencies": {
+        "curriculum_topic_id": "curriculum_topics.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT086",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "sgk-cd3",
+        "file_checksum": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592"
+      },
+      "proposed_id": "045cb68e-c50a-5c09-9440-ce5c9591804c",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "confirmed",
+        "reason": "exact_source_checksum_and_explicit_pilot_edition",
+        "selected_id": "3e929b83-486d-5d12-b7fa-52059993ba86",
+        "candidate_ids": [
+          "3e929b83-486d-5d12-b7fa-52059993ba86"
+        ],
+        "evidence": [
+          "EV00003",
+          "EV00004",
+          "EV00005",
+          "EV00006",
+          "EV00007",
+          "EV00008",
+          "EV00009",
+          "EV00010",
+          "EV00011",
+          "EV00012"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00003",
+        "EV00004",
+        "EV00005",
+        "EV00006"
+      ],
+      "unresolved_fields": [],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT087",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "vbt-cd4",
+        "file_checksum": "9a97aee313d92452d6eca5fea872c348b1876799b545bb9ea89432ec806ae54c"
+      },
+      "proposed_id": "15b1c142-0534-563f-9b90-81f11fc3e76a",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00013",
+          "EV00014"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00013",
+        "EV00014"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT088",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "sgk-cd4",
+        "file_checksum": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a"
+      },
+      "proposed_id": "1c82986f-e5b7-5abd-98e8-771776df4b77",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00015",
+          "EV00016"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00015",
+        "EV00016"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT089",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "sgk-cd5",
+        "file_checksum": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2"
+      },
+      "proposed_id": "2a5711c6-0f10-5966-af4a-fbe394c666ef",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00017",
+          "EV00018"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00017",
+        "EV00018"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT090",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "sgk-kntt3",
+        "file_checksum": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499"
+      },
+      "proposed_id": "5c734bc1-7915-5314-b640-1713ad559da9",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00019",
+          "EV00020"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00019",
+        "EV00020"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT091",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "vbt-cd5",
+        "file_checksum": "a81ea66b29aaafefa8fe2c7c2c3baef5ab569a84b0c9c5ad1f95848d1eb29141"
+      },
+      "proposed_id": "98fdc471-5fe3-5c10-997e-439e1915d8a6",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00021",
+          "EV00022"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00021",
+        "EV00022"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT092",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "vbt-cd3",
+        "file_checksum": "b9fda19e976dbb755320cac1d5fbfb4a4543d7cf0bd661b4712e7c72efad8a97"
+      },
+      "proposed_id": "a4a6600f-40f2-548e-979e-2329f0ae8403",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "candidate",
+        "reason": "edition_identity_not_proven",
+        "selected_id": null,
+        "candidate_ids": [
+          "3e929b83-486d-5d12-b7fa-52059993ba86"
+        ],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00007",
+          "EV00008",
+          "EV00023",
+          "EV00024"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00023",
+        "EV00024"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT093",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "sgk-ctst3",
+        "file_checksum": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996"
+      },
+      "proposed_id": "b656843a-4c56-5f6b-8db7-6d0d6a3293c4",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00025",
+          "EV00026"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00025",
+        "EV00026"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT094",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "vbt-ctst3",
+        "file_checksum": "5ac251c95759211681fe784f1cf0025c6367c31cb9422d151b76ba0bf118a4e5"
+      },
+      "proposed_id": "c4f5ea4b-f6db-5ad3-b2f1-de9cce527fa3",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00027",
+          "EV00028"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00027",
+        "EV00028"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    },
+    {
+      "proposal_id": "CAT095",
+      "table": "source_documents",
+      "status": "needs_review",
+      "catalog_presence": "absent_from_seed",
+      "natural_key": {
+        "document_key": "vbt-kntt3",
+        "file_checksum": "a4d9b94c60d0306cb2232f06d93a2e627aa3bc0d9feda5d873dc4e6c2bb0f16e"
+      },
+      "proposed_id": "e5489e68-61cb-5831-85c0-b713c389de47",
+      "identity_status": "confirmed_existing_dataset_uuid",
+      "edition": {
+        "status": "missing",
+        "reason": "edition_absent_from_seed",
+        "selected_id": null,
+        "candidate_ids": [],
+        "evidence": [
+          "EV00005",
+          "EV00006",
+          "EV00029",
+          "EV00030"
+        ]
+      },
+      "document_lesson_id": null,
+      "evidence": [
+        "EV00005",
+        "EV00006",
+        "EV00029",
+        "EV00030"
+      ],
+      "unresolved_fields": [
+        "textbook_edition_id"
+      ],
+      "note": "Reuse dataset UUID; multi-lesson source keeps lesson_id NULL. No INSERT generated.",
+      "required_schema_columns": [
+        "textbook_edition_id",
+        "document_type",
+        "title",
+        "file_name"
+      ],
+      "foreign_key_dependencies": {
+        "textbook_edition_id": "textbook_editions.id",
+        "lesson_id": "lessons.id"
+      },
+      "database_presence": "not_checked"
+    }
+  ],
+  "ku_definition_review_groups": [
+    "G3-CD-A1-A1-B1",
+    "G3-CD-A1-A1-B2",
+    "G3-CD-A1-A1-B3",
+    "G3-CD-A1-A1-B4",
+    "G3-CD-A1-A1-B5",
+    "G3-CD-A2-A2-B1",
+    "G3-CD-A3-A3-B1",
+    "G3-CD-A3-A3-B2",
+    "G3-CD-A3-A3-B3",
+    "G3-CD-A3-A3-B4",
+    "G3-CTST-A-B1",
+    "G3-CTST-A-B2",
+    "G3-CTST-A-B3",
+    "G3-CTST-A-B4",
+    "G3-CTST-A-B5",
+    "G3-CTST-B-B6",
+    "G3-CTST-C-B7",
+    "G3-CTST-C-B8",
+    "G3-CTST-D-B9",
+    "G3-CTST-F-B12",
+    "G3-CTST-F-B13",
+    "G3-CTST-F-B14",
+    "G3-CTST-F-B15",
+    "G3-KNTT-1-B1",
+    "G3-KNTT-1-B2",
+    "G3-KNTT-1-B3",
+    "G3-KNTT-1-B4",
+    "G3-KNTT-1-B5",
+    "G4-CD-A1-A1-B1",
+    "G4-CD-A1-A1-B2",
+    "G4-CD-A2-A2-B1",
+    "G4-CD-A2-A2-B2",
+    "G4-CD-B-B-B1",
+    "G4-CD-B-B-B2",
+    "G4-CD-C1-C1-B1",
+    "G4-CD-C1-C1-B2",
+    "G4-CD-C2-C2-B1",
+    "G4-CD-D-D-B1",
+    "G4-CD-E1-E1-B1",
+    "G4-CD-E1-E1-B2",
+    "G4-CD-E1-E1-B3",
+    "G5-CD-A-A-B1",
+    "G5-CD-A-A-B2",
+    "G5-CD-A-A-B3",
+    "G5-CD-B-B-B1",
+    "G5-CD-B-B-B2",
+    "G5-CD-C1-C1-B1",
+    "G5-CD-C1-C1-B2",
+    "G5-CD-C2-C2-B1",
+    "G5-CD-C2-C2-B2",
+    "G5-CD-D-D-B1",
+    "G5-CD-E-E-B1",
+    "G5-CD-E-E-B2",
+    "G5-CD-E-E-B3",
+    "G5-CD-E-E-B4",
+    "G5-CD-F-F-B1",
+    "G5-CD-F-F-B3",
+    "G5-CD-F-F-B5",
+    "G5-CD-F-F-B6",
+    "G5-CD-F-F-B7"
+  ]
+}
