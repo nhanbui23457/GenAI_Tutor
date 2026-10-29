@@ -5,6 +5,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.health import router as health_router
 from app.api.routes.lessons import router as lessons_router
 from app.api.routes.sessions import router as sessions_router
+from app.api.routes.retrieval import router as retrieval_router
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 
@@ -28,12 +29,13 @@ app.include_router(health_router)
 app.include_router(lessons_router)
 app.include_router(auth_router)
 app.include_router(sessions_router)
+app.include_router(retrieval_router)
 
 
 @app.middleware("http")
 async def private_api_responses(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(("/api/v1/auth", "/api/v1/learning-sessions")):
+    if request.url.path.startswith(("/api/v1/auth", "/api/v1/learning-sessions", "/api/v1/retrieval")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

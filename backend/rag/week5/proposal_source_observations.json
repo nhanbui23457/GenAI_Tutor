@@ -1,0 +1,2525 @@
+{
+  "version": 1,
+  "review_date": "2026-10-23",
+  "reviewer": "assistant_not_human_approval",
+  "books": [
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "series_name": "Cánh Diều",
+      "title": "Tin học 3",
+      "publisher_observed": "Nhà xuất bản Đại học Sư phạm",
+      "publication_note": "Bìa BẢN MẪU; không suy năm xuất bản. Edition trong seed đã có bằng chứng pilot riêng.",
+      "identity_pages": [
+        1,
+        3,
+        5
+      ],
+      "toc_pdf_page": 5,
+      "document_key": "sgk-cd3",
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "edition_year": null,
+      "decision": "needs_review",
+      "semantic_pages_visually_checked": [
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "series_name": "Cánh Diều",
+      "title": "Tin học 4",
+      "publisher_observed": "Nhà xuất bản Đại học Sư phạm",
+      "publication_note": "BẢN MẪU; trang 73 có ISBN 978-604-54-9416-5 và dòng nộp lưu chiểu 2022 nhưng các ô đăng ký còn trống. Không dùng làm năm edition đã xác nhận.",
+      "identity_pages": [
+        1,
+        2,
+        5,
+        73,
+        74
+      ],
+      "toc_pdf_page": 5,
+      "document_key": "sgk-cd4",
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "edition_year": null,
+      "decision": "needs_review",
+      "semantic_pages_visually_checked": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ]
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "series_name": "Cánh Diều",
+      "title": "Tin học 5",
+      "publisher_observed": null,
+      "publication_note": "BẢN MẪU GÓP Ý, watermark BlogTailieu; trang 2 nêu quyết định hội đồng năm 2023, trang 90 có dòng năm 2023 nhưng ô ISBN/đăng ký trống. VEPIC là đơn vị được nêu, chưa dùng thay tên NXB.",
+      "identity_pages": [
+        1,
+        2,
+        3,
+        6,
+        90,
+        91
+      ],
+      "toc_pdf_page": 6,
+      "document_key": "sgk-cd5",
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "edition_year": null,
+      "decision": "needs_review",
+      "semantic_pages_visually_checked": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        50,
+        51,
+        55,
+        56,
+        61,
+        62,
+        63,
+        64,
+        66,
+        67
+      ]
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "series_name": "Chân trời sáng tạo",
+      "title": "Tin học 3",
+      "publisher_observed": "Nhà xuất bản Giáo dục Việt Nam",
+      "publication_note": "BẢN MẪU; trang 85 ghi copyright 2021, ngày in còn trống. Trang 87 là quảng cáo website. Copyright không phải năm edition.",
+      "identity_pages": [
+        1,
+        2,
+        5,
+        85,
+        86,
+        87
+      ],
+      "toc_pdf_page": 5,
+      "document_key": "sgk-ctst3",
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "edition_year": null,
+      "decision": "needs_review",
+      "semantic_pages_visually_checked": [
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        49,
+        50,
+        51,
+        70,
+        71,
+        74,
+        75,
+        76,
+        77,
+        78,
+        80,
+        81
+      ]
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "series_name": "Kết nối tri thức với cuộc sống",
+      "title": "Tin học 3",
+      "publisher_observed": "Nhà xuất bản Giáo dục Việt Nam",
+      "publication_note": "Trang 77 copyright 2022, ISBN 978-604-0-30703-3; ngày in còn trống. Chưa xác nhận năm của lần xuất bản cụ thể.",
+      "identity_pages": [
+        1,
+        2,
+        5,
+        77,
+        78
+      ],
+      "toc_pdf_page": 5,
+      "document_key": "sgk-kntt3",
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "edition_year": null,
+      "decision": "needs_review",
+      "semantic_pages_visually_checked": [
+        8,
+        11,
+        16,
+        17,
+        23,
+        24
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B1",
+      "title_proposal": "Các thành phần của máy tính",
+      "printed_start_page": 5,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B2",
+      "title_proposal": "Những máy tính thông dụng",
+      "printed_start_page": 7,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B3",
+      "title_proposal": "Em tập sử dụng chuột",
+      "printed_start_page": 10,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B4",
+      "title_proposal": "Em bắt đầu sử dụng máy tính",
+      "printed_start_page": 13,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B5",
+      "title_proposal": "Bảo vệ sức khoẻ khi dùng máy tính",
+      "printed_start_page": 15,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A2",
+      "lesson_code": "A2-B1",
+      "title_proposal": "Thông tin và quyết định",
+      "printed_start_page": 17,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A3",
+      "lesson_code": "A3-B1",
+      "title_proposal": "Em làm quen với bàn phím",
+      "printed_start_page": 25,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A3",
+      "lesson_code": "A3-B2",
+      "title_proposal": "Em tập gõ hàng phím cơ sở",
+      "printed_start_page": 27,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A3",
+      "lesson_code": "A3-B3",
+      "title_proposal": "Em tập gõ hàng phím trên và dưới",
+      "printed_start_page": 29,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "topic_code": "A3",
+      "lesson_code": "A3-B4",
+      "title_proposal": "Cùng thi đua gõ phím",
+      "printed_start_page": 31,
+      "document_key": "sgk-cd3",
+      "toc_pdf_page": 5,
+      "source_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "topic_code": "1",
+      "lesson_code": "B1",
+      "title_proposal": "Thông tin và quyết định",
+      "printed_start_page": 5,
+      "document_key": "sgk-kntt3",
+      "toc_pdf_page": 5,
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "topic_code": "1",
+      "lesson_code": "B2",
+      "title_proposal": "Xử lí thông tin",
+      "printed_start_page": 9,
+      "document_key": "sgk-kntt3",
+      "toc_pdf_page": 5,
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "topic_code": "1",
+      "lesson_code": "B3",
+      "title_proposal": "Máy tính và em",
+      "printed_start_page": 13,
+      "document_key": "sgk-kntt3",
+      "toc_pdf_page": 5,
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "topic_code": "1",
+      "lesson_code": "B4",
+      "title_proposal": "Làm việc với máy tính",
+      "printed_start_page": 18,
+      "document_key": "sgk-kntt3",
+      "toc_pdf_page": 5,
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "topic_code": "1",
+      "lesson_code": "B5",
+      "title_proposal": "Sử dụng bàn phím",
+      "printed_start_page": 25,
+      "document_key": "sgk-kntt3",
+      "toc_pdf_page": 5,
+      "source_sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "A",
+      "lesson_code": "B1",
+      "title_proposal": "Thông tin và quyết định",
+      "printed_start_page": 5,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "A",
+      "lesson_code": "B2",
+      "title_proposal": "Xử lí thông tin",
+      "printed_start_page": 7,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "A",
+      "lesson_code": "B3",
+      "title_proposal": "Máy tính – những người bạn mới",
+      "printed_start_page": 11,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "A",
+      "lesson_code": "B4",
+      "title_proposal": "Làm việc với máy tính",
+      "printed_start_page": 16,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "A",
+      "lesson_code": "B5",
+      "title_proposal": "Tập gõ bàn phím",
+      "printed_start_page": 24,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "B",
+      "lesson_code": "B6",
+      "title_proposal": "Xem tin và giải trí trên Internet",
+      "printed_start_page": 30,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "C",
+      "lesson_code": "B7",
+      "title_proposal": "Sắp xếp để dễ tìm",
+      "printed_start_page": 35,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "C",
+      "lesson_code": "B8",
+      "title_proposal": "Làm quen với thư mục lưu trữ thông tin trong máy tính",
+      "printed_start_page": 39,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "D",
+      "lesson_code": "B9",
+      "title_proposal": "Lưu trữ, trao đổi và bảo vệ thông tin của em và gia đình",
+      "printed_start_page": 47,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "F",
+      "lesson_code": "B12",
+      "title_proposal": "Thực hiện công việc theo các bước",
+      "printed_start_page": 69,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "F",
+      "lesson_code": "B13",
+      "title_proposal": "Chia việc lớn thành việc nhỏ để giải quyết",
+      "printed_start_page": 72,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "F",
+      "lesson_code": "B14",
+      "title_proposal": "Thực hiện công việc theo điều kiện",
+      "printed_start_page": 74,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "topic_code": "F",
+      "lesson_code": "B15",
+      "title_proposal": "Nhiệm vụ của em và sự trợ giúp của máy tính",
+      "printed_start_page": 77,
+      "document_key": "sgk-ctst3",
+      "toc_pdf_page": 5,
+      "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B1",
+      "title_proposal": "Phần cứng máy tính",
+      "printed_start_page": 5,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "A1",
+      "lesson_code": "A1-B2",
+      "title_proposal": "Phần mềm máy tính",
+      "printed_start_page": 7,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "A2",
+      "lesson_code": "A2-B1",
+      "title_proposal": "Em tập gõ hàng phím số",
+      "printed_start_page": 9,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "A2",
+      "lesson_code": "A2-B2",
+      "title_proposal": "Thực hành gõ bàn phím đúng cách",
+      "printed_start_page": 11,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "B",
+      "lesson_code": "B-B1",
+      "title_proposal": "Các loại thông tin chính trên trang web",
+      "printed_start_page": 12,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "B",
+      "lesson_code": "B-B2",
+      "title_proposal": "Tác hại của việc xem những trang web không phù hợp lứa tuổi",
+      "printed_start_page": 14,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "C1",
+      "lesson_code": "C1-B1",
+      "title_proposal": "Tìm kiếm thông tin trên Internet",
+      "printed_start_page": 16,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "C1",
+      "lesson_code": "C1-B2",
+      "title_proposal": "Em tập tìm thông tin trên Internet",
+      "printed_start_page": 18,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "C2",
+      "lesson_code": "C2-B1",
+      "title_proposal": "Tạo và xoá thư mục, đổi tên và xoá tệp",
+      "printed_start_page": 20,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "D",
+      "lesson_code": "D-B1",
+      "title_proposal": "Tôn trọng quyền tác giả của phần mềm",
+      "printed_start_page": 26,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "E1",
+      "lesson_code": "E1-B1",
+      "title_proposal": "Bố cục của trang chiếu",
+      "printed_start_page": 28,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "E1",
+      "lesson_code": "E1-B2",
+      "title_proposal": "Định dạng văn bản trên trang chiếu",
+      "printed_start_page": 30,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "E1",
+      "lesson_code": "E1-B3",
+      "title_proposal": "Hiệu ứng chuyển trang chiếu",
+      "printed_start_page": 32,
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "A",
+      "lesson_code": "A-B1",
+      "title_proposal": "Lợi ích của máy tính",
+      "printed_start_page": 5,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "A",
+      "lesson_code": "A-B2",
+      "title_proposal": "Thực hành tạo sản phẩm số",
+      "printed_start_page": 7,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "A",
+      "lesson_code": "A-B3",
+      "title_proposal": "Sử dụng máy tính thành thạo giúp làm được nhiều việc",
+      "printed_start_page": 9,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "B",
+      "lesson_code": "B-B1",
+      "title_proposal": "Tìm thông tin trên website",
+      "printed_start_page": 11,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "B",
+      "lesson_code": "B-B2",
+      "title_proposal": "Hợp tác, tìm kiếm và chia sẻ thông tin",
+      "printed_start_page": 13,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "C1",
+      "lesson_code": "C1-B1",
+      "title_proposal": "Thu thập và tìm kiếm thông tin trong giải quyết vấn đề",
+      "printed_start_page": 15,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "C1",
+      "lesson_code": "C1-B2",
+      "title_proposal": "Thực hành tìm kiếm và chọn thông tin trong giải quyết vấn đề",
+      "printed_start_page": 17,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "C2",
+      "lesson_code": "C2-B1",
+      "title_proposal": "Thực hành tạo cây thư mục",
+      "printed_start_page": 19,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "C2",
+      "lesson_code": "C2-B2",
+      "title_proposal": "Tìm kiếm tệp và thư mục",
+      "printed_start_page": 21,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "D",
+      "lesson_code": "D-B1",
+      "title_proposal": "Tôn trọng quyền tác giả khi sử dụng nội dung thông tin",
+      "printed_start_page": 24,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "E",
+      "lesson_code": "E-B1",
+      "title_proposal": "Thực hành chọn và sao chép khối văn bản",
+      "printed_start_page": 27,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "E",
+      "lesson_code": "E-B2",
+      "title_proposal": "Thực hành xoá và di chuyển khối văn bản",
+      "printed_start_page": 29,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "E",
+      "lesson_code": "E-B3",
+      "title_proposal": "Thực hành chèn ảnh vào văn bản",
+      "printed_start_page": 31,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "E",
+      "lesson_code": "E-B4",
+      "title_proposal": "Định dạng kí tự",
+      "printed_start_page": 34,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "F",
+      "lesson_code": "F-B1",
+      "title_proposal": "Nhóm lệnh bút vẽ",
+      "printed_start_page": 47,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "F",
+      "lesson_code": "F-B3",
+      "title_proposal": "Trang phục của nhân vật",
+      "printed_start_page": 53,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "F",
+      "lesson_code": "F-B5",
+      "title_proposal": "Cấu trúc tuần tự",
+      "printed_start_page": 58,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "F",
+      "lesson_code": "F-B6",
+      "title_proposal": "Cấu trúc lặp với số lần biết trước",
+      "printed_start_page": 61,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "F",
+      "lesson_code": "F-B7",
+      "title_proposal": "Cấu trúc lặp có điều kiện",
+      "printed_start_page": 64,
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "decision": "needs_review"
+    }
+  ],
+  "topic_titles": {
+    "3-CD": {
+      "A1": "Khám phá máy tính",
+      "A2": "Thông tin và xử lí thông tin",
+      "A3": "Làm quen với cách gõ bàn phím"
+    },
+    "3-CTST": {
+      "A": "Máy tính và em",
+      "B": "Mạng máy tính và Internet",
+      "C": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "D": "Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "F": "Giải quyết vấn đề với sự trợ giúp của máy tính"
+    },
+    "3-KNTT": {
+      "1": "Máy tính và em"
+    },
+    "4-CD": {
+      "A1": "Phần cứng và phần mềm",
+      "A2": "Lợi ích của việc gõ bàn phím đúng cách",
+      "B": "Mạng máy tính và Internet",
+      "C1": "Bước đầu tìm kiếm thông tin trên Internet",
+      "C2": "Tổ chức cây thư mục lưu trữ thông tin trong máy tính",
+      "D": "Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "E1": "Tạo bài trình chiếu"
+    },
+    "5-CD": {
+      "A": "Máy tính và em",
+      "B": "Mạng máy tính và Internet",
+      "C1": "Tìm kiếm thông tin trong giải quyết vấn đề",
+      "C2": "Cây thư mục và tìm kiếm tệp trên máy tính",
+      "D": "Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "E": "Ứng dụng tin học",
+      "F": "Giải quyết vấn đề với sự trợ giúp của máy tính"
+    }
+  },
+  "secondary_sources": [
+    {
+      "path": "C:\\Users\\sunfl\\Downloads\\APP, DỰ ÁN KÌ 1 NĂM 4\\Thực hành DA\\Notebookllm\\Tin học 3 Chân trời sáng tạo.docx",
+      "sha256": "b0010cdefcb884b2af6f56e3df801f47e6bad7461e6ee020d1b381d555fa8809",
+      "source_type": "secondary_notebooklm_extract",
+      "not_canonical_ku_registry": true,
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "text": "LƯỢT 1 – DANH MỤC TÀI LIỆU (SGK VÀ VBT TIN HỌC 3 - CHÂN TRỜI SÁNG TẠO)"
+        },
+        {
+          "paragraph": 2,
+          "text": "Dưới đây là bảng trích xuất hệ thống danh mục Chủ đề, Phân chủ đề, Bài học và file VBT tương ứng được thực hiện dựa trên các nguồn tài liệu đã tải lên:"
+        },
+        {
+          "paragraph": 3,
+          "text": "STT"
+        },
+        {
+          "paragraph": 4,
+          "text": "Chủ đề"
+        },
+        {
+          "paragraph": 5,
+          "text": "Phân chủ đề"
+        },
+        {
+          "paragraph": 6,
+          "text": "Tên bài trong SGK"
+        },
+        {
+          "paragraph": 7,
+          "text": "Tên bài trong VBT"
+        },
+        {
+          "paragraph": 8,
+          "text": "File VBT tương ứng trong Notebook"
+        },
+        {
+          "paragraph": 9,
+          "text": "1"
+        },
+        {
+          "paragraph": 10,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 11,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 12,
+          "text": "Bài 1: Thông tin và quyết định"
+        },
+        {
+          "paragraph": 13,
+          "text": "Bài 1: Thông tin và quyết định"
+        },
+        {
+          "paragraph": 14,
+          "text": "B1_Thông tin và quyết định.pdf (Tài liệu bị trùng 2 file)"
+        },
+        {
+          "paragraph": 15,
+          "text": "2"
+        },
+        {
+          "paragraph": 16,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 17,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 18,
+          "text": "Bài 2: Xử lí thông tin"
+        },
+        {
+          "paragraph": 19,
+          "text": "Bài 2: Xử lí thông tin"
+        },
+        {
+          "paragraph": 20,
+          "text": "B2_Xử lí thông tin.pdf"
+        },
+        {
+          "paragraph": 21,
+          "text": "3"
+        },
+        {
+          "paragraph": 22,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 23,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 24,
+          "text": "Bài 3: Máy tính – những người bạn mới"
+        },
+        {
+          "paragraph": 25,
+          "text": "Bài 3: Máy tính - những người bạn mới"
+        },
+        {
+          "paragraph": 26,
+          "text": "B3_Máy tính-những người bạn mới.pdf"
+        },
+        {
+          "paragraph": 27,
+          "text": "4"
+        },
+        {
+          "paragraph": 28,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 29,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 30,
+          "text": "Bài 4: Làm việc với máy tính"
+        },
+        {
+          "paragraph": 31,
+          "text": "Bài 4: Làm việc với máy tính"
+        },
+        {
+          "paragraph": 32,
+          "text": "B4_Làm việc với máy tính.pdf"
+        },
+        {
+          "paragraph": 33,
+          "text": "5"
+        },
+        {
+          "paragraph": 34,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 35,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 36,
+          "text": "Bài 5: Tập gõ bàn phím"
+        },
+        {
+          "paragraph": 37,
+          "text": "Bài 5: Tập gõ bàn phím"
+        },
+        {
+          "paragraph": 38,
+          "text": "B5_Tập gõ bàn phím.pdf"
+        },
+        {
+          "paragraph": 39,
+          "text": "6"
+        },
+        {
+          "paragraph": 40,
+          "text": "Chủ đề B: Mạng máy tính và internet"
+        },
+        {
+          "paragraph": 41,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 42,
+          "text": "Bài 6: Xem tin và giải trí trên internet"
+        },
+        {
+          "paragraph": 43,
+          "text": "Bài 6: Xem tin và giải trí trên internet"
+        },
+        {
+          "paragraph": 44,
+          "text": "B6_Xem tin và giải trí trên internet.pdf"
+        },
+        {
+          "paragraph": 45,
+          "text": "7"
+        },
+        {
+          "paragraph": 46,
+          "text": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin"
+        },
+        {
+          "paragraph": 47,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 48,
+          "text": "Bài 7: Sắp xếp để dễ tìm"
+        },
+        {
+          "paragraph": 49,
+          "text": "Bài 7: Sắp xếp để dễ tìm"
+        },
+        {
+          "paragraph": 50,
+          "text": "B7_Sắp xếp để dễ tìm.pdf"
+        },
+        {
+          "paragraph": 51,
+          "text": "8"
+        },
+        {
+          "paragraph": 52,
+          "text": "Chủ đề C: Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin"
+        },
+        {
+          "paragraph": 53,
+          "text": "Không chia phân chủ đề"
+        },
+        {
+          "paragraph": 54,
+          "text": "Bài 8: Làm quen với thư mục"
+        },
+        {
+          "paragraph": 55,
+          "text": "Bài 8: Làm quen với thư mục"
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\sunfl\\Downloads\\APP, DỰ ÁN KÌ 1 NĂM 4\\Thực hành DA\\Notebookllm\\Tin học 3 Cánh Diều.docx",
+      "sha256": "e37f3bc3a840d503e4e082d074c7fbaf8722d13044fd82828646b11836acc83e",
+      "source_type": "secondary_notebooklm_extract",
+      "not_canonical_ku_registry": true,
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "text": "LƯỢT 1: DANH MỤC CÁC BÀI HỌC VÀ ĐỐI CHIẾU SGK – VBT TIN HỌC 3 (CÁNH DIỀU)"
+        },
+        {
+          "paragraph": 2,
+          "text": "Dưới đây là danh mục trích xuất đầy đủ từ mục lục SGK Tin học 3 (Cánh Diều) và kết quả đối chiếu với 31 file Vở bài tập (VBT) hiện có trong notebook."
+        },
+        {
+          "paragraph": 3,
+          "text": ""
+        },
+        {
+          "paragraph": 4,
+          "text": "BẢNG ĐỐI CHIẾU DANH MỤC SGK VÀ FILE VBT"
+        },
+        {
+          "paragraph": 5,
+          "text": "STT"
+        },
+        {
+          "paragraph": 6,
+          "text": "Chủ đề lớn"
+        },
+        {
+          "paragraph": 7,
+          "text": "Phân chủ đề / Nhóm bài"
+        },
+        {
+          "paragraph": 8,
+          "text": "Bài học theo SGK"
+        },
+        {
+          "paragraph": 9,
+          "text": "Trang SGK"
+        },
+        {
+          "paragraph": 10,
+          "text": "File VBT tương ứng trong Notebook"
+        },
+        {
+          "paragraph": 11,
+          "text": "1"
+        },
+        {
+          "paragraph": 12,
+          "text": "Chủ đề A: MÁY TÍNH VÀ EM"
+        },
+        {
+          "paragraph": 13,
+          "text": "Chủ đề A1. Khám phá máy tính"
+        },
+        {
+          "paragraph": 14,
+          "text": "Bài 1. Các thành phần của máy tính"
+        },
+        {
+          "paragraph": 15,
+          "text": "5"
+        },
+        {
+          "paragraph": 16,
+          "text": "B1_Các thành phần của máy tính.pdf"
+        },
+        {
+          "paragraph": 17,
+          "text": "2"
+        },
+        {
+          "paragraph": 18,
+          "text": ""
+        },
+        {
+          "paragraph": 19,
+          "text": ""
+        },
+        {
+          "paragraph": 20,
+          "text": "Bài 2. Những máy tính thông dụng"
+        },
+        {
+          "paragraph": 21,
+          "text": "7"
+        },
+        {
+          "paragraph": 22,
+          "text": "B2_Những máy tính thông dụng.pdf"
+        },
+        {
+          "paragraph": 23,
+          "text": "3"
+        },
+        {
+          "paragraph": 24,
+          "text": ""
+        },
+        {
+          "paragraph": 25,
+          "text": ""
+        },
+        {
+          "paragraph": 26,
+          "text": "Bài 3. Em tập sử dụng chuột"
+        },
+        {
+          "paragraph": 27,
+          "text": "10"
+        },
+        {
+          "paragraph": 28,
+          "text": "B3_Em tập sử dụng chuột.pdf"
+        },
+        {
+          "paragraph": 29,
+          "text": "4"
+        },
+        {
+          "paragraph": 30,
+          "text": ""
+        },
+        {
+          "paragraph": 31,
+          "text": ""
+        },
+        {
+          "paragraph": 32,
+          "text": "Bài 4. Em bắt đầu sử dụng máy tính"
+        },
+        {
+          "paragraph": 33,
+          "text": "13"
+        },
+        {
+          "paragraph": 34,
+          "text": "B4_Em bắt đầu sử dụng máy tính.pdf"
+        },
+        {
+          "paragraph": 35,
+          "text": "5"
+        },
+        {
+          "paragraph": 36,
+          "text": ""
+        },
+        {
+          "paragraph": 37,
+          "text": ""
+        },
+        {
+          "paragraph": 38,
+          "text": "Bài 5. Bảo vệ sức khoẻ khi dùng máy tính"
+        },
+        {
+          "paragraph": 39,
+          "text": "15"
+        },
+        {
+          "paragraph": 40,
+          "text": "B5_Bảo vệ sức khỏa khi dùng máy tính.pdf"
+        },
+        {
+          "paragraph": 41,
+          "text": "6"
+        },
+        {
+          "paragraph": 42,
+          "text": ""
+        },
+        {
+          "paragraph": 43,
+          "text": "Chủ đề A2. Thông tin và xử lí thông tin"
+        },
+        {
+          "paragraph": 44,
+          "text": "Bài 1. Thông tin và quyết định"
+        },
+        {
+          "paragraph": 45,
+          "text": "17"
+        },
+        {
+          "paragraph": 46,
+          "text": "B1_Thông tin và quyết định.pdf"
+        },
+        {
+          "paragraph": 47,
+          "text": "7"
+        },
+        {
+          "paragraph": 48,
+          "text": ""
+        },
+        {
+          "paragraph": 49,
+          "text": ""
+        },
+        {
+          "paragraph": 50,
+          "text": "Bài 2. Các dạng thông tin thường gặp"
+        },
+        {
+          "paragraph": 51,
+          "text": "19"
+        },
+        {
+          "paragraph": 52,
+          "text": "B2_Các dạng thông tin thường gặp.pdf"
+        },
+        {
+          "paragraph": 53,
+          "text": "8"
+        },
+        {
+          "paragraph": 54,
+          "text": ""
+        },
+        {
+          "paragraph": 55,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\sunfl\\Downloads\\APP, DỰ ÁN KÌ 1 NĂM 4\\Thực hành DA\\Notebookllm\\Tin học 3 Kết nối tri thức.docx",
+      "sha256": "9edbdc84345990dead0076ce1c37a58b32a0f4d2fe14f218c6aa4b34a0668c8c",
+      "source_type": "secondary_notebooklm_extract",
+      "not_canonical_ku_registry": true,
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "text": "KẾT QUẢ LƯỢT 1 – DANH MỤC & ĐỐI CHIẾU SGK VỚI VBT"
+        },
+        {
+          "paragraph": 2,
+          "text": "Dưới đây là danh mục tổng hợp đầy đủ các Chủ đề và Bài học theo đúng thứ tự xuất hiện trong SGK Tin học 3 (Kết nối tri thức với cuộc sống), đối chiếu trực tiếp với hệ thống file Vở bài tập (VBT) trong notebook."
+        },
+        {
+          "paragraph": 3,
+          "text": ""
+        },
+        {
+          "paragraph": 4,
+          "text": "BẢNG DANH MỤC VÀ ĐỐI CHIẾU NGUỒN TÀI LIỆU"
+        },
+        {
+          "paragraph": 5,
+          "text": "Thứ tự bài"
+        },
+        {
+          "paragraph": 6,
+          "text": "Chủ đề (SGK)"
+        },
+        {
+          "paragraph": 7,
+          "text": "Phân chủ đề"
+        },
+        {
+          "paragraph": 8,
+          "text": "Tên Bài trong SGK"
+        },
+        {
+          "paragraph": 9,
+          "text": "Tên Bài trong VBT (PDF / DOCX)"
+        },
+        {
+          "paragraph": 10,
+          "text": "Trang SGK"
+        },
+        {
+          "paragraph": 11,
+          "text": "File VBT PDF tương ứng"
+        },
+        {
+          "paragraph": 12,
+          "text": "File VBT DOCX tương ứng"
+        },
+        {
+          "paragraph": 13,
+          "text": "1"
+        },
+        {
+          "paragraph": 14,
+          "text": "Chủ đề 1. Máy tính và em"
+        },
+        {
+          "paragraph": 15,
+          "text": "Không có"
+        },
+        {
+          "paragraph": 16,
+          "text": "Bài 1. Thông tin và quyết định"
+        },
+        {
+          "paragraph": 17,
+          "text": "Bài 1: Thông tin và quyết định"
+        },
+        {
+          "paragraph": 18,
+          "text": "5"
+        },
+        {
+          "paragraph": 19,
+          "text": "B1_Thông tin và quyết định.pdf"
+        },
+        {
+          "paragraph": 20,
+          "text": "VBT Tin học 3 ( Kết nối tri thức).docx"
+        },
+        {
+          "paragraph": 21,
+          "text": "2"
+        },
+        {
+          "paragraph": 22,
+          "text": "Chủ đề 1. Máy tính và em"
+        },
+        {
+          "paragraph": 23,
+          "text": "Không có"
+        },
+        {
+          "paragraph": 24,
+          "text": "Bài 2. Xử lí thông tin"
+        },
+        {
+          "paragraph": 25,
+          "text": "Bài 2: Xử lí thông tin"
+        },
+        {
+          "paragraph": 26,
+          "text": "9"
+        },
+        {
+          "paragraph": 27,
+          "text": "B2_Xử lí thông tin.pdf"
+        },
+        {
+          "paragraph": 28,
+          "text": "VBT Tin học 3 ( Kết nối tri thức).docx"
+        },
+        {
+          "paragraph": 29,
+          "text": "3"
+        },
+        {
+          "paragraph": 30,
+          "text": "Chủ đề 1. Máy tính và em"
+        },
+        {
+          "paragraph": 31,
+          "text": "Không có"
+        },
+        {
+          "paragraph": 32,
+          "text": "Bài 3. Máy tính và em"
+        },
+        {
+          "paragraph": 33,
+          "text": "Bài 3: Máy tính và em"
+        },
+        {
+          "paragraph": 34,
+          "text": "13"
+        },
+        {
+          "paragraph": 35,
+          "text": "B3_Máy tính và em.pdf"
+        },
+        {
+          "paragraph": 36,
+          "text": "VBT Tin học 3 ( Kết nối tri thức).docx"
+        },
+        {
+          "paragraph": 37,
+          "text": "4"
+        },
+        {
+          "paragraph": 38,
+          "text": "Chủ đề 1. Máy tính và em"
+        },
+        {
+          "paragraph": 39,
+          "text": "Không có"
+        },
+        {
+          "paragraph": 40,
+          "text": "Bài 4. Làm việc với máy tính"
+        },
+        {
+          "paragraph": 41,
+          "text": "Bài 4: Làm việc với máy tính"
+        },
+        {
+          "paragraph": 42,
+          "text": "18"
+        },
+        {
+          "paragraph": 43,
+          "text": "B4_Làm việc với máy tính.pdf"
+        },
+        {
+          "paragraph": 44,
+          "text": "VBT Tin học 3 ( Kết nối tri thức).docx"
+        },
+        {
+          "paragraph": 45,
+          "text": "5"
+        },
+        {
+          "paragraph": 46,
+          "text": "Chủ đề 1. Máy tính và em"
+        },
+        {
+          "paragraph": 47,
+          "text": "Không có"
+        },
+        {
+          "paragraph": 48,
+          "text": "Bài 5. Sử dụng bàn phím"
+        },
+        {
+          "paragraph": 49,
+          "text": "Bài 5: Sử dụng bàn phím"
+        },
+        {
+          "paragraph": 50,
+          "text": "25"
+        },
+        {
+          "paragraph": 51,
+          "text": "B5_Sử dụng bàn phím.pdf"
+        },
+        {
+          "paragraph": 52,
+          "text": "VBT Tin học 3 ( Kết nối tri thức).docx"
+        },
+        {
+          "paragraph": 53,
+          "text": "6"
+        },
+        {
+          "paragraph": 54,
+          "text": "Chủ đề 2. Mạng máy tính và Internet"
+        },
+        {
+          "paragraph": 55,
+          "text": "Không có"
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\sunfl\\Downloads\\APP, DỰ ÁN KÌ 1 NĂM 4\\Thực hành DA\\Notebookllm\\Tin học 4 Cánh Diều.docx",
+      "sha256": "44295b7c87680b17dffe8dadf1dc341ac6e2e67b4e0dae08406f4495b0e7b762",
+      "source_type": "secondary_notebooklm_extract",
+      "not_canonical_ku_registry": true,
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "text": "Dưới đây là kết quả thực hiện LƯỢT 1 – DANH MỤC theo đúng nguyên tắc trích xuất chính xác từ các nguồn trong notebook."
+        },
+        {
+          "paragraph": 2,
+          "text": ""
+        },
+        {
+          "paragraph": 3,
+          "text": "BẢNG DANH MỤC BÀI HỌC VÀ ĐỐI CHIẾU FILE SGK / VBT TIN HỌC 4 CÁNH DIỀU"
+        },
+        {
+          "paragraph": 4,
+          "text": "(Ghi chú: Nguồn SGK tổng hợp chứa tất cả các bài học dưới đây là file SGK Tin học 4 CD.pdf)"
+        },
+        {
+          "paragraph": 5,
+          "text": "STT"
+        },
+        {
+          "paragraph": 6,
+          "text": "Chủ đề"
+        },
+        {
+          "paragraph": 7,
+          "text": "Phân chủ đề"
+        },
+        {
+          "paragraph": 8,
+          "text": "Thứ tự bài"
+        },
+        {
+          "paragraph": 9,
+          "text": "Tên bài học (Theo SGK / VBT)"
+        },
+        {
+          "paragraph": 10,
+          "text": "File VBT tương ứng trong Notebook"
+        },
+        {
+          "paragraph": 11,
+          "text": "1"
+        },
+        {
+          "paragraph": 12,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 13,
+          "text": "A1. Phần cứng và phần mềm máy tính"
+        },
+        {
+          "paragraph": 14,
+          "text": "Bài 1"
+        },
+        {
+          "paragraph": 15,
+          "text": "Phần cứng máy tính"
+        },
+        {
+          "paragraph": 16,
+          "text": "B1_Phần cứng máy tính.pdf"
+        },
+        {
+          "paragraph": 17,
+          "text": "2"
+        },
+        {
+          "paragraph": 18,
+          "text": ""
+        },
+        {
+          "paragraph": 19,
+          "text": ""
+        },
+        {
+          "paragraph": 20,
+          "text": "Bài 2"
+        },
+        {
+          "paragraph": 21,
+          "text": "Phần mềm máy tính"
+        },
+        {
+          "paragraph": 22,
+          "text": "B2_Phần mềm máy tính.pdf"
+        },
+        {
+          "paragraph": 23,
+          "text": "3"
+        },
+        {
+          "paragraph": 24,
+          "text": ""
+        },
+        {
+          "paragraph": 25,
+          "text": "A2. Sử dụng phần mềm luyện gõ bàn phím"
+        },
+        {
+          "paragraph": 26,
+          "text": "Bài 1"
+        },
+        {
+          "paragraph": 27,
+          "text": "Tìm hiểu phần mềm luyện gõ bàn phím"
+        },
+        {
+          "paragraph": 28,
+          "text": "B1_Eifm hiểu phần mềm luyện gõ bàn phím.pdf"
+        },
+        {
+          "paragraph": 29,
+          "text": "4"
+        },
+        {
+          "paragraph": 30,
+          "text": ""
+        },
+        {
+          "paragraph": 31,
+          "text": ""
+        },
+        {
+          "paragraph": 32,
+          "text": "Bài 2"
+        },
+        {
+          "paragraph": 33,
+          "text": "Thực hành gõ bàn phím đúng cách"
+        },
+        {
+          "paragraph": 34,
+          "text": "B2_Thực hành gõ bàn phím đúng cách.pdf"
+        },
+        {
+          "paragraph": 35,
+          "text": "5"
+        },
+        {
+          "paragraph": 36,
+          "text": ""
+        },
+        {
+          "paragraph": 37,
+          "text": ""
+        },
+        {
+          "paragraph": 38,
+          "text": "Bài 3"
+        },
+        {
+          "paragraph": 39,
+          "text": "Em tập gõ hàng phím số"
+        },
+        {
+          "paragraph": 40,
+          "text": "B3_Em tập gõ hàng phím số.pdf"
+        },
+        {
+          "paragraph": 41,
+          "text": "6"
+        },
+        {
+          "paragraph": 42,
+          "text": ""
+        },
+        {
+          "paragraph": 43,
+          "text": ""
+        },
+        {
+          "paragraph": 44,
+          "text": "Bài 4"
+        },
+        {
+          "paragraph": 45,
+          "text": "Luyện gõ phím Shift"
+        },
+        {
+          "paragraph": 46,
+          "text": "B2_Luyện gõ phím Shift.pdf"
+        },
+        {
+          "paragraph": 47,
+          "text": "7"
+        },
+        {
+          "paragraph": 48,
+          "text": "Chủ đề B: Mạng máy tính và Internet"
+        },
+        {
+          "paragraph": 49,
+          "text": "(Không phân nhỏ)"
+        },
+        {
+          "paragraph": 50,
+          "text": "Bài 1"
+        },
+        {
+          "paragraph": 51,
+          "text": "Các loại thông tin chính trên trang web"
+        },
+        {
+          "paragraph": 52,
+          "text": "B1_Các loại thông tin chính trên trang web.pdf"
+        },
+        {
+          "paragraph": 53,
+          "text": "8"
+        },
+        {
+          "paragraph": 54,
+          "text": ""
+        },
+        {
+          "paragraph": 55,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\sunfl\\Downloads\\APP, DỰ ÁN KÌ 1 NĂM 4\\Thực hành DA\\Notebookllm\\Tin học 5 Cánh Diều.docx",
+      "sha256": "6f99c7a8b55b4d87a8c11dbb9170e3c916dec0c7dcf2f4e637dfebc9c7264a0b",
+      "source_type": "secondary_notebooklm_extract",
+      "not_canonical_ku_registry": true,
+      "paragraphs": [
+        {
+          "paragraph": 1,
+          "text": "Dưới đây là kết quả thực hiện LƯỢT 1 – DANH MỤC dựa trên việc đối chiếu chính xác giữa SGK và các file VBT Tin học 5 Cánh Diều có trong notebook."
+        },
+        {
+          "paragraph": 2,
+          "text": ""
+        },
+        {
+          "paragraph": 3,
+          "text": "DANH MỤC ĐỐI CHIẾU SGK VÀ VBT TIN HỌC 5 (CÁNH DIỀU)"
+        },
+        {
+          "paragraph": 4,
+          "text": "STT Bài"
+        },
+        {
+          "paragraph": 5,
+          "text": "Chủ đề / Phân chủ đề"
+        },
+        {
+          "paragraph": 6,
+          "text": "Tên Bài trong SGK"
+        },
+        {
+          "paragraph": 7,
+          "text": "Tên Bài / Tiêu đề trong VBT"
+        },
+        {
+          "paragraph": 8,
+          "text": "File VBT tương ứng trong Notebook"
+        },
+        {
+          "paragraph": 9,
+          "text": "Trang VBT"
+        },
+        {
+          "paragraph": 10,
+          "text": "1"
+        },
+        {
+          "paragraph": 11,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 12,
+          "text": "Bài 1: Lợi ích của máy tính"
+        },
+        {
+          "paragraph": 13,
+          "text": "Bài 1. Lợi ích của máy tính"
+        },
+        {
+          "paragraph": 14,
+          "text": "B1_Lợi ích của máy tính.pdf"
+        },
+        {
+          "paragraph": 15,
+          "text": "Trang 4"
+        },
+        {
+          "paragraph": 16,
+          "text": "2"
+        },
+        {
+          "paragraph": 17,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 18,
+          "text": "Bài 2: Thực hành tạo sản phẩm"
+        },
+        {
+          "paragraph": 19,
+          "text": "Bài 2. Thực hành tạo sản phẩm số"
+        },
+        {
+          "paragraph": 20,
+          "text": "B2_Thực hành tạo sản phẩm.pdf"
+        },
+        {
+          "paragraph": 21,
+          "text": "Trang 5"
+        },
+        {
+          "paragraph": 22,
+          "text": "3"
+        },
+        {
+          "paragraph": 23,
+          "text": "Chủ đề A: Máy tính và em"
+        },
+        {
+          "paragraph": 24,
+          "text": "Bài 3: Lợi ích của việc sử dụng máy tính thành thạo"
+        },
+        {
+          "paragraph": 25,
+          "text": "Bài 3. Lợi ích của việc sử dụng máy tính thành thạo"
+        },
+        {
+          "paragraph": 26,
+          "text": "B3_Lợi ích của việc sử dụng máy tính thành thạo.pdf"
+        },
+        {
+          "paragraph": 27,
+          "text": "Trang 6"
+        },
+        {
+          "paragraph": 28,
+          "text": "4"
+        },
+        {
+          "paragraph": 29,
+          "text": "Chủ đề B: Mạng máy tính và Internet"
+        },
+        {
+          "paragraph": 30,
+          "text": "Bài 1: Tìm thông tin trên website"
+        },
+        {
+          "paragraph": 31,
+          "text": "Bài 1: Tìm thông tin trên website"
+        },
+        {
+          "paragraph": 32,
+          "text": "B1_Tìm thông tin trên website.pdf"
+        },
+        {
+          "paragraph": 33,
+          "text": "Trang 7"
+        },
+        {
+          "paragraph": 34,
+          "text": "5"
+        },
+        {
+          "paragraph": 35,
+          "text": "Chủ đề B: Mạng máy tính và Internet"
+        },
+        {
+          "paragraph": 36,
+          "text": "Bài 2: Hợp tác, tìm kiếm và chia sẻ thông tin"
+        },
+        {
+          "paragraph": 37,
+          "text": "Bài 2: Hợp tác, tìm kiếm và chia sẻ thông tin"
+        },
+        {
+          "paragraph": 38,
+          "text": "B2_Hợp tác, tìm kiếm và chia sẻ thông tin.pdf"
+        },
+        {
+          "paragraph": 39,
+          "text": "Trang 9"
+        },
+        {
+          "paragraph": 40,
+          "text": "6"
+        },
+        {
+          "paragraph": 41,
+          "text": "Chủ đề C1: Tìm kiếm thông tin trong giải quyết vấn đề"
+        },
+        {
+          "paragraph": 42,
+          "text": "Bài 1: Thu thập và tìm kiếm thông tin trong giải quyết vấn đề"
+        },
+        {
+          "paragraph": 43,
+          "text": "Bài 1: Thu thập và tìm kiếm thông tin trong giải quyết vấn đề"
+        },
+        {
+          "paragraph": 44,
+          "text": "B1_Thu thập và tìm kiếm thông tin trong giải quyết vấn đề.pdf"
+        },
+        {
+          "paragraph": 45,
+          "text": "Trang 10"
+        },
+        {
+          "paragraph": 46,
+          "text": "7"
+        },
+        {
+          "paragraph": 47,
+          "text": "Chủ đề C1: Tìm kiếm thông tin trong giải quyết vấn đề"
+        },
+        {
+          "paragraph": 48,
+          "text": "Bài 2: Thực hành tìm kiếm và chọn thông tin trong giải quyết vấn đề"
+        },
+        {
+          "paragraph": 49,
+          "text": "Bài 2: Thực hành tìm kiếm và chọn thông tin trong giải quyết vấn đề"
+        },
+        {
+          "paragraph": 50,
+          "text": "B2_Thực hành tìm kiếm và chọn thông tin trong giải quyết vấn đề.pdf"
+        },
+        {
+          "paragraph": 51,
+          "text": "Trang 12"
+        },
+        {
+          "paragraph": 52,
+          "text": "8"
+        },
+        {
+          "paragraph": 53,
+          "text": "Chủ đề C2: Cây thư mục và tìm kiếm tệp trên máy tính"
+        },
+        {
+          "paragraph": 54,
+          "text": "Bài 1: Thực hành tạo cây thư mục"
+        },
+        {
+          "paragraph": 55,
+          "text": "Bài 1: Thực hành tạo cây thư mục"
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\sunfl\\Downloads\\APP, DỰ ÁN KÌ 1 NĂM 4\\ok\\GenAI_Tutor\\Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm\\Tài liệu kế hoạch, khảo sát và phân tích dự án.docx",
+      "sha256": "7b995c49f2881425d2fb12fe39318b65104cef39bb1b59e751522696d795dbeb",
+      "source_type": "project_design",
+      "not_canonical_ku_registry": true,
+      "paragraphs": [
+        {
+          "paragraph": 73,
+          "text": "Từ nội dung học ta có thể thấy kiến thức của lớp 3 đang tập trung vào việc hình thành kiến thức và cách tư duy cơ bản trong môn Tin học. Học sinh bắt đầu làm quen với thông tin, cách xử lý thông tin và cách sử dụng thông tin để đưa ra quyết định. Bên cạnh đó, học sinh học cách làm việc với máy tính, khám phá Internet, tổ chức thông tin bằng tệp và thư mục, bảo vệ thông tin và thực hiện công việc theo trình tự hoặc điều kiện. Vì vậy, nội dung lớp 3 cần có sự kết hợp giữa kiến thức, câu hỏi tình huống và các nhiệm vụ giải quyết vấn đề. "
+        },
+        {
+          "paragraph": 149,
+          "text": "So với lớp 3, lớp 4 đã có sự chuyển mình sang cho học sinh tập trung vào cách sử dụng máy tính, các phần mềm thực hiện nhiệm vụ và tạo sản phẩm. Học sinh học về phần cứng, phần mềm, Internet, tệp và thư mục; đồng thời thực hành tạo bài trình chiếu, định dạng nội dung, soạn thảo và chỉnh sửa văn bản, sử dụng đa phương tiện. Cuối chương trình, học sinh bắt đầu làm quen với môi trường lập trình trực quan và tạo chương trình đơn giản. Vì vậy, lớp 4 có nhiều nội dung phù hợp với câu hỏi nhận biết – phân biệt – vận dụng và các bài tập theo tình huống, đồng thời bắt đầu xuất hiện nội dung lập trình trực quan nhưng mới ở mức làm quen. "
+        },
+        {
+          "paragraph": 229,
+          "text": "Ở tin học lớp 5 phần kiến thức lại tập trung vào việc học sinh vận dụng kiến thức để giải quyết nhiệm vụ và phát triển tư duy lập trình. Học sinh tiếp tục học về tìm kiếm và sử dụng thông tin, cây thư mục, bản quyền, soạn thảo văn bản và tạo sản phẩm số. Điểm nổi bật là phần lập trình Scratch được phát triển rõ hơn qua các nội dung cấu trúc tuần tự, cấu trúc lặp, rẽ nhánh, biến, biểu thức và chuyển từ kịch bản thành chương trình. Vì vậy, câu hỏi lớp 5 có thể tăng về phân tích, suy luận và vận dụng, đặc biệt với các bài liên quan đến chương trình Scratch và giải quyết vấn đề. "
+        },
+        {
+          "paragraph": 230,
+          "text": "Qua khảo sát chương trình Tin học lớp 3–5, có thể thấy kiến thức được phát triển theo từng mức độ: lớp 3 thiên về hình thành kiến thức nền, nhận biết thông tin và giải quyết các tình huống đơn giản; lớp 4 mở rộng sang sử dụng máy tính, phần mềm và tạo sản phẩm; lớp 5 tăng cường khả năng vận dụng và tư duy lập trình. Bên cạnh sự khác nhau về nội dung, hệ thống cũng cần phù hợp với đặc điểm của học sinh tiểu học – độ tuổi còn nhỏ, dễ mất tập trung và cần có sự khuyến khích trong quá trình học. Vì vậy, AI gia sư không nên được xây dựng như một hệ thống học tập khô cứng chỉ gồm bài giảng và câu hỏi, mà cần tạo trải nghiệm trực quan, sinh động và có tính tương tác, chẳng hạn sử dụng hình ảnh, tình huống gần gũi, cách diễn đạt đơn giản, hiệu ứng phản hồi, lời khen hoặc phần thưởng khi học sinh hoàn thành tốt nhiệm vụ. Đồng thời, nội dung và mức độ bài tập cũng cần được điều chỉnh theo từng khối lớp và khả năng của học sinh để việc học vừa sức, tạo hứng thú và khuyến khích học sinh tiếp tục khám phá kiến thức."
+        },
+        {
+          "paragraph": 237,
+          "text": "Tập trung hình thành kiến thức nền về thông tin, máy tính, Internet, tệp và thư mục; đồng thời bắt đầu yêu cầu học sinh xử lý thông tin, giải quyết tình huống và thực hiện công việc theo trình tự hoặc điều kiện. "
+        },
+        {
+          "paragraph": 239,
+          "text": "Mở rộng kiến thức về máy tính, Internet và phần mềm; tăng các hoạt động thực hành, tạo và chỉnh sửa sản phẩm số. Học sinh đồng thời bắt đầu làm quen với môi trường lập trình trực quan. "
+        },
+        {
+          "paragraph": 241,
+          "text": "Tăng yêu cầu vận dụng kiến thức để giải quyết nhiệm vụ, tìm kiếm và sử dụng thông tin, tạo sản phẩm số; nội dung lập trình trực quan được phát triển sâu hơn với tuần tự, lặp, rẽ nhánh, biến, biểu thức và xây dựng chương trình. "
+        },
+        {
+          "paragraph": 243,
+          "text": "Qua ba khối lớp có thể thấy yêu cầu học tập tăng dần từ nhận biết kiến thức → hiểu và giải thích → vận dụng kiến thức để giải quyết tình huống, nhiệm vụ. Vì vậy, học sinh ở mỗi lớp sẽ cần cách hỗ trợ và mức độ bài tập khác nhau, không nên sử dụng cùng một cách học và cùng một mức độ khó cho cả lớp 3, 4 và 5. "
+        },
+        {
+          "paragraph": 419,
+          "text": "Đúng kiến thức chương trình"
+        },
+        {
+          "paragraph": 420,
+          "text": "Nội dung câu hỏi và lời giải phải bám theo chương trình Tin học lớp 3–5 mà nhóm đã khảo sát."
+        }
+      ]
+    }
+  ],
+  "warning_assessments": [
+    {
+      "document_key": "pdf-cd3-b1",
+      "source_sha256": "999a2f2aedb2906f7e9cfebcfa527cac3bcdef640f1815106dc4131fde932e8e",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        6,
+        7
+      ],
+      "lesson_code": "A1-B1",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A1/A4/A5/A6 kiểm tra bốn bộ phận và chức năng; SGK trang 6 nêu cùng chức năng. CTST B1 là Thông tin và quyết định, không phải Các thành phần của máy tính.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b2",
+      "source_sha256": "135520b3eb03682af16c78585581dfa7a5b9bdd5d7145e3638f6e6a04089fc46",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        9,
+        10
+      ],
+      "lesson_code": "A1-B2",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A7–A12 phân loại bốn dạng máy và bộ phận tích hợp, phù hợp SGK Cánh Diều trang 8–9. CTST B2 là Xử lí thông tin.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b3",
+      "source_sha256": "d1e2fefc84e039ef29be45e3963bd2137420d10defee986cea0923bfa0a9e2f4",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        12,
+        13,
+        14
+      ],
+      "lesson_code": "A1-B3",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A13/A15–A19 là nút chuột, cách cầm và thao tác; tương ứng SGK trang 11–13. Website A19 ghi dấu X bên trái; dataset đã sửa bên phải theo SGK, không sửa lại dataset.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b4",
+      "source_sha256": "3945bfd48d5698c493be957e4a7db16982c9ef3426056256f9fe7805c3f071b4",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        14,
+        15
+      ],
+      "lesson_code": "A1-B4",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A20–A25 khởi động, Start/Power/Shut down, chế độ chờ màn hình, biểu tượng. Khớp trình tự và mô tả SGK trang 13–14.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b5",
+      "source_sha256": "113b3fd59a96169cc90302dbf8e692494eb3053096e619aaa3a4d31ae64136b5",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        16,
+        17
+      ],
+      "lesson_code": "A1-B5",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A26/A27/A29/A30/A31/A34 tư thế, ánh sáng, nghỉ sau 30 phút và an toàn điện; SGK trang 15–16. Website diễn đạt nhầm thời gian nghỉ ở A31; dataset đã sửa nghỉ 5–10 phút sau 30 phút dùng máy.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a2-b1",
+      "source_sha256": "8e9d851053aa4f22db7dc5e950a78ff31432720eb484e3867ea3f45522919abe",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        18,
+        19
+      ],
+      "lesson_code": "A2-B1",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A35–A39 dùng thông tin để quyết định, riêng A36 dùng giác quan đoán vật. Chủ đề A2 và vị trí bài khớp Cánh Diều; chủ đề này cũng có trong bộ khác nên nội dung chung không đủ chứng minh nguồn xuất bản.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a3-b2",
+      "source_sha256": "37b6b191d3c54af6b716c02584907e2eaea392247ed6881df9f3b23d8fe29814",
+      "web_pdf_pages_visually_checked": [
+        2,
+        3,
+        4
+      ],
+      "sgk_document_key": "sgk-cd3",
+      "sgk_sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "sgk_pdf_pages_visually_checked": [
+        28,
+        29
+      ],
+      "lesson_code": "A3-B2",
+      "conclusion": "likely_correct_book_but_official_workbook_identity_unverified",
+      "content_alignment": "A56–A61 đặt ngón hàng cơ sở, RapidTyping, Speed 34 WPM và Accuracy 94%. Hình kết quả 34/94 khớp SGK Cánh Diều trang 28; chuỗi bài A3 khớp mục lục.",
+      "reason": "Tiêu đề, URL và chuỗi bài ghi Cánh Diều; lời dẫn dùng Chân trời sáng tạo lặp lại ở nhiều câu. Phù hợp lỗi mẫu website, chưa phải chứng nhận VBT xuất bản chính thức.",
+      "recommended_action": "Giữ cảnh báo. Người phụ trách xác nhận chấp nhận nguồn lời giải web cho edition Cánh Diều, hoặc bổ sung bìa/trang tên và trang VBT chính thức để đối chiếu.",
+      "decision": "needs_review"
+    }
+  ],
+  "catalog_conflicts": [
+    {
+      "key": "CD4-A2-numbering",
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "A2",
+      "lesson_codes": [
+        "A2-B1",
+        "A2-B2"
+      ],
+      "evidence": [
+        {
+          "document_key": "sgk-cd4",
+          "pdf_pages": [
+            5,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "document_key": "pdf-cd4-a-b3",
+          "pdf_pages": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "document_key": "pdf-cd4-a-b2x",
+          "pdf_pages": [
+            2
+          ]
+        }
+      ],
+      "secondary_source": "Tin học 4 Cánh Diều.docx paragraphs 25–46",
+      "finding": "NotebookLM gộp thứ tự 4 bài, xếp gõ hàng số bài 3; filename PDF cũng B3. Nhưng ngay header PDF web ghi Bài 1, SGK TOC/page 10 ghi A2 Bài 1. Không có bằng chứng đây là hai edition khác nhau.",
+      "proposal": "Dùng A2-B1 / A2-B2 theo SGK; giữ tên file và kết quả NotebookLM như alias nguồn, không tự tạo lesson B3 hoặc edition mới.",
+      "decision": "needs_review"
+    }
+  ],
+  "limitations": [
+    "Đối chiếu danh tính sách và nội dung không tự xác nhận năm/lần xuất bản. Các bản mẫu cần người phụ trách chấp nhận làm edition tham chiếu.",
+    "73 nguồn manifest có 5 SGK, 5 DOCX đã lọc và 63 PDF lời giải; không dùng các trang web làm bằng chứng rằng đã kiểm tra VBT xuất bản chính thức.",
+    "Toàn văn 653 chunk và 153 packet đã được đọc; các trang SGK làm căn cứ định nghĩa KU và toàn bộ trang liên quan của 7 nguồn cảnh báo đã xem trực quan. Không tuyên bố đã đọc lại từng trang của 63 PDF web trong lượt này.",
+    "NotebookLM không có mã KU chuẩn trong các tài liệu đã tìm; không tự chuyển mô tả của NotebookLM thành catalog chuẩn."
+  ],
+  "solution_source_observations": [
+    {
+      "source_document_key": "vbt-cd3",
+      "document_key": "pdf-cd3-b1",
+      "source_sha256": "999a2f2aedb2906f7e9cfebcfa527cac3bcdef640f1815106dc4131fde932e8e",
+      "pdf_pages_visually_checked": [
+        2,
+        3,
+        4
+      ],
+      "observation": "Header/URL Cánh Diều, lời dẫn CTST; bốn thành phần/chức năng phù hợp SGK CD3. Đánh giá chi tiết cho 7 nguồn ở warning_assessments.",
+      "source_type": "printed_web_solution_page",
+      "decision": "needs_review"
+    },
+    {
+      "source_document_key": "vbt-cd4",
+      "document_key": "pdf-cd4-a-b3",
+      "source_sha256": "6a67ddcb7aed13b17380dee952b277d2dfb7eb12afc0e2a2a02c236446a8d08f",
+      "pdf_pages_visually_checked": [
+        2,
+        3,
+        4
+      ],
+      "observation": "Header Bài 1: Em tập gõ hàng phím số; câu 12–15 phân biệt hàng phím số, phân công ngón và luyện gõ. Khớp SGK CD4 A2-B1 PDF 10–11 dù filename B3.",
+      "source_type": "printed_web_solution_page",
+      "decision": "needs_review"
+    },
+    {
+      "source_document_key": "vbt-cd5",
+      "document_key": "pdf-cd5-a-b1",
+      "source_sha256": "460d29557ce16d14f1e0191980770723dfdbb893781e08931559987221c66da7",
+      "pdf_pages_visually_checked": [
+        2
+      ],
+      "observation": "Header/URL Tin học 5 Cánh Diều; câu 1 học, giải trí, tìm ảnh phù hợp SGK CD5 PDF 7–8.",
+      "source_type": "printed_web_solution_page",
+      "decision": "needs_review"
+    },
+    {
+      "source_document_key": "vbt-ctst3",
+      "document_key": "pdf-ctst3-b1",
+      "source_sha256": "7f74c3b13e476ed80adb16d69b687f41dedac4304e059e32e430c638eecb2787",
+      "pdf_pages_visually_checked": [
+        2
+      ],
+      "observation": "Header/URL Chân trời sáng tạo; bài 1 phân biệt thông tin/quyết định theo thời tiết, thời khoá biểu, chào cô; phù hợp SGK CTST3 bài 1.",
+      "source_type": "printed_web_solution_page",
+      "decision": "needs_review"
+    },
+    {
+      "source_document_key": "vbt-kntt3",
+      "document_key": "pdf-kntt3-b1",
+      "source_sha256": "94e569595d9851a9d89d3fd17f90402f02c226da5c0fc728b7d48790110c0b89",
+      "pdf_pages_visually_checked": [
+        2
+      ],
+      "observation": "Header/URL Kết nối tri thức; câu 1 dạng thông tin trên thời khoá biểu. SGK KNTT3 B1 PDF 8 có ba dạng thông tin. Không nhầm với KU quyết định chỉ vì cùng B1.",
+      "source_type": "printed_web_solution_page",
+      "decision": "needs_review"
+    }
+  ],
+  "hierarchy_supplement": [
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "A",
+      "title_proposal": "Máy tính và em",
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "proposed_id": null,
+      "database_presence": "not_checked",
+      "catalog_presence": "absent_from_seed",
+      "decision": "needs_review",
+      "reason": "Chủ đề cha có trong mục lục; đề xuất giữ cấu trúc cha-con như seed CD3. Ngoài 95 mục theo khóa trực tiếp của dataset.",
+      "child_topic_codes": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "C",
+      "title_proposal": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "proposed_id": null,
+      "database_presence": "not_checked",
+      "catalog_presence": "absent_from_seed",
+      "decision": "needs_review",
+      "reason": "Chủ đề cha có trong mục lục; đề xuất giữ cấu trúc cha-con như seed CD3. Ngoài 95 mục theo khóa trực tiếp của dataset.",
+      "child_topic_codes": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "topic_code": "E",
+      "title_proposal": "Ứng dụng tin học",
+      "document_key": "sgk-cd4",
+      "toc_pdf_page": 5,
+      "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "proposed_id": null,
+      "database_presence": "not_checked",
+      "catalog_presence": "absent_from_seed",
+      "decision": "needs_review",
+      "reason": "Chủ đề cha có trong mục lục; đề xuất giữ cấu trúc cha-con như seed CD3. Ngoài 95 mục theo khóa trực tiếp của dataset.",
+      "child_topic_codes": [
+        "E1"
+      ]
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "topic_code": "C",
+      "title_proposal": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "document_key": "sgk-cd5",
+      "toc_pdf_page": 6,
+      "source_sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "proposed_id": null,
+      "database_presence": "not_checked",
+      "catalog_presence": "absent_from_seed",
+      "decision": "needs_review",
+      "reason": "Chủ đề cha có trong mục lục; đề xuất giữ cấu trúc cha-con như seed CD3. Ngoài 95 mục theo khóa trực tiếp của dataset.",
+      "child_topic_codes": [
+        "C1",
+        "C2"
+      ]
+    }
+  ]
+}

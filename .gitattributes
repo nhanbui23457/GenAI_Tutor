@@ -1,6 +1,4 @@
-# Keep source bytes consistent with the RAG pilot checksums.
-backend/scripts/prepare_corpus.py text eol=lf
-backend/scripts/build_rag_dataset.py text eol=lf
+# Keep pilot source manifests consistent with their LF checksums.
 backend/rag/pilot/source_manifest.json text eol=lf
 backend/rag/pilot/selection.json text eol=lf
 
@@ -14,8 +12,6 @@ backend/rag/pilot/review_report.json text eol=crlf
 .gitattributes -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 .gitignore -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 backend/rag/week3/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
-backend/scripts/prepare_corpus.py -text
-backend/scripts/build_rag_dataset.py -text
 backend/scripts/corpus_inventory.py -text
 backend/scripts/extract_review_figures.py -text
 backend/scripts/validate_reviewed_corpus.py -text
@@ -23,3 +19,23 @@ backend/scripts/build_mvp_dataset.py -text
 backend/scripts/batch_corpus.py -text
 backend/scripts/test_batch_corpus.py -text
 backend/scripts/test_mvp_dataset.py -text
+
+# Week 5 decisions/manifests pin exact bytes. Do not convert them on checkout.
+backend/rag/week5/** -text
+backend/scripts/*.py -text
+backend/tests/week5/*.py -text
+docs/WEEK5* -text
+
+# Reviewed immutable JSON uses CRLF; CR is part of its line ending, not padding.
+backend/rag/week5/proposal_source_observations.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+backend/rag/week5/stage3_catalog_owner_decisions.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+backend/rag/week5/stage3_import_execution_manifest.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# These checksum-pinned/generated reports retain their original final blank line.
+# Keep other whitespace checks enabled; do not rewrite approved report bytes.
+backend/rag/week5/owner_mapping_approval_review.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+backend/rag/week5/owner_mapping_scope_review.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+backend/rag/week5/proposal_review.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+docs/WEEK5_CORE_OWNER_DECISION_PACKET.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+docs/WEEK5_CORE_OWNER_SOURCE_POLICY.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+docs/WEEK5_SOURCE_EDITION_EVIDENCE.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol

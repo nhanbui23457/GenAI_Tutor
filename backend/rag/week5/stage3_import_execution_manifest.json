@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "kind": "STAGE3_DEVELOPMENT_IMPORT_EXECUTION",
+  "project_name": "GenAI_Tutor",
+  "project_reference": "ttdjkownobhnelojuvel",
+  "owner_record": "backend/rag/week5/stage3_catalog_owner_decisions.json",
+  "owner_record_sha256": "9b1633669e62b65c2955f914673d0242813ac5de3957f1a7c1988101d4e03d01",
+  "committed": true,
+  "ready_for_import": false,
+  "binding_decisions_approved": 10,
+  "rows_added": {
+    "book_series": 2,
+    "textbook_editions": 4,
+    "source_documents": 10,
+    "rag_chunks": 449,
+    "vectors": 449
+  },
+  "database_totals_after": {
+    "book_series": 3,
+    "textbook_editions": 5,
+    "source_documents": 12,
+    "rag_chunks": 463
+  },
+  "existing_data_preserved": {
+    "source_documents": 2,
+    "rag_chunks": 14,
+    "old_row_equality_verified": true
+  },
+  "dataset_mapping_manifest_checksums": "48/48 PASS",
+  "source_warnings_preserved": 78,
+  "s02_source_verification_status": "needs_review",
+  "source_status_not_elevated": true,
+  "dry_run_rollback_verified": true,
+  "preflight": "PASS before DML, actual catalog, all rows, and post-COMMIT",
+  "checks": {
+    "changed_preflight_offline_tests": 33,
+    "new_importer_offline_tests": 15,
+    "native_frozen_cases_match": 40,
+    "native_queries_including_s02": 41,
+    "http_jwt_supabase_tested": false,
+    "document_vectors_regenerated": 0
+  },
+  "native_metrics": {
+    "count": 30,
+    "hit_at_1": 0.8666666666666667,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9103174603174603,
+    "mrr_at_5": 0.9055555555555556
+  },
+  "native_negative_rejected": 0,
+  "native_negative_count": 10,
+  "production_cutoff_unchanged": 0.3,
+  "artifacts": {
+    "tmp/week5_supabase_import/bindings.json": {
+      "sha256": "5b67f0ea7c9d4b6eba032269546022881de706548ec74208e157eeaec48af156",
+      "bytes": 4420
+    },
+    "tmp/week5_supabase_import/commit_before.dpapi": {
+      "sha256": "0c170aad878e9bc0f4dc0287291239df5b29b1fb2d33baff3b6c2a1adad7b91f",
+      "bytes": 16192
+    },
+    "tmp/week5_supabase_import/commit_operation_manifest.json": {
+      "sha256": "e9709fa6c9e88dc99fd8769c705b6193a4b05615e586b8d7e0cff229925384b2",
+      "bytes": 22897
+    },
+    "tmp/week5_supabase_import/commit_preflight_actual_catalog.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/commit_preflight_after_rows.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/commit_preflight_before_dml.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/commit_result.json": {
+      "sha256": "8e75abe4bb7eba46885795cdb440af6bba65223d9203283b0a553200b8b69bb2",
+      "bytes": 922
+    },
+    "tmp/week5_supabase_import/commit_verified_row_hashes.json": {
+      "sha256": "ec6b3a288f229a0e32b3a69cf45870b6fd9651378b4c9dec90d46784ded349dc",
+      "bytes": 54694
+    },
+    "tmp/week5_supabase_import/dry-run_before.dpapi": {
+      "sha256": "76c01652b86fc4f940b597e38afad8b03acdfa074f9d8a7c9daacc684c8d41eb",
+      "bytes": 16192
+    },
+    "tmp/week5_supabase_import/dry-run_operation_manifest.json": {
+      "sha256": "9e1b80e1310b721dd46e885cbf0d562c1e10053322a15415d263074f17c5cea6",
+      "bytes": 22898
+    },
+    "tmp/week5_supabase_import/dry-run_preflight_actual_catalog.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/dry-run_preflight_after_rows.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/dry-run_preflight_before_dml.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/dry-run_result.json": {
+      "sha256": "83de9a73f2784089271bcc983c8ecfb2614e296d4a96e7ddc822e18a295630f8",
+      "bytes": 924
+    },
+    "tmp/week5_supabase_import/dry-run_verified_row_hashes.json": {
+      "sha256": "5baa14e17ff38c22f1c279953aa399c4bc2f887f32f5d12151853616bc7eb491",
+      "bytes": 54694
+    },
+    "tmp/week5_supabase_import/native_retrieval.json": {
+      "sha256": "e8bd5f020cff3eba8494d27d100ebd8feabeec35c3ed10752289e6acc7982a96",
+      "bytes": 4753532
+    },
+    "tmp/week5_supabase_import/payload.json": {
+      "sha256": "29a05a28eb1a00b4fb9a58a1ae14cab35dba8aacce03f2d1a05f56a6a1d9e165",
+      "bytes": 4910287
+    },
+    "tmp/week5_supabase_import/postcommit_preflight.json": {
+      "sha256": "17d99180edbe13ae2919bc7489badd880d033a45b3c39508dd58991f4df34755",
+      "bytes": 42910
+    },
+    "tmp/week5_supabase_import/postcommit_verification.json": {
+      "sha256": "11c92e7f764e2b2c755204f5b749547e2feb3ef58f10916df610c5862f15d70a",
+      "bytes": 454
+    },
+    "tmp/week5_supabase_import/preflight_prepared.json": {
+      "sha256": "17fef78729cb5e344088d552db565929dc294d90b1870cae44d20f8dd70d541b",
+      "bytes": 43078
+    },
+    "tmp/week5_supabase_import/preparation.json": {
+      "sha256": "91aa195412d6b9df1485bf5c1145f4e07ef6ac2a6c62a791e6ea0b8386944c7c",
+      "bytes": 22628
+    },
+    "tmp/week5_supabase_import/RECOVERY.md": {
+      "sha256": "a14604e9ce4c1b42bc0023e2783822afda951fc61655a9d3f5809f4e42afcf7c",
+      "bytes": 2404
+    }
+  },
+  "limits": [
+    "Only Retrieval Core imported; no chunk_knowledge_map/KU UUID import.",
+    "HTTP/JWT against Supabase and deployed runtime not claimed.",
+    "Application .env unchanged; native verifier configured local ONNX in process.",
+    "Artifacts and recovery backups must be retained; backups require same Windows user."
+  ]
+}
