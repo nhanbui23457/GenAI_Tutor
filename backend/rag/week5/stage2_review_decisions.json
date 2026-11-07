@@ -1,0 +1,5022 @@
+{
+  "version": 1,
+  "record_id": "owner-stage2-decisions-01",
+  "authority": "Explicit instructions from the project owner in the current conversation; not assistant approval.",
+  "scope": "Proposal dossier only; no source, seed, database, retrieval or import changes.",
+  "status": "needs_review",
+  "review_status": "needs_review",
+  "ready_for_import": false,
+  "mapping_status": "mapping_not_approved",
+  "selected_role": null,
+  "dataset_sha256": "4cb281c200b219defddf6de1b4bb220982aeb85dea45f30862214cfc4f655924",
+  "prior_quality_input_sha256": "1f97ad67a7f0125f298de5451d0f6f091417bfec1d81efd3682ead7fc22e8082",
+  "prior_proposals_sha256": "f750ac893f86a57dc4a3e0a366f462a62bc8e20c8e3099e50a6fb71bfc1afa93",
+  "prior_definition_keys": [
+    "G3_A_01",
+    "G3_A_04",
+    "G3_F_01",
+    "g3-benefits",
+    "g3-classify",
+    "g3-condition",
+    "g3-desktop",
+    "g3-device-processing",
+    "g3-electric",
+    "g3-files",
+    "g3-folder-ops",
+    "g3-health",
+    "g3-human-processing",
+    "g3-info-forms",
+    "g3-internet",
+    "g3-io",
+    "g3-keyboard",
+    "g3-mouse",
+    "g3-personal",
+    "g3-power",
+    "g3-protect",
+    "g3-slides",
+    "g3-task",
+    "g3-types",
+    "g3-typing",
+    "g3-typing-app",
+    "g3-web-safe",
+    "g4-care",
+    "g4-file-ops",
+    "g4-fluency",
+    "g4-hardware",
+    "g4-number-keys",
+    "g4-permission",
+    "g4-search",
+    "g4-slide-format",
+    "g4-slide-save",
+    "g4-slides",
+    "g4-software",
+    "g4-transition",
+    "g4-web-info",
+    "g4-web-safe",
+    "g5-copy",
+    "g5-copyright",
+    "g5-costume",
+    "g5-file-search",
+    "g5-font",
+    "g5-image",
+    "g5-info-task",
+    "g5-move",
+    "g5-organize",
+    "g5-pen",
+    "g5-privacy",
+    "g5-product",
+    "g5-repeat",
+    "g5-sequence",
+    "g5-share",
+    "g5-software",
+    "g5-until",
+    "g5-website"
+  ],
+  "prior_chunk_candidates": {
+    "00772492-903a-56dc-bdf5-21e39444ae0d": [
+      "g3-mouse"
+    ],
+    "00afa08a-d649-5564-b0d3-50151f23bfcf": [
+      "g3-health"
+    ],
+    "00c9ea1a-4d5c-58f8-a142-5ac7b9b7f600": [
+      "g4-search"
+    ],
+    "00defde4-dcea-592e-981a-3251f0d45ad9": [
+      "g4-fluency"
+    ],
+    "01434112-00e2-5d0a-8d8d-4b317de97370": [
+      "g3-keyboard"
+    ],
+    "017e8b51-5a22-52f6-a052-ddf48718e2ee": [
+      "g3-types",
+      "g3-io"
+    ],
+    "01e9c890-3aa6-515d-be49-0bab075695de": [
+      "g3-keyboard"
+    ],
+    "01f4e3d5-2f64-54d2-8643-c82024faa7a3": [
+      "g3-mouse"
+    ],
+    "01fb94c4-b7b2-5693-af1e-fa037b23fdb0": [
+      "g4-web-safe"
+    ],
+    "02445697-4c11-58be-b19c-df5f0e18c21a": [
+      "g5-share"
+    ],
+    "03104267-0fe9-5163-8687-54e1b571cef4": [
+      "g5-organize"
+    ],
+    "035dc315-275c-520c-9919-1ca4c404cc9a": [
+      "g3-typing"
+    ],
+    "039e356b-2dc1-5332-acca-c1249d0d3b0e": [
+      "G3_F_01",
+      "g3-internet"
+    ],
+    "03ca7ce6-7cfe-5559-a024-20f3dcda84c9": [
+      "g4-search"
+    ],
+    "046eb582-bce9-51a9-a830-961362d88eff": [
+      "g3-mouse"
+    ],
+    "05169fe7-c751-574b-8c5b-66cea50baadf": [
+      "g3-typing-app"
+    ],
+    "05679273-4297-5d44-bb56-d5ac0a00c9ff": [
+      "g3-device-processing"
+    ],
+    "058ab91a-52f3-5416-825c-cf9996de06c7": [
+      "g4-slides"
+    ],
+    "0635aadd-938d-5fe8-bfa5-b1afea7eb8e9": [
+      "g3-task"
+    ],
+    "06489648-96e8-5484-8364-910a8ed2c12f": [
+      "g3-task",
+      "G3_F_01"
+    ],
+    "068d2960-a6a7-5c49-b1d2-a4c958753f05": [
+      "g3-info-forms"
+    ],
+    "06b8db32-b80a-5ea7-8db3-feb5d639b1c3": [
+      "g3-mouse",
+      "g3-desktop"
+    ],
+    "06eb36bd-3e12-5e96-879f-4cee0dd355db": [
+      "g3-internet"
+    ],
+    "078253b6-bdfd-58bb-9f08-492bea71b9c5": [
+      "g3-condition"
+    ],
+    "07f92736-2d6c-5cce-ad13-273cb76f1bc7": [
+      "g3-typing"
+    ],
+    "0801a0a9-e812-5c23-975f-e885e2e2bd2a": [
+      "g3-condition"
+    ],
+    "08b3605f-8223-5e50-825e-910793a08d87": [
+      "g3-condition"
+    ],
+    "08bb09f8-dd49-524b-9ef3-7befef6a6a43": [
+      "g5-font"
+    ],
+    "091f45de-cb8a-5625-b56e-cc8c375b21f5": [
+      "g3-electric"
+    ],
+    "0959446e-ca20-5cc2-a925-90212229da21": [
+      "G3_F_01"
+    ],
+    "096014d8-1b73-5e71-aa97-76d2673d1339": [
+      "g3-task"
+    ],
+    "09755a70-4747-55bd-bda1-eaf4526ac5b5": [
+      "g5-copy"
+    ],
+    "09adca00-ac06-5b14-921b-06e0c513d54d": [
+      "g3-power"
+    ],
+    "09b45c8c-acc3-5d9e-bc45-1eb7adfcdb4a": [
+      "g3-info-forms"
+    ],
+    "09ded4da-892d-594e-983d-5a3e2bcb9eb2": [
+      "g5-copyright"
+    ],
+    "0a9e7d79-58dd-5a1e-9b92-b305b1af1ee7": [
+      "g3-protect"
+    ],
+    "0b0488cd-f646-5455-a23a-ee51f82323f1": [
+      "G3_A_04"
+    ],
+    "0ba37271-fd80-57e7-9de3-5b274eacd6ef": [
+      "g5-until"
+    ],
+    "0ba50d24-4ee8-5824-bca7-8ca7d4112d04": [
+      "g5-copyright"
+    ],
+    "0bdf981e-0de4-5bf5-a8df-7a8fc166f758": [
+      "g5-file-search"
+    ],
+    "0be5cb61-0397-5a76-85ec-345d210aa85b": [
+      "G3_F_01"
+    ],
+    "0c3a83cb-d0fb-54c4-b83f-80c4cf4e58e5": [
+      "g3-personal"
+    ],
+    "0c432973-398d-5835-ae38-1833bbf658a7": [
+      "g5-costume"
+    ],
+    "0c5e591a-5abc-5fe5-b1aa-89b4db5bdb3b": [
+      "g3-typing-app"
+    ],
+    "0d0f073f-c369-5c70-865e-176ac9179db5": [
+      "g3-human-processing"
+    ],
+    "0d8adb8b-1615-5792-8525-3577ba669a6f": [
+      "g4-search"
+    ],
+    "0d9493b9-0967-512b-baeb-4c201387e367": [
+      "g3-keyboard"
+    ],
+    "0e88b4da-e0ba-50bb-b222-32fb238bab25": [
+      "g4-permission"
+    ],
+    "0f7f006e-c4ce-51a1-9fe0-1362c4ba92ba": [
+      "g5-copyright",
+      "g5-privacy"
+    ],
+    "0f9f0493-c00f-5934-b649-999a963d7a0d": [
+      "g5-info-task"
+    ],
+    "0fa59607-b029-57fb-91d8-e26769dcd934": [
+      "g3-device-processing"
+    ],
+    "10566b99-80bd-5642-8cc6-a6cfbabed16e": [
+      "g3-keyboard",
+      "g3-typing"
+    ],
+    "109266e0-2f5a-57bf-81ed-e4a8ea9122f0": [
+      "G3_A_04"
+    ],
+    "115a0e7c-8685-54ec-a48e-6a8b1a764ce4": [
+      "G3_F_01"
+    ],
+    "118067e8-dd3d-585a-831a-a1b18be160a1": [
+      "g5-organize"
+    ],
+    "1189ed4e-4909-5439-82f3-25f229699af0": [
+      "g5-pen"
+    ],
+    "11a772ee-0a3e-5634-85b7-83259db9fb35": [
+      "g5-share"
+    ],
+    "123400a1-2730-55f0-8250-3717fa927e44": [
+      "g5-file-search"
+    ],
+    "1263bf6e-90b3-5179-aaaf-e46f4f92bce0": [
+      "g5-repeat"
+    ],
+    "127eb9d6-c12e-55cb-b3bd-4179fb0366cd": [
+      "g5-software"
+    ],
+    "1297332e-08fc-538e-b425-4eab6393dc21": [
+      "g3-io"
+    ],
+    "12d517d9-a87a-58b2-8580-1ffbd1219642": [
+      "g3-health",
+      "g3-electric"
+    ],
+    "1309cdaf-d3e9-5b0b-a364-f9f8fee72329": [
+      "g3-classify"
+    ],
+    "134f3b09-ca7d-5cd4-813b-4d20b6772405": [
+      "g3-keyboard"
+    ],
+    "13558422-5662-5e35-810f-d824e9bd1961": [
+      "g3-device-processing"
+    ],
+    "13642f8b-221d-5f6f-afd6-7ba68e438b40": [
+      "g3-human-processing"
+    ],
+    "13e485db-2919-5082-bb35-c8b379ebdad5": [
+      "g3-info-forms"
+    ],
+    "142d0b36-6710-585b-8a79-c7d48fdeaa4e": [
+      "G3_A_01"
+    ],
+    "1433dc26-f3bb-54e1-b88a-6b4cf40a0bd0": [
+      "g3-keyboard"
+    ],
+    "14933981-1c30-55e3-ba81-d203bafeec04": [
+      "g4-permission"
+    ],
+    "1540d4b5-e04f-56e6-a6e3-5bf7e81842c1": [
+      "g3-condition"
+    ],
+    "15820015-af5b-5400-841e-a81fa6cd44d0": [
+      "g5-info-task"
+    ],
+    "161fb2c3-c420-53ea-b36f-1d40d6a76315": [
+      "g3-protect"
+    ],
+    "16d8e659-97e1-5294-a24c-ec133e5464a0": [
+      "g3-typing"
+    ],
+    "16ee0020-d6a2-5bde-9a53-1c7b22683c3c": [
+      "g3-device-processing"
+    ],
+    "1728ff1e-eb56-5c15-bdf9-794ac607d942": [
+      "g3-power"
+    ],
+    "177379e4-293d-5ff4-880e-1d8f0558c9e9": [
+      "g5-copy"
+    ],
+    "17d998d0-7235-51bf-8ff5-0040e72ce5ad": [
+      "g5-website"
+    ],
+    "18447295-8c6d-5170-be3b-b974b6362760": [
+      "g4-slides"
+    ],
+    "187952f9-3147-5d85-9b39-2208a0f52432": [
+      "g3-mouse"
+    ],
+    "18818a30-2526-539a-9ef4-a0b05e2e00b5": [
+      "g4-permission"
+    ],
+    "190b62b1-e3b8-5e0a-a3f0-57f46156feef": [
+      "g3-types"
+    ],
+    "19689101-520d-5710-a039-94cdaf31fa5a": [
+      "g3-task"
+    ],
+    "1a2b9483-b066-5de3-85dc-7c14673598e9": [
+      "g3-power"
+    ],
+    "1a5f8c25-5500-5303-ac29-b03ac342049d": [
+      "g4-search"
+    ],
+    "1a65f794-e922-572d-8c41-7000908c99a7": [
+      "G3_A_04"
+    ],
+    "1ac019b5-dac5-5eee-8a4e-3397954fed2b": [
+      "g3-power"
+    ],
+    "1aeff74b-10b7-5899-ac6d-39d5c3d438f8": [
+      "g3-power"
+    ],
+    "1b173599-43da-5eb5-ac73-b2d8b2fae5b5": [
+      "g5-costume"
+    ],
+    "1b5d0bc8-a34e-5b23-a270-795e497954ee": [
+      "g4-web-info"
+    ],
+    "1c9c3974-b367-5346-b23e-4fdff558a9a7": [],
+    "1d1e2e62-04dd-55a1-bb30-097e5bc7239c": [
+      "g3-typing"
+    ],
+    "1d2b47c4-5cec-55ff-815c-399e2a7337ee": [
+      "g4-slide-format"
+    ],
+    "1e64b9b3-00e4-5323-9ead-20c54a24ece1": [
+      "g3-types"
+    ],
+    "1e917299-6843-5ee4-991b-3133f1b3a7f2": [
+      "g3-power"
+    ],
+    "1e9ce2e5-b944-56c0-93fb-0f1d970594bf": [
+      "g3-human-processing"
+    ],
+    "1eb3d58e-21e9-587e-b613-7bcb7cc320e1": [
+      "g3-power"
+    ],
+    "1f3d07e8-d359-5f20-a2ef-6eb06d4f6d6f": [
+      "g3-personal"
+    ],
+    "1f7609e5-dc6f-5ad7-b75f-2a71a9a33d38": [
+      "g3-mouse"
+    ],
+    "1f81e9e1-057a-59ea-a2d5-7a30e70821d8": [
+      "g3-mouse"
+    ],
+    "207a6929-239c-5ae1-a700-9b1e72be8053": [
+      "g5-product"
+    ],
+    "209e1e7e-8b98-5b78-8052-8297acda071f": [
+      "g3-mouse"
+    ],
+    "20f77986-39ba-53a5-83ad-d6383d693276": [
+      "g5-file-search"
+    ],
+    "21726f26-803c-5c48-96b2-dc3917a6955f": [
+      "g3-types"
+    ],
+    "21edf344-c2e3-5a06-b778-71397969f3f3": [
+      "g5-software"
+    ],
+    "223ca946-0036-575e-a22e-a18c84ebf5c3": [
+      "G3_A_04"
+    ],
+    "22f5a0c1-7fee-5f7a-a0a1-b7bd7fdb2e86": [
+      "g4-hardware"
+    ],
+    "230fabde-dd32-5f49-8436-7e617e5fe422": [
+      "G3_A_01"
+    ],
+    "23590af4-8ef4-56f2-a452-54f399657805": [
+      "g3-keyboard"
+    ],
+    "23cc710b-0d5c-593e-8a48-b063f258bfdc": [
+      "g5-costume"
+    ],
+    "2419732c-d5bb-5362-abff-e516e45ea442": [
+      "g3-health"
+    ],
+    "2502bf7c-9773-51bc-8fb6-6a717db1a956": [],
+    "25426fe3-4b0a-533c-bf1a-e8c8d5e10498": [
+      "g5-info-task"
+    ],
+    "26022bdd-a849-5f02-b27e-cab284c65acc": [
+      "g4-number-keys"
+    ],
+    "260af9ba-fb57-5eef-9b6c-1989048f5249": [
+      "g4-software"
+    ],
+    "262e41b5-82aa-5b7c-bb5e-eb287a47f19d": [
+      "g4-fluency"
+    ],
+    "26437b25-e891-5e16-87eb-3fe52a66565d": [
+      "g3-desktop",
+      "g3-mouse"
+    ],
+    "2788a89f-0ad2-5cbe-b419-0471ba57861b": [
+      "g3-keyboard"
+    ],
+    "278cd43c-c270-5224-9ae1-797199edbdbc": [
+      "g4-search"
+    ],
+    "27cc1ba3-5040-5efd-ac28-f1d76cfa8a72": [
+      "g3-mouse"
+    ],
+    "27dd0889-6470-5e97-b9ac-64829ac7bc4c": [
+      "g3-typing"
+    ],
+    "280b7ba5-d525-55c0-857a-67904beb0def": [
+      "g4-search"
+    ],
+    "2883cba2-2fcc-5c93-9613-48025cf42062": [
+      "g5-website"
+    ],
+    "28bdb5ac-a868-55da-9534-6b7d5302eaec": [
+      "g3-typing-app"
+    ],
+    "294e8d3c-d060-5f17-9402-8932d60c4b55": [
+      "g4-permission"
+    ],
+    "2977d326-16a5-5d6e-8a9f-120200b90642": [
+      "g5-pen"
+    ],
+    "298f3c7b-8d9a-58d9-ab8f-c22be6c3fd78": [
+      "g5-file-search"
+    ],
+    "2b9dc52a-ff06-55a8-af3e-bc4e59a6fa45": [
+      "g3-keyboard"
+    ],
+    "2bc546f8-cb35-59a5-a550-1de66903280b": [
+      "g4-fluency"
+    ],
+    "2bcbfbf6-d3d0-553d-8927-8a49623e8042": [
+      "g4-slide-format"
+    ],
+    "2c30e70b-5f76-55a4-8de5-a61b3f1b2bd4": [
+      "g5-software"
+    ],
+    "2c724d73-6e4c-538b-bdca-f4b0d9661e71": [
+      "g3-human-processing"
+    ],
+    "2ccf9570-1603-555c-985d-9453b4d6cbb3": [
+      "G3_A_01"
+    ],
+    "2ce2b6d0-9478-51d0-9bf5-43caf923d7f5": [
+      "g5-organize"
+    ],
+    "2fbcd34c-b9bd-52d2-a2c0-7b7e048b9626": [
+      "g3-typing"
+    ],
+    "2fc0aead-1d0d-5833-b2ad-26a2b4226778": [
+      "g5-copy"
+    ],
+    "2fef0d65-dbc1-5352-ae45-0f63bd5428bb": [
+      "g3-mouse"
+    ],
+    "30b19561-1287-5dcc-8237-36fa25354962": [
+      "g4-slides"
+    ],
+    "30c60dac-9794-5a77-befc-dc4a35fd8527": [
+      "g3-keyboard"
+    ],
+    "30fb9b4c-569c-5232-b617-43ced4b766dd": [
+      "G3_A_04"
+    ],
+    "310dbfc4-c3f7-5c77-b802-0a9db368e501": [
+      "G3_A_04"
+    ],
+    "314ce625-681c-534f-9ef4-f8021f58bd8b": [
+      "g3-health"
+    ],
+    "321002eb-aba9-5e88-a0a6-8e790c6823c4": [
+      "G3_A_04"
+    ],
+    "325daafc-b6f0-567c-b5cc-94486d5c0e5a": [
+      "g5-font"
+    ],
+    "3363eefa-205f-5e15-a689-e89534bd1061": [
+      "g5-image"
+    ],
+    "3380b3c3-a622-598d-916a-5a452c46fe69": [
+      "g4-search"
+    ],
+    "339af555-8910-532c-a8e4-d9fa31babbb8": [
+      "g5-software"
+    ],
+    "33e46f04-9d79-5109-b37c-0efb5626721d": [
+      "g3-files"
+    ],
+    "33efd3bd-3ab9-5268-b3eb-e5344be305ef": [
+      "g5-info-task"
+    ],
+    "3413bbed-93a7-5bde-b311-6231953b239c": [
+      "g3-typing"
+    ],
+    "346f7db4-cc9a-5e1f-be8b-8c34898c2c4c": [
+      "g3-typing"
+    ],
+    "35ac49e3-7a8b-5a1a-a06c-3f9e38af6511": [
+      "g3-human-processing"
+    ],
+    "35c2e389-223e-54f1-934b-085fbe3b0852": [
+      "G3_A_01"
+    ],
+    "360e3a35-9b7b-5ebd-bc57-f8af14cb38d0": [
+      "g3-condition"
+    ],
+    "3661b3e9-3d21-5bd5-9125-0567d04ec44c": [
+      "g3-power"
+    ],
+    "36fa4414-d987-575b-864e-cf36d64f6a93": [
+      "G3_F_01"
+    ],
+    "37215a9b-21c1-5239-a350-d3dade119b58": [
+      "G3_A_01"
+    ],
+    "37d1fae3-54a9-5c87-bf5e-a9991626adaf": [
+      "g4-hardware"
+    ],
+    "37e6db26-b038-57a5-9441-177abe3ba91a": [
+      "g3-internet"
+    ],
+    "381bb59d-1fcc-5b64-9138-927d7671403a": [
+      "g5-software"
+    ],
+    "38210ac0-576d-56d1-81f8-dfc7388f755f": [
+      "g3-types"
+    ],
+    "38754262-1202-5132-95df-8eb78557ce04": [
+      "g4-web-info"
+    ],
+    "387eebe3-caf4-59ec-a2e2-d342b73b6c64": [
+      "g3-health"
+    ],
+    "38c50144-7370-52c0-a375-c10eadd4a49d": [
+      "G3_A_01"
+    ],
+    "396555ba-f868-5812-9b6f-96b7c86b722d": [
+      "g3-files"
+    ],
+    "3afba2c9-23a1-5a6b-82b1-70e492dcd088": [
+      "g3-types"
+    ],
+    "3bbe9d38-f524-5e31-8c46-783ffef4bc88": [
+      "g3-health"
+    ],
+    "3bebd182-5a8e-5849-aa20-2a35ba7fc1ae": [
+      "G3_F_01"
+    ],
+    "3ccba38d-aba2-58cb-a5c3-1bcecb34fb3f": [
+      "G3_F_01"
+    ],
+    "3ce823bb-e6f5-5753-ac14-fa3a661d5682": [
+      "g5-until"
+    ],
+    "3ce8991b-e462-5363-917c-f94b0480c51e": [
+      "g3-power"
+    ],
+    "3da838d0-8dd8-571a-8095-4c01cc75c767": [
+      "g5-software"
+    ],
+    "3de00102-70fd-5d50-b93f-8a5492af59d7": [
+      "g3-internet"
+    ],
+    "3dec3a58-c9a5-5e94-bc04-558460bdc7f5": [
+      "g4-slides"
+    ],
+    "3e1ac371-a596-5e51-b6ec-41620cac6dea": [
+      "G3_A_01",
+      "g3-info-forms"
+    ],
+    "3e6db09d-0dba-53a3-8c08-f03582c628ca": [
+      "g5-software"
+    ],
+    "3ee97787-b222-5fdb-a58a-3bea1b4c017b": [
+      "g5-image"
+    ],
+    "3f1d8895-bef2-5522-be24-eaf6f700103d": [
+      "g3-mouse"
+    ],
+    "405c428e-58be-5927-9c6c-867b51d4d004": [
+      "g3-internet"
+    ],
+    "41007a6e-1a4c-5be3-8a13-08b6a520f1ad": [
+      "g5-font"
+    ],
+    "41c75da5-236d-589a-8195-96517d5e6f2d": [
+      "g5-info-task"
+    ],
+    "4206f9da-04e0-5853-92fd-d886cc72b618": [
+      "G3_A_01"
+    ],
+    "428f54cb-dd08-5a74-9afe-639772a8f242": [
+      "g5-website"
+    ],
+    "42a5a4a1-cee9-529e-9841-e3d59c2e315d": [
+      "g4-slide-save"
+    ],
+    "430b6774-9655-5dc1-a3d1-d08484a9583d": [
+      "g4-file-ops"
+    ],
+    "4342eda5-80eb-50f5-b83d-0dca6c24f4bf": [
+      "g5-pen"
+    ],
+    "43a8e732-2cdc-550e-8d01-3fe2995b5bdb": [
+      "g3-files"
+    ],
+    "43d4ee83-c617-5566-a56f-751a998c61e5": [
+      "g3-keyboard"
+    ],
+    "43dfc3f0-ef42-56b3-85c9-df993cc3e796": [
+      "G3_A_04"
+    ],
+    "44a51dae-257b-5f47-afbd-4a62586084e6": [
+      "G3_A_01"
+    ],
+    "45c62d32-219b-5f1a-9f71-15e9f3bd372c": [
+      "g4-fluency"
+    ],
+    "46479eaa-984d-5e67-9384-4c692e0f3783": [
+      "g3-protect"
+    ],
+    "466a0ba6-62e8-5d02-91d7-0418187a75c3": [
+      "g3-health",
+      "g3-electric"
+    ],
+    "46cf3f38-b2f8-5f3a-a29d-df2abac2e18b": [
+      "g3-types"
+    ],
+    "4732351b-c655-5720-978c-6c8b80cf2682": [
+      "g5-copy"
+    ],
+    "47534936-e4d1-5d97-896f-61ae5ac82043": [
+      "g3-typing-app"
+    ],
+    "47c0f4af-9581-56b1-b9fb-07115c86e1ac": [
+      "g5-pen",
+      "g5-sequence"
+    ],
+    "4821b927-8328-598d-b2c6-113855a7a660": [
+      "g5-image"
+    ],
+    "48eec557-a6a2-5e2f-83f1-8094ce547685": [
+      "g3-io"
+    ],
+    "49751ce2-96bd-55a6-a2da-1a84c8afbb99": [
+      "g3-health"
+    ],
+    "49b8dc5d-4215-5804-ac5f-7d548b51efd8": [
+      "g3-info-forms"
+    ],
+    "49df1b13-c7ae-5fb1-bf28-b39306e1f716": [
+      "g3-internet"
+    ],
+    "4a46845d-f222-5dda-a190-68e1d43a9e9c": [
+      "g3-typing-app"
+    ],
+    "4ab7ea70-045d-52d4-a7a4-b5d781810627": [
+      "g4-slides",
+      "g4-slide-save"
+    ],
+    "4ad0832d-28e0-5d9c-8720-76d5f29bc39a": [
+      "g3-power"
+    ],
+    "4adae84f-25c8-518b-836b-638fbb496297": [
+      "g3-slides"
+    ],
+    "4b61598d-a6e9-5b93-8bfd-35527e29a0c7": [
+      "g5-image"
+    ],
+    "4d5e2400-331a-563d-844c-95be14ccefa2": [
+      "G3_A_04"
+    ],
+    "4d74a317-c9de-5f50-8b89-ced6921785b5": [
+      "g3-mouse"
+    ],
+    "4d7818cf-089f-5235-bf83-bcb3f7af015f": [
+      "g5-repeat"
+    ],
+    "4e4ae7ca-9702-5ac0-acfe-49b3a03e5479": [
+      "g3-health"
+    ],
+    "4e8dd0d3-25ca-5979-a77d-a776dd156d99": [
+      "g3-info-forms"
+    ],
+    "4e99a8c7-b07e-5e83-a07b-d504d585c118": [
+      "g3-types"
+    ],
+    "4eeb67df-0939-571b-95fe-d8488dc57051": [
+      "g3-types"
+    ],
+    "4f1daff5-477a-54a8-844b-cd3615dffeb0": [
+      "g4-search"
+    ],
+    "4fe4273e-7763-5ef5-aa84-3a8ed81c595e": [
+      "g5-organize"
+    ],
+    "4ff460d6-8119-5876-981f-603485236a43": [
+      "g3-typing"
+    ],
+    "4ff76a0a-fb40-55f9-98c4-b5d54115bc04": [
+      "g3-device-processing"
+    ],
+    "501a9158-f82b-5857-8dd4-00bb961d6bd2": [
+      "G3_A_01",
+      "g3-info-forms"
+    ],
+    "504852a7-76d1-5dab-bf62-1095ccba923a": [
+      "g3-power"
+    ],
+    "514b6f31-5f0d-5f47-8dba-6ca4d867d09d": [
+      "g5-move"
+    ],
+    "52149d2f-0ddb-5d2a-bc7a-2540f92693a5": [
+      "g3-typing"
+    ],
+    "52360a8b-7834-5d9e-88ea-3f7c3f5c19e0": [
+      "g3-protect"
+    ],
+    "5283edc7-e68a-508e-a34f-fcbbf4e900af": [
+      "g4-slides"
+    ],
+    "5298a7cb-0007-5210-80bc-594e838a7c24": [
+      "g5-organize"
+    ],
+    "529a1222-41f0-57c9-b88d-a767da15df76": [
+      "g5-info-task"
+    ],
+    "53cbf9d5-9672-5194-920b-81db0b75a837": [
+      "g4-hardware"
+    ],
+    "53ddcdd9-3ae9-528f-97e3-8b61a3621793": [
+      "g4-web-safe"
+    ],
+    "53e635d0-6f5c-536d-a263-c7abeb8fd869": [
+      "g4-web-safe"
+    ],
+    "54809ebb-ab94-5417-b142-8cca3bcab68c": [
+      "g4-software"
+    ],
+    "54c80d4f-7dbc-54bd-b5f7-e859140fd3d4": [
+      "g3-types"
+    ],
+    "5547502d-34c8-5d32-a6bd-030fd8b5c42a": [
+      "g3-classify"
+    ],
+    "5577dddd-35ee-564e-bd09-f08d169ef8bf": [
+      "g5-file-search"
+    ],
+    "55863860-1633-50ef-a544-2c63a0a96f3d": [
+      "g4-permission"
+    ],
+    "56176841-7c0d-51c2-be71-21e23cdac1d1": [
+      "g3-internet",
+      "g3-web-safe"
+    ],
+    "569e64fa-faca-52ef-8385-6776d0298ecd": [
+      "g5-copy"
+    ],
+    "56c1b133-8a46-5aae-9257-5aa99ec9e0bb": [
+      "g5-website"
+    ],
+    "575d454e-6f3d-537f-9801-c59497abc4a1": [
+      "G3_A_01"
+    ],
+    "57670cc6-e32e-540f-8d2c-e843cba0279c": [
+      "G3_F_01"
+    ],
+    "577d1ce5-4969-56eb-a9a4-a279de0516df": [
+      "g3-device-processing"
+    ],
+    "588c4406-57a9-5e73-90fa-8a9627d25a39": [
+      "g4-transition"
+    ],
+    "58a14f22-a41d-53d1-8d39-19104048f218": [
+      "g5-sequence"
+    ],
+    "58bbd0a5-c45e-5f94-9e1e-133bb1978461": [
+      "g3-keyboard"
+    ],
+    "58ff4cb8-ea86-55f1-9ea3-0a53ec4c8b05": [
+      "g3-files"
+    ],
+    "5916cbd7-082f-5423-bfae-c2210fd15581": [
+      "g3-electric"
+    ],
+    "594eb028-52eb-5e1e-9645-6051f23e3d67": [
+      "g3-typing-app"
+    ],
+    "59d3be91-5cb3-5131-a5fe-efbf82967090": [
+      "g4-web-info"
+    ],
+    "59fdce50-e648-5578-9331-1324f5622943": [
+      "g4-number-keys"
+    ],
+    "5aa7fb30-8e63-5c51-bc56-4f5f284a1ea8": [
+      "g3-human-processing"
+    ],
+    "5b5e5a2f-321c-5adc-b5bb-0dca7f0285b5": [
+      "g3-files"
+    ],
+    "5bf2306e-ed97-5812-8fd1-0c918a5b4bad": [
+      "g3-mouse"
+    ],
+    "5bfa16e8-62fe-535d-8d7f-4d0785fd3b85": [
+      "g3-files"
+    ],
+    "5c729894-d8a6-5b69-aee5-42e548adb6ec": [
+      "g3-web-safe"
+    ],
+    "5c816d61-24f6-5fac-bb60-549553f583ee": [
+      "G3_F_01"
+    ],
+    "5d40fcaf-34c8-5295-8399-1544e52f8f48": [
+      "g4-web-info"
+    ],
+    "5d717333-e97a-57a6-b48f-3472a21e6693": [
+      "g5-organize"
+    ],
+    "5e5abca5-ae72-5f06-90b5-aa4e79b0f9db": [
+      "g4-hardware"
+    ],
+    "5f0af56f-eba5-5a48-b0c0-425dd6efdd74": [
+      "g3-desktop",
+      "g3-mouse"
+    ],
+    "6052baf8-b335-5bb1-848e-51d4c4e511f9": [
+      "g4-transition",
+      "g4-slide-save"
+    ],
+    "60585086-7f47-539e-a084-2932bdc42768": [
+      "g3-electric"
+    ],
+    "60ab2c03-1e22-50dc-bc20-72befc9e6ead": [
+      "g4-web-info"
+    ],
+    "60caf43c-a633-5804-ac22-222518d55c78": [
+      "g3-health"
+    ],
+    "61c6c8cf-5c1a-56e6-898a-d5cab5479df4": [
+      "g5-image"
+    ],
+    "61d355c2-6010-5b1a-8bb1-83fd063d37de": [
+      "g3-typing"
+    ],
+    "61ff3111-8c79-5d64-879a-8551efaf5dbb": [
+      "g3-io"
+    ],
+    "627e87d4-c1a5-58ff-8a3a-421cda58564d": [
+      "g3-classify"
+    ],
+    "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a": [
+      "g4-slides",
+      "g4-slide-save"
+    ],
+    "633cec35-29c8-5853-ac46-2624517790c8": [
+      "g5-copy"
+    ],
+    "63a9f683-bef4-5a74-b581-017decd8a497": [
+      "g3-info-forms"
+    ],
+    "63ec01ba-20a5-51c9-8a48-dea427ddcd34": [
+      "g3-device-processing"
+    ],
+    "64ae4346-44a2-598b-9499-cb1035073a96": [
+      "g4-slide-save"
+    ],
+    "655128ad-7fe8-5766-9b26-2c1940ae5639": [
+      "G3_A_04"
+    ],
+    "65517336-684c-5aa4-ac9c-15422cf03fbf": [
+      "g4-number-keys"
+    ],
+    "65b4c439-cce8-50e9-b76c-8b4079fa2f9b": [
+      "G3_A_01"
+    ],
+    "6640cbea-8ab2-5b78-a0f1-d137f389b8bb": [
+      "g3-info-forms"
+    ],
+    "67208ad8-950d-5493-aca5-1fc80a58966f": [
+      "g3-typing-app"
+    ],
+    "67331538-b36c-51af-b09a-022e47b76655": [
+      "g5-info-task"
+    ],
+    "68370034-aaf7-55af-8fd3-6a9d906c320e": [
+      "g3-info-forms"
+    ],
+    "683807fd-9586-5944-817d-48c1208b5ca2": [
+      "g3-typing-app"
+    ],
+    "68442768-f25a-5f03-ab49-89bf0ab17b54": [
+      "g3-typing"
+    ],
+    "68576325-91a3-55eb-8278-187ff977d120": [
+      "g5-info-task"
+    ],
+    "68b5ceaa-4f21-5d72-9939-484e45465ec8": [
+      "G3_A_01"
+    ],
+    "68d42d4a-4c1e-5e4d-9b2a-d491459692b7": [
+      "g4-permission"
+    ],
+    "695be0e5-ac56-58eb-9009-635376578326": [
+      "g3-files"
+    ],
+    "698c71c8-ef55-5303-8f63-fa9faa211908": [
+      "G3_A_04"
+    ],
+    "69a7604f-22ea-5854-bb7e-225fc944fb22": [
+      "g4-slides"
+    ],
+    "6a458d08-ed59-5968-8f0a-fd1e0acfe2e0": [
+      "g3-electric"
+    ],
+    "6a50e4dd-0c96-5a82-8c8b-18eeadde5641": [
+      "g3-task"
+    ],
+    "6a89db13-d935-547e-86c3-c4fe87e05ed0": [
+      "g3-human-processing"
+    ],
+    "6a9e7a88-96f8-51ef-910e-ff02dc8bfb46": [
+      "g3-keyboard"
+    ],
+    "6aa82db1-440d-576a-8104-8c8da47e1e7c": [
+      "g5-pen"
+    ],
+    "6aade2b0-0aae-537c-8ee7-aabcbf881144": [
+      "g3-keyboard"
+    ],
+    "6afc56fe-53a0-5770-ae5e-b12406083f06": [
+      "g4-hardware"
+    ],
+    "6b286a67-d7b4-5ac0-b5aa-b63b44d4b95c": [
+      "g3-typing-app"
+    ],
+    "6bcf37b8-928f-599e-a579-3d0af37f3937": [
+      "g3-typing"
+    ],
+    "6bd3e43e-4462-5d69-9327-02341fbc7a86": [
+      "g4-file-ops"
+    ],
+    "6be0f796-dbe3-537a-8508-9f31413cc2a0": [],
+    "6c8ff180-aade-56ef-9626-483e1d45abcf": [
+      "g3-folder-ops"
+    ],
+    "6cdb0431-cb6f-5241-aab9-4bf60bb8e4e7": [
+      "g3-typing-app"
+    ],
+    "6d39d0c3-3eb5-5ebc-ac9b-b4ca5a344add": [
+      "g3-device-processing"
+    ],
+    "6d3a617d-fbff-5677-b49a-8d230159a489": [
+      "G3_A_01"
+    ],
+    "6dc1c15a-f0ac-55dd-870d-4f68b77768c9": [
+      "G3_A_01"
+    ],
+    "6e1aff5f-bdf3-5f15-95ca-53f2cc063888": [
+      "g3-health"
+    ],
+    "6eba6a71-19d6-5f7e-b87a-450f6ab7b67b": [
+      "g4-software"
+    ],
+    "6ed346df-88d0-5b88-8696-f775cf7ac67f": [
+      "g3-health"
+    ],
+    "6ee7def9-4679-5ac0-a00c-abdc0d7fd0ce": [
+      "g4-web-safe"
+    ],
+    "6eefd99c-c0a8-5b25-937f-0dedf79fa2d3": [
+      "g3-human-processing"
+    ],
+    "6f0963a3-0d81-569c-a30a-9f1508f0f728": [
+      "g3-typing"
+    ],
+    "7023f734-487b-5a7c-86ee-3a93248f85af": [
+      "g3-health"
+    ],
+    "709d9b5a-f453-5d30-9574-1876d785bf7d": [
+      "g3-classify"
+    ],
+    "71e2c40e-3532-5d4d-95de-4ebc5d7563ac": [
+      "g3-types"
+    ],
+    "7233ea37-a43e-5708-a7a2-2c4c15388675": [
+      "g3-typing"
+    ],
+    "736d4ead-3c5a-5b97-a830-ad0a5440b63d": [
+      "G3_A_04"
+    ],
+    "737fcccc-9623-5add-a012-57eb5bf29b0e": [
+      "g3-info-forms"
+    ],
+    "740f3756-fb12-5724-85cc-4ab75027206f": [
+      "g3-mouse"
+    ],
+    "749b5b35-538c-5da6-a471-f9f823eedee2": [
+      "g5-sequence",
+      "g5-pen"
+    ],
+    "74b58c05-9233-5be4-a81b-2169ecb98365": [
+      "g3-mouse"
+    ],
+    "75358f0d-fa5c-5188-a97a-b4db60a8b6c0": [
+      "g3-device-processing"
+    ],
+    "75c8e39b-8e49-587a-9ef0-34f53179762a": [
+      "g5-software"
+    ],
+    "76145271-6b07-5c8e-9bfc-8ebc194a0e66": [
+      "g3-typing"
+    ],
+    "771202e7-8867-5ad6-875a-3350dbdd01e9": [
+      "g4-file-ops"
+    ],
+    "77780092-b571-5b36-be8e-4fe2bd9f0616": [
+      "g3-mouse",
+      "g3-desktop"
+    ],
+    "783d6c5c-bc8e-58f0-8be5-ce1c7c222d2a": [
+      "g3-mouse"
+    ],
+    "78c194ea-8379-52f1-ac98-597ed21c3646": [
+      "g3-keyboard"
+    ],
+    "79079188-bbb8-5eec-9b8b-55c839cef8e3": [
+      "g4-slide-format"
+    ],
+    "7922d1b0-7ff6-5704-8754-adf21ebcda99": [
+      "G3_F_01"
+    ],
+    "793bb944-e02a-5bbf-b1e4-3bc71ad9d3e4": [
+      "g4-hardware"
+    ],
+    "79c7d50b-df08-5f3b-aa63-88c3776e288d": [
+      "g3-desktop",
+      "g3-mouse"
+    ],
+    "7a0c314d-f069-51dd-ae8b-be207c6b918a": [
+      "g3-internet"
+    ],
+    "7a274bfd-166b-5971-9b0f-67d028ecc2fe": [
+      "g3-power"
+    ],
+    "7a6ecf7d-5534-5811-873a-2c15c13c7735": [
+      "g3-files"
+    ],
+    "7a8ffbad-c532-56b4-aaa5-8c5322c4f556": [
+      "g5-organize"
+    ],
+    "7b41bc7c-7e51-5c2f-afc3-0fbc857e7594": [
+      "G3_A_01"
+    ],
+    "7bdf5bfa-89ee-5471-9f5b-87b10b535ead": [
+      "G3_A_04"
+    ],
+    "7c091a15-dc91-5ad3-bd07-687e008d575e": [
+      "G3_A_01",
+      "g3-info-forms"
+    ],
+    "7c9ace3b-6f1e-5264-9049-878ada91f52b": [
+      "g3-power"
+    ],
+    "7cb2e5aa-4180-5423-b28e-72dd80d0c937": [
+      "G3_F_01"
+    ],
+    "7dc0d4b8-a674-5737-8ae4-5f227983d3e8": [
+      "g3-typing-app"
+    ],
+    "7eb44656-01a8-565f-83eb-7889594ce852": [
+      "g3-condition"
+    ],
+    "7f28c6c4-2584-5145-948e-83f72e7bd117": [
+      "g3-keyboard"
+    ],
+    "80d8b492-52fe-56f8-b20e-e6d38cbb1e38": [
+      "g3-folder-ops"
+    ],
+    "810904cc-b7f2-5778-ae3d-f267e5cb218b": [
+      "g3-typing-app"
+    ],
+    "8116aea2-edcf-584f-916b-5dfb3b978b69": [
+      "g4-web-info"
+    ],
+    "8138e31d-80e8-521e-a3f0-d05f83b720cf": [
+      "g3-mouse",
+      "g3-desktop"
+    ],
+    "81983af2-df2b-5897-a8da-8249aa804266": [
+      "g3-human-processing"
+    ],
+    "81e49423-01b1-5fe3-b560-be32098cb5e7": [
+      "g3-typing-app",
+      "g3-typing"
+    ],
+    "82e89594-7238-5878-b2a4-0d008d8fd70a": [
+      "g4-fluency"
+    ],
+    "8343d3b5-0438-533c-bff7-077c75980adc": [
+      "g3-device-processing"
+    ],
+    "83af2e45-f44a-5ac9-87ee-33759a1ce648": [
+      "g3-web-safe"
+    ],
+    "83f4ca67-7fd1-5a8f-9822-b8243897d7c7": [
+      "g3-personal"
+    ],
+    "84ba9a01-3d3b-5d56-853f-42926fe53bc0": [
+      "G3_A_01"
+    ],
+    "84f6ba21-76a1-5fa4-b3cb-16b714765d3a": [
+      "g5-website"
+    ],
+    "852be591-e8e1-50f2-bc62-4885041a2d27": [
+      "G3_F_01"
+    ],
+    "856ed702-7d15-5fc7-8eac-fde71a459e5b": [
+      "g3-typing"
+    ],
+    "85bbfa69-bf8f-5b57-bab4-065215db2e15": [
+      "g3-typing"
+    ],
+    "85dfcacf-e4ca-514f-9467-1a920a4bf559": [
+      "G3_F_01"
+    ],
+    "85ec81e9-ac1a-5c99-aa06-0d6cee9bdb74": [
+      "g5-website"
+    ],
+    "87478b19-ecb2-59cd-8158-5e4591454287": [
+      "g4-slide-format"
+    ],
+    "87ab8296-09f4-5709-b4bd-6008fe963e19": [
+      "g3-personal"
+    ],
+    "883259d5-ad6f-560a-ae04-c0481ae28c45": [
+      "g4-slides"
+    ],
+    "8873406c-0c6f-5f5e-9201-c73528e8ff8d": [
+      "g3-personal"
+    ],
+    "8979e5a3-ba5b-54d9-9061-6d1a4295195a": [
+      "G3_A_04"
+    ],
+    "89d78757-1602-5dd9-a15c-bd740c9c3b3a": [
+      "G3_A_01"
+    ],
+    "8a8bcfdc-6cfc-5e5b-b075-d0da3c083a2b": [
+      "g3-typing"
+    ],
+    "8ac29c70-6afe-5c18-8f65-e58fe93cbf5a": [
+      "g3-typing"
+    ],
+    "8ba1c7bb-553f-51c2-a2a0-155e30dd9514": [
+      "g3-info-forms"
+    ],
+    "8bf1c782-8363-57aa-84e2-ba1b3c8abaeb": [
+      "g3-typing-app"
+    ],
+    "8bf81dc0-b29f-5682-bdf7-133a5160523f": [
+      "g3-health"
+    ],
+    "8c118425-3872-57aa-b36e-1b1e2e694302": [
+      "G3_A_01"
+    ],
+    "8c144683-e9bf-5b65-8540-805d2bc92b9a": [
+      "g3-human-processing"
+    ],
+    "8c4e4a9c-0ad1-571b-932c-753ddb2fe867": [
+      "g3-typing-app"
+    ],
+    "8c6662a9-18f5-5476-9eeb-3cd84867e0dc": [
+      "g3-keyboard"
+    ],
+    "8ca4cabd-78e1-5175-94a1-7167dd61f4cf": [
+      "g3-classify"
+    ],
+    "8cc4cc85-57d6-5d1c-a876-14d4b783fceb": [
+      "g3-internet",
+      "g3-web-safe"
+    ],
+    "8ce165e3-a68b-5747-9a6e-183e90a94512": [
+      "G3_A_01"
+    ],
+    "8d5733f1-b4cf-5187-a25b-c3ad4c84bd9c": [],
+    "8dcd8bed-8806-57c6-813b-15c9977d3eb7": [
+      "g4-fluency"
+    ],
+    "8e0fedf7-c5ac-5ae9-aead-35e2113ab150": [
+      "g4-search"
+    ],
+    "8e2fa37d-84dc-5d36-acba-9080b6b129a9": [
+      "g3-desktop"
+    ],
+    "8e6d92d7-2b65-5b38-ac00-9b64cd9d2364": [
+      "G3_A_01",
+      "g3-info-forms"
+    ],
+    "8ea47f94-c561-55f6-9e56-80f8434c7fbd": [
+      "g5-move"
+    ],
+    "8f116a64-0ebe-5c0a-9f95-bb33c9225d0f": [
+      "g3-power",
+      "g3-desktop"
+    ],
+    "8f38d6a3-755a-5059-a6a9-c3d3b7c41b22": [
+      "g5-copy"
+    ],
+    "8f60a6b1-5a99-5534-9b2a-1dad07ae1a78": [
+      "G3_A_04"
+    ],
+    "907ea248-05ed-51d9-9e41-7faa5c189b3d": [
+      "g5-share"
+    ],
+    "90af3398-a0bd-5fde-a26b-b83253cd121f": [
+      "g3-health"
+    ],
+    "91183161-25c4-55ef-9824-d5a8ee4e4043": [
+      "g3-health"
+    ],
+    "9155dca8-070c-5ac1-883d-bee7f22a05a1": [
+      "g3-typing"
+    ],
+    "91d14002-aaf8-5e7c-a946-bcb0f07cda4e": [
+      "g3-typing-app"
+    ],
+    "91ed2937-91ae-54c5-9e55-7918f16418c8": [
+      "g3-keyboard"
+    ],
+    "922a219f-d228-5afd-b71e-59064ce0e7d0": [
+      "g4-number-keys"
+    ],
+    "92af74e2-5d11-5f10-b550-69d99d9b6087": [
+      "G3_A_04"
+    ],
+    "92e86101-1001-510b-890b-758f761b96b4": [
+      "g3-health"
+    ],
+    "939129e1-05af-5a91-bfc0-09fb0451efcf": [
+      "G3_A_04"
+    ],
+    "941723f4-c2e9-5d16-a736-0bb16a8530ed": [
+      "g5-software"
+    ],
+    "959fb332-5810-58ff-9d3f-702b2058c8f5": [
+      "g3-power",
+      "g3-desktop"
+    ],
+    "95a10eec-21dd-5a60-bd64-f3a57a898917": [
+      "g3-mouse"
+    ],
+    "95a36620-74af-5e49-8ea2-4c76cb9ef66b": [
+      "g5-copyright"
+    ],
+    "95ea3961-5706-5388-a1bb-394eefe947ef": [
+      "g3-keyboard",
+      "g3-typing"
+    ],
+    "96674147-5a74-519b-b133-f6efba48a773": [
+      "g3-keyboard"
+    ],
+    "9716ddfe-ecb1-505e-b81f-10d6558d6bf2": [
+      "G3_F_01"
+    ],
+    "97b16cac-0e9d-51dc-aefc-02ab3104901f": [
+      "g3-device-processing"
+    ],
+    "982ed069-8bfd-58c7-9aa9-2e944198976d": [
+      "g4-web-safe"
+    ],
+    "9a796d7d-73ff-58af-b0c8-0368416890a3": [
+      "g3-mouse"
+    ],
+    "9a835bc6-a6b9-5a13-b0cb-a741019a3f94": [
+      "g3-mouse"
+    ],
+    "9b305054-c194-56f8-a2e8-51ab0db8735e": [
+      "g4-hardware"
+    ],
+    "9bb49057-43c4-57d5-9448-91532f622695": [
+      "g4-permission"
+    ],
+    "9c089be0-10a5-5638-a4b8-75ba1744f554": [
+      "g3-power"
+    ],
+    "9c58b99d-4b53-5b9b-ba50-5f287b155d8a": [
+      "g3-typing"
+    ],
+    "9c65b31d-1240-5ff3-a78a-f0ae9c978773": [
+      "G3_A_01"
+    ],
+    "9c85f969-1b3c-5cb3-bc6e-fe56b5a04fd4": [
+      "g5-costume"
+    ],
+    "9c9d847e-8cf6-5b15-866c-5fab71a6de32": [
+      "g3-classify"
+    ],
+    "9d3e91c3-2849-53c0-8b43-3da4eb207d2f": [
+      "g4-search"
+    ],
+    "9da8cf56-c337-5312-a667-c9b66a3de7ed": [
+      "g3-files"
+    ],
+    "9df46de3-4c75-53b8-acc8-ac90a6ae0f3e": [
+      "g3-mouse"
+    ],
+    "9e904cd4-d710-59bb-b7d2-ad56f72f3010": [
+      "g5-copyright"
+    ],
+    "9eb890ae-abec-5ef9-8f55-779144b311ad": [
+      "g3-human-processing"
+    ],
+    "9f8c687d-f42f-5f7c-b2e8-30e5a91476c2": [
+      "g5-copy"
+    ],
+    "9f965eae-2493-5fe6-bc0b-9a555485fa99": [
+      "g5-product"
+    ],
+    "a04356e5-9e5f-5bcf-8e26-c866d2a4296c": [
+      "g3-power"
+    ],
+    "a0447f92-53d7-5092-930d-c0b2f25112cb": [
+      "g4-slides"
+    ],
+    "a0472165-3872-57df-94ac-8c4bd90fb49f": [
+      "g4-file-ops"
+    ],
+    "a06e5bc8-9951-502a-974f-a642caab3f23": [
+      "G3_A_01"
+    ],
+    "a06fa0c3-b45d-5bcb-b1b8-e6ffab98eddd": [
+      "g4-number-keys"
+    ],
+    "a07d7ecd-b84f-5e63-b86f-70324bf07869": [
+      "g5-info-task"
+    ],
+    "a0dbeafb-6713-534b-8c85-e181dd19fd1d": [
+      "g4-slide-format"
+    ],
+    "a0ea8a74-ec84-524b-8c8b-7111cd2ec124": [
+      "g5-until"
+    ],
+    "a14c3806-8388-5743-9531-2cb9b0c5bc08": [
+      "g3-typing"
+    ],
+    "a1a6e6fe-249c-5dc3-baca-515d0a5fb634": [
+      "g4-search"
+    ],
+    "a22cc31a-ac8d-56c7-ac89-85c4dbb1b88b": [
+      "g3-folder-ops"
+    ],
+    "a294ead7-c7ec-503b-92bf-7540f960b5d6": [
+      "g3-health"
+    ],
+    "a3ba3de7-2d8c-572c-9f9d-a52a98d713fe": [
+      "g5-image"
+    ],
+    "a4250384-4010-572f-8483-f61b41f0fe25": [
+      "g3-info-forms"
+    ],
+    "a4bb270d-1a8d-5dc0-be9a-c9d653b1711f": [
+      "g5-software"
+    ],
+    "a53bbbf3-f898-50dc-8932-17a97e188b94": [
+      "g5-pen",
+      "g5-sequence"
+    ],
+    "a541604e-2554-5af6-ae33-8120466c0595": [
+      "g4-slides"
+    ],
+    "a541cc5f-d284-58b9-bd31-68ede32b6aa1": [
+      "g3-types"
+    ],
+    "a5520543-37a6-5cba-928c-624c395a8304": [
+      "g4-software"
+    ],
+    "a5d3bc8e-741e-5459-b338-71eaa6a29b0b": [
+      "g4-web-info"
+    ],
+    "a63c6877-cba3-5e5b-bcfd-b232359cc86d": [
+      "g3-types"
+    ],
+    "a6446cbf-5b4b-505e-a79d-251e5fadb3ac": [
+      "g5-copyright"
+    ],
+    "a64bfe13-1ae4-55b7-b1a5-5967f92f2aca": [
+      "g3-info-forms"
+    ],
+    "a658b4e0-54e8-593e-b158-15d838c995ec": [
+      "g4-slides"
+    ],
+    "a6cb5eef-f4f2-5b4b-9b5f-92dd9fa50e03": [
+      "g5-organize"
+    ],
+    "a6e5ad55-268d-57fa-b827-74f5db83f3e5": [
+      "g3-power"
+    ],
+    "a713581b-446e-506a-b0c6-69440c127815": [
+      "g5-costume"
+    ],
+    "a76f6331-c7a6-5002-9095-43d0004a1d61": [
+      "G3_F_01"
+    ],
+    "a7d67451-e1ba-556c-9482-241853b5a911": [
+      "G3_A_01"
+    ],
+    "a9343a0b-7f24-569f-8ab7-a9b7d05c4fc7": [
+      "g3-keyboard"
+    ],
+    "a983b173-cda0-530b-a972-35511b61d1f3": [
+      "G3_A_01"
+    ],
+    "a9c6d525-9721-5149-8b44-9f214cdb6d6d": [
+      "g5-font"
+    ],
+    "aa679112-fea2-56fc-8361-1475ee032d38": [
+      "g3-health",
+      "g3-electric"
+    ],
+    "aabf3cba-7c9f-56b8-ab15-5c4b17ad6d7f": [
+      "g3-keyboard"
+    ],
+    "ab19129c-05e9-56b3-a547-d089e8f765eb": [
+      "g4-search"
+    ],
+    "aba9cf49-13c4-5cf1-a9d8-c3369702d2e2": [
+      "g3-power"
+    ],
+    "abbd5919-28e9-50bc-84f6-6f9341ece7fa": [],
+    "ac38d2aa-3ec2-511b-a80c-8bcab40c3abb": [
+      "g3-keyboard"
+    ],
+    "aceead91-c7c2-51b0-bd5c-c0d7326fce06": [
+      "G3_A_01"
+    ],
+    "acefa1fe-c17a-5738-94f6-c6533abe0549": [
+      "g3-folder-ops"
+    ],
+    "ae5c9f66-2c6f-5f7a-97fa-16e4c0568b4a": [
+      "g4-fluency"
+    ],
+    "ae95a0e8-1aae-5327-beb1-3599eb22dddf": [
+      "g3-typing"
+    ],
+    "aeb4d29e-2ecc-598c-bea9-a0dce6340270": [
+      "G3_F_01"
+    ],
+    "af26a523-c6db-5deb-9eb8-5364512f8807": [
+      "g5-costume"
+    ],
+    "af2b6aff-443a-53ad-af64-2cf3c988c896": [
+      "g3-files"
+    ],
+    "afef338f-46f1-52e5-987d-22c706befb53": [
+      "g5-website"
+    ],
+    "b006c2af-596b-5fc0-827a-ea03559727e7": [
+      "g3-types"
+    ],
+    "b007acaf-7634-5032-a692-27c8859d8df2": [
+      "g5-image"
+    ],
+    "b08013ee-85e6-5556-89c0-f7a7d8e740e9": [
+      "g3-types"
+    ],
+    "b123eb80-aa0c-5787-8d2f-66edca8b8524": [
+      "g4-hardware"
+    ],
+    "b13e42ad-d3dd-5f93-887d-47464da3fd3b": [
+      "g3-io"
+    ],
+    "b170d92b-03f6-5504-bb6c-c25328774938": [
+      "g3-keyboard",
+      "g3-typing"
+    ],
+    "b1825614-c78f-5dd3-bad7-e1e1579ecdc4": [
+      "g3-keyboard"
+    ],
+    "b1d5baba-73f5-5550-bcf7-0504bcfa8e72": [
+      "g3-mouse"
+    ],
+    "b24a948a-59c5-5f47-ad41-52c2e6ae8d62": [
+      "G3_A_01"
+    ],
+    "b2f49875-4b88-5f6c-b126-741c7e52362b": [
+      "g3-mouse",
+      "g3-desktop"
+    ],
+    "b3fe5757-5c06-552f-bcbd-bffe39691ae7": [
+      "g4-number-keys"
+    ],
+    "b40aaf22-3332-588d-aedd-db4edf7c0db0": [
+      "g4-search"
+    ],
+    "b43c645a-bc77-5699-b5e3-29ebf92fc45e": [
+      "g4-web-safe"
+    ],
+    "b450e250-7f19-5701-b25e-09b4a779c9d3": [
+      "g5-info-task"
+    ],
+    "b4f3eb84-e667-5dd9-a729-097d305046eb": [
+      "g3-info-forms"
+    ],
+    "b4f8b955-31bf-5c60-b406-75c1b4a1d808": [
+      "g3-device-processing"
+    ],
+    "b519321f-fa4e-55ae-9dd4-678012abf415": [
+      "g4-number-keys"
+    ],
+    "b51a3b66-a856-506d-9dab-81a2f0728ded": [
+      "g3-power"
+    ],
+    "b5a6b17d-e3f5-5606-9121-bfd6286a7de8": [
+      "G3_A_04"
+    ],
+    "b5cfb28f-89e8-55a9-9be3-4248d60ff396": [
+      "g3-task",
+      "G3_F_01"
+    ],
+    "b60fb601-6c1e-5f7c-a60e-241424409255": [
+      "g3-internet"
+    ],
+    "b62fb2bc-8064-5e97-953a-0c87a2c04ed2": [
+      "g4-slide-format"
+    ],
+    "b68b9e2c-0008-5e0b-8d16-5f112a015540": [
+      "g5-share"
+    ],
+    "b6b8c82f-0f66-53ba-b0d9-d19b601c3ef2": [
+      "g3-files"
+    ],
+    "b6ec8cb8-8dd2-5c01-b6d1-702b0a746661": [
+      "g4-software"
+    ],
+    "b7c5faed-cbaa-5105-b6d5-3c4bc47e9423": [
+      "g4-web-safe"
+    ],
+    "b80d38aa-a26e-5d1e-9244-19ea99fb5b4e": [
+      "g5-file-search"
+    ],
+    "b89c1580-2d8b-5235-be81-50a96752bf2e": [],
+    "b8d7395e-3f7c-56f5-b884-cf1c3ca5bd3d": [
+      "G3_A_04",
+      "g3-types"
+    ],
+    "b97baa17-91c1-5746-a150-c430b8c66951": [
+      "g3-info-forms"
+    ],
+    "b97f5e6f-d8a3-5c7a-8961-e828265b29f8": [
+      "g3-io"
+    ],
+    "baa9c6b7-54a9-5923-aa07-a1690551abf8": [
+      "g4-slides"
+    ],
+    "bad87ada-fed3-5670-b702-b10e74ac34d5": [
+      "g4-web-safe"
+    ],
+    "bbc1c7d3-c4e9-5cfb-a102-74a645ecb2d2": [
+      "g3-protect"
+    ],
+    "bc0bb894-f6af-5e6b-b72a-00ea0eaca015": [
+      "g4-slide-format"
+    ],
+    "bc7059e8-6133-51e6-8f72-65cb02105aa3": [
+      "g5-product"
+    ],
+    "bca2ff3d-2edb-512e-8ea4-ec7d06cec327": [
+      "G3_A_04"
+    ],
+    "be3d2c0e-9091-5277-838c-73401e0f7a0f": [
+      "g5-copy"
+    ],
+    "bed21336-bfaa-51c5-b4f0-92dc0f1aecbb": [
+      "g3-power",
+      "g3-desktop"
+    ],
+    "bf21ee6d-de0d-5661-ad30-0abfa3145696": [
+      "g3-benefits"
+    ],
+    "bf94d798-3ff0-5177-8d84-3ec87aed0931": [
+      "g3-types"
+    ],
+    "bf9580be-5a61-584a-ba55-65219b9cd3b8": [
+      "g4-hardware"
+    ],
+    "bfbc11b8-f17a-5951-875d-1495d0ce9439": [
+      "g5-image"
+    ],
+    "c1347cde-0b15-5260-b4bb-0196ab325f57": [
+      "g5-repeat"
+    ],
+    "c1cf1313-7f51-5b12-bc5e-571b93763df9": [
+      "g5-product"
+    ],
+    "c1eae9a3-8a90-5986-8c2f-9bcea7bf3f2d": [
+      "g3-io"
+    ],
+    "c313c2ea-2d13-5a85-8d07-3baa111fd45a": [],
+    "c32fbf69-7e0f-598d-866a-769ab2e1cc5f": [
+      "g3-electric"
+    ],
+    "c3925594-9006-5ec7-a8fd-bd47d2d100a2": [
+      "g3-task",
+      "G3_F_01"
+    ],
+    "c44de7e9-2529-5732-99e5-c693e36053ae": [
+      "g5-info-task"
+    ],
+    "c48db182-7854-5a40-aefe-bd8435b08bf1": [
+      "g3-human-processing"
+    ],
+    "c527c2c0-e322-58ae-b582-6bb53f18f7c8": [
+      "G3_A_01"
+    ],
+    "c55390f7-e43f-5500-a2d4-255879a5cd00": [
+      "g3-device-processing"
+    ],
+    "c599d995-0a7b-5b2a-a86d-24fe0688478f": [
+      "g4-care"
+    ],
+    "c5cb256c-ee87-5e79-8e70-3806ee38d22a": [
+      "g4-web-safe"
+    ],
+    "c5daa8a8-7a08-502c-8033-651adbfe6763": [
+      "g3-electric"
+    ],
+    "c6bee414-3bbf-52ab-ac56-9b1031397f0b": [
+      "g4-web-info"
+    ],
+    "c6ccd0ad-2322-5ba7-8109-a8021e5248e4": [
+      "G3_F_01"
+    ],
+    "c6db17c4-33e7-58bc-bdd2-b402f60fe2d7": [
+      "g3-protect"
+    ],
+    "c70adc1a-d3d0-5d72-b20a-b666fc7e6942": [
+      "g4-care"
+    ],
+    "c776b390-751a-5a0c-8a2f-a23e58b835e1": [
+      "g5-privacy"
+    ],
+    "c7ce50dc-5fea-57f2-9b06-a95864530aca": [
+      "g3-health"
+    ],
+    "c91426a4-a05c-5607-85c8-a448ddfc5245": [
+      "G3_A_01"
+    ],
+    "c9e8c3cc-b00d-5b16-9fe1-a052cffef448": [
+      "g3-power"
+    ],
+    "cab0a1ab-f728-586e-85da-8ce06067d736": [
+      "g3-typing"
+    ],
+    "cb2a6276-0c8d-55d1-b9c1-5f96d92ed7db": [
+      "g5-software"
+    ],
+    "cb344105-4e17-5fc8-b4f9-0b528313b72f": [
+      "g3-io"
+    ],
+    "cbaec0c4-93a4-541a-83cc-fed9733f59aa": [
+      "g3-internet"
+    ],
+    "cbb9f716-945f-5e3a-ae9f-9c4f719d4899": [
+      "g3-health"
+    ],
+    "cbdc4769-091b-5f1a-a7d9-5b6c260c1ba8": [
+      "g5-product"
+    ],
+    "cd0ddf7f-a3cd-5128-aca3-0612f80c326d": [
+      "G3_A_01"
+    ],
+    "cda52610-0833-5bf1-b67c-3657d945bfb3": [
+      "g3-device-processing"
+    ],
+    "cda59b3d-763d-554d-9fa1-a7882bf7ff72": [
+      "g4-search"
+    ],
+    "ce6a976e-b580-57c0-aaf0-1472669337c9": [
+      "g3-types"
+    ],
+    "ce77eaca-b748-5a10-b6ac-0ef94b686b9c": [
+      "g3-info-forms"
+    ],
+    "ce8aeb6f-e105-571f-85d6-31a81b2a4581": [
+      "g4-search"
+    ],
+    "ceb80186-cae4-51fd-91dd-4357272df1b5": [
+      "g3-typing"
+    ],
+    "cee4bbe9-a502-5b9c-a328-a40b2eeca51a": [
+      "g5-font"
+    ],
+    "cef12ce3-09e7-5ba2-9ede-08a40f872e38": [
+      "g3-mouse"
+    ],
+    "cef464d4-2569-5849-b453-c507d8ba5a5c": [
+      "g5-info-task"
+    ],
+    "cf6651b0-3e0f-589a-9057-92f503f259f4": [
+      "G3_A_04"
+    ],
+    "cf8d548f-9641-52c5-8e21-e83bbc6c4268": [
+      "g3-types"
+    ],
+    "cf8e1972-db90-5d4a-a2dc-2c6331be0d2a": [
+      "g3-task",
+      "G3_F_01"
+    ],
+    "d191f07b-995d-502e-a602-ba33695fd1b1": [
+      "g5-move"
+    ],
+    "d1e24541-acb2-5ffa-bba0-e07db24e2fff": [
+      "g5-pen",
+      "g5-sequence"
+    ],
+    "d21ae1d2-b902-5613-af2c-45c1121b0d5c": [
+      "g3-types"
+    ],
+    "d227be92-e583-5d25-90f1-b243bfcec098": [
+      "g3-typing-app"
+    ],
+    "d26b1526-ac23-523c-9cc3-32ca68dce10a": [
+      "g5-website"
+    ],
+    "d2f2bf83-494e-5b09-9048-83dabc479af8": [
+      "g3-typing"
+    ],
+    "d3ff532c-9a29-5074-a10d-26cb18564498": [
+      "g3-typing"
+    ],
+    "d4530bd4-39dd-5067-9f8c-4f5ad6292af0": [
+      "g3-keyboard"
+    ],
+    "d48a3b55-5514-5f9e-bd69-aea484890664": [
+      "G3_A_01"
+    ],
+    "d5ea8235-4909-567e-9517-59c4afaeddf4": [
+      "g3-device-processing"
+    ],
+    "d605ed6c-9f4d-598e-b0df-b2e5721fdfa8": [
+      "g3-power",
+      "g3-desktop"
+    ],
+    "d6908e4a-3194-5318-a311-6608c07ee6f2": [
+      "G3_A_04"
+    ],
+    "d70fff61-0752-55b7-8554-10b3e23a16eb": [
+      "G3_A_01"
+    ],
+    "d82702a6-5f0f-568a-bcf7-c5fef225d818": [
+      "g5-copyright"
+    ],
+    "d82c8103-be3f-5fdf-982f-2d42c7a313ba": [
+      "g4-search"
+    ],
+    "d8985f09-61ce-5aa4-92ea-44bd8a0867ae": [
+      "g3-electric"
+    ],
+    "d94a2d57-6b17-5dd6-8d57-06b39a5f1660": [
+      "g3-power"
+    ],
+    "d960d98f-bd10-5479-b091-753211e7c6f3": [
+      "G3_A_01"
+    ],
+    "da638b74-0820-5a38-a211-4bdb764a9275": [
+      "g5-pen",
+      "g5-sequence"
+    ],
+    "db00c247-ca1f-52df-999e-9958296139f4": [
+      "g4-number-keys"
+    ],
+    "dc012272-5c8b-5589-9d41-2d40d31e7cc2": [
+      "g3-device-processing"
+    ],
+    "dc043a76-76c9-5f4e-a917-d0fe85253a0c": [
+      "g4-fluency"
+    ],
+    "dc220a14-2e32-51df-bf46-906a0b063050": [
+      "g3-classify"
+    ],
+    "dc38b91d-b564-5590-8479-ed47d5de3cb7": [
+      "g4-care"
+    ],
+    "dd1cf84f-f96e-5e06-b4ae-792e78496581": [
+      "g4-slide-format"
+    ],
+    "dd24dd2f-d9bc-5faf-a171-caa03c897db0": [
+      "g4-search"
+    ],
+    "dde95a25-ef5c-5f73-89ed-e4d24e50ab3f": [
+      "g4-slides"
+    ],
+    "dea9ac3a-97ca-56a9-8e68-96f8ad0ff2ba": [
+      "g3-io"
+    ],
+    "dee2f70e-f93b-5844-b9ea-8881e7bfbb07": [
+      "g4-file-ops"
+    ],
+    "df213e3c-5349-56ee-90a6-9ac84c6eab51": [
+      "G3_A_01"
+    ],
+    "e00a8f15-e5a2-5f0a-8858-2f2cc6a111bb": [
+      "g4-number-keys"
+    ],
+    "e09f8ad1-d195-5f55-9d08-7c4bfe3c29fe": [
+      "g3-personal"
+    ],
+    "e0c8aea2-01a1-5788-b26a-8c0cbd7cf99f": [
+      "g5-copy"
+    ],
+    "e0cd5cef-c294-5c4e-9127-41a69c970996": [
+      "g3-human-processing"
+    ],
+    "e11732ae-8c73-519d-955d-55f63bd57daa": [
+      "g5-sequence",
+      "g5-pen"
+    ],
+    "e1978143-3172-5ab5-9d48-4e91875c7cf7": [
+      "g3-keyboard"
+    ],
+    "e288407a-2f7c-5384-b55c-b0ae79375fc5": [
+      "g3-device-processing"
+    ],
+    "e2ab7527-d94e-58cd-8dbb-3920742c9bf9": [
+      "G3_A_04",
+      "g3-types"
+    ],
+    "e2b8e3b5-1d3f-53d9-9811-513efae4b430": [
+      "g4-search"
+    ],
+    "e2e2a4f4-0733-555b-955e-b64b75513156": [
+      "g3-internet"
+    ],
+    "e3416581-5169-5b6b-a55f-27ebff407403": [
+      "G3_F_01"
+    ],
+    "e456f0d1-13e1-5973-ac82-9a63d063d1cd": [
+      "g4-web-info"
+    ],
+    "e4f9c69e-5eaf-5ff9-a394-0aa974da228e": [
+      "g3-health"
+    ],
+    "e505ad4e-b2f4-5ff2-8ef7-56b38674d8bd": [
+      "g4-web-info"
+    ],
+    "e553a8df-d69d-56a6-a6d6-49fd042942d2": [
+      "g3-human-processing"
+    ],
+    "e56f3b2a-1d6b-52e6-830c-a88334b8e890": [
+      "g3-keyboard"
+    ],
+    "e5972faf-39a7-5f85-abdc-5d283dadc4ff": [
+      "g3-human-processing"
+    ],
+    "e5a5b84b-af5b-534d-bd1c-bd3fe605d32e": [
+      "g5-share"
+    ],
+    "e5a5bd04-9311-5828-9b7a-a01dbfbabb35": [
+      "g3-device-processing"
+    ],
+    "e6a0e233-2a4d-5dcc-946e-6ff7cab63433": [
+      "g3-power",
+      "g3-desktop"
+    ],
+    "e6c507ca-4beb-5f65-b0fc-2a799ee9a748": [
+      "G3_A_04"
+    ],
+    "e6c708ef-d92c-5fd9-ade5-67a360e52362": [
+      "g5-copy"
+    ],
+    "e7da2795-1a59-5651-b7b6-dd37abf45c7a": [
+      "g3-web-safe"
+    ],
+    "e9143142-e651-5455-a4c3-7a0f0593ba26": [
+      "G3_A_04"
+    ],
+    "ea79393d-13ad-54f0-930f-75314a846bb1": [
+      "g3-mouse"
+    ],
+    "eadee151-380a-5329-8c26-056c3aead2f0": [
+      "g5-copyright",
+      "g5-privacy"
+    ],
+    "eb7621ad-af89-5f25-a626-4ab181d0fbd5": [
+      "g3-keyboard"
+    ],
+    "ec174ef9-78d1-5b22-a276-9f279b54143f": [
+      "g3-health"
+    ],
+    "ec556476-7c57-5cea-9fc0-d22f8cbb9b28": [
+      "g3-typing"
+    ],
+    "ed1b6c07-45b0-53f5-86c6-65f70549fac4": [
+      "g3-mouse"
+    ],
+    "ed202f7e-4bdb-522e-9905-ea4f2a2333eb": [
+      "g3-power"
+    ],
+    "ed7d83da-ac15-5f3d-b390-5a19129e6784": [
+      "g5-pen"
+    ],
+    "edb83cd0-f53f-50df-85d4-f2681649b247": [
+      "g3-keyboard"
+    ],
+    "ee213128-9448-572d-91f7-b39fa13255b5": [
+      "g3-types"
+    ],
+    "ef8f3304-7dc6-5c7c-a369-798cd8860f14": [
+      "g5-website"
+    ],
+    "ef9cd111-6f1f-5460-8a72-5a54646c1340": [
+      "g5-costume"
+    ],
+    "efee6fa7-dd14-5bb8-8dd9-08177c66409e": [
+      "G3_F_01"
+    ],
+    "f04d8c50-d8ee-59fd-bdc0-2037bd962eb6": [
+      "g5-file-search"
+    ],
+    "f05cb491-d248-5864-954a-2bb296afc265": [
+      "g3-power"
+    ],
+    "f0dc488c-ce19-5ea8-8989-1a9c6ccc1123": [],
+    "f22d574d-39b0-5768-bc94-acc48965473d": [
+      "G3_A_01"
+    ],
+    "f285c3df-82c4-5cbd-9be2-11d2af43051a": [
+      "G3_A_01"
+    ],
+    "f29b6675-613b-5b69-a1f5-b4025415d4ad": [
+      "g4-slide-format"
+    ],
+    "f2b6234b-4094-5d1a-86dc-dd548a5294d6": [
+      "g3-electric"
+    ],
+    "f3217d8f-c199-547c-857e-3a9c4661d894": [
+      "g5-copyright"
+    ],
+    "f33bae5f-b9c6-5498-aa1f-b760fa3ee598": [
+      "g4-slide-format"
+    ],
+    "f36ff76d-ee3a-5974-b93d-2b52d8ed9cd1": [
+      "g3-typing"
+    ],
+    "f372ddfb-f38b-50b6-9b2e-ebb9e233c352": [
+      "g4-web-safe"
+    ],
+    "f37dda58-5df9-5d13-a878-4751415da75f": [
+      "g3-electric"
+    ],
+    "f394de26-af95-5046-a35d-76c6575b2a43": [
+      "g3-mouse"
+    ],
+    "f3b25189-b77e-5f8b-8ade-8ea2cf5cf222": [
+      "g3-mouse"
+    ],
+    "f448f70e-9171-5884-897d-1e919519af6c": [
+      "g5-info-task"
+    ],
+    "f4557725-971a-5c35-9460-7d56e912aacd": [
+      "g3-power"
+    ],
+    "f4e1b238-3687-50ce-99aa-73d7b254d157": [
+      "G3_F_01"
+    ],
+    "f548e5b9-7c8a-5a0e-87c0-3443a14249cc": [
+      "g3-io"
+    ],
+    "f57203b4-ffac-5f88-8352-919fd5450a7c": [
+      "g5-organize"
+    ],
+    "f6368361-4330-5c28-8276-9d498fb5c69c": [
+      "g3-power"
+    ],
+    "f6e30455-6e3c-5955-b803-a97eeebe80f3": [
+      "g3-files"
+    ],
+    "f744fbe9-8dfd-5f00-b949-35714b05afa2": [
+      "G3_A_04"
+    ],
+    "f7d7bb12-1a7d-5318-b516-ad0b895b8fb5": [
+      "g3-types"
+    ],
+    "f88a55c5-4bb5-5b1d-9533-c36895316aa0": [
+      "g3-human-processing"
+    ],
+    "f8e0958d-6585-5d6f-9fd7-b40f4de7d9bf": [
+      "g4-hardware"
+    ],
+    "f92cb8b5-8350-5e52-aae4-3415cb138406": [
+      "g4-search"
+    ],
+    "faf195d8-53f5-585d-bcff-bd43fb39dda0": [
+      "g3-human-processing"
+    ],
+    "fb28213f-b91c-5386-9a33-889a8cea829f": [
+      "g4-software"
+    ],
+    "fb406a5c-5a70-559b-b977-452aa513bdff": [
+      "g3-keyboard"
+    ],
+    "fbeb1393-0488-574f-bff5-efa509c5e2c9": [
+      "g3-electric"
+    ],
+    "fbfa3d10-f7e3-5a0c-b30c-bb6a8f90d683": [
+      "g3-keyboard"
+    ],
+    "fc921397-6327-5f37-9fc2-333601d6c820": [
+      "g3-io"
+    ],
+    "fcab02d8-2d31-5af2-a667-0ecb6c9084b9": [
+      "g3-mouse"
+    ],
+    "fea21cb2-fd06-5748-8a97-7850ea8cc88a": [
+      "g3-keyboard"
+    ],
+    "fee970bf-99ac-5527-82dc-83b5d9c51cd0": [
+      "g5-info-task"
+    ],
+    "fefda859-3c6f-5ef8-a980-9e7b546af20f": [
+      "g3-task"
+    ],
+    "ff82a067-2c2c-585e-84ff-76966f42fcce": [
+      "g3-power"
+    ],
+    "ff96da7c-e525-5ad3-8319-906db07dbae4": [
+      "g4-slide-save"
+    ]
+  },
+  "prior_roles": {
+    "00772492-903a-56dc-bdf5-21e39444ae0d": {
+      "g3-mouse": "primary"
+    },
+    "00afa08a-d649-5564-b0d3-50151f23bfcf": {
+      "g3-health": "primary"
+    },
+    "00c9ea1a-4d5c-58f8-a142-5ac7b9b7f600": {
+      "g4-search": "primary"
+    },
+    "00defde4-dcea-592e-981a-3251f0d45ad9": {
+      "g4-fluency": "primary"
+    },
+    "01434112-00e2-5d0a-8d8d-4b317de97370": {
+      "g3-keyboard": "primary"
+    },
+    "017e8b51-5a22-52f6-a052-ddf48718e2ee": {
+      "g3-types": null,
+      "g3-io": null
+    },
+    "01e9c890-3aa6-515d-be49-0bab075695de": {
+      "g3-keyboard": "primary"
+    },
+    "01f4e3d5-2f64-54d2-8643-c82024faa7a3": {
+      "g3-mouse": "primary"
+    },
+    "01fb94c4-b7b2-5693-af1e-fa037b23fdb0": {
+      "g4-web-safe": null
+    },
+    "02445697-4c11-58be-b19c-df5f0e18c21a": {
+      "g5-share": "primary"
+    },
+    "03104267-0fe9-5163-8687-54e1b571cef4": {
+      "g5-organize": "primary"
+    },
+    "035dc315-275c-520c-9919-1ca4c404cc9a": {
+      "g3-typing": "primary"
+    },
+    "039e356b-2dc1-5332-acca-c1249d0d3b0e": {
+      "G3_F_01": "primary",
+      "g3-internet": "supporting"
+    },
+    "03ca7ce6-7cfe-5559-a024-20f3dcda84c9": {
+      "g4-search": "primary"
+    },
+    "046eb582-bce9-51a9-a830-961362d88eff": {
+      "g3-mouse": null
+    },
+    "05169fe7-c751-574b-8c5b-66cea50baadf": {
+      "g3-typing-app": "primary"
+    },
+    "05679273-4297-5d44-bb56-d5ac0a00c9ff": {
+      "g3-device-processing": "primary"
+    },
+    "058ab91a-52f3-5416-825c-cf9996de06c7": {
+      "g4-slides": null
+    },
+    "0635aadd-938d-5fe8-bfa5-b1afea7eb8e9": {
+      "g3-task": "primary"
+    },
+    "06489648-96e8-5484-8364-910a8ed2c12f": {
+      "g3-task": null,
+      "G3_F_01": null
+    },
+    "068d2960-a6a7-5c49-b1d2-a4c958753f05": {
+      "g3-info-forms": "primary"
+    },
+    "06b8db32-b80a-5ea7-8db3-feb5d639b1c3": {
+      "g3-mouse": "supporting",
+      "g3-desktop": "primary"
+    },
+    "06eb36bd-3e12-5e96-879f-4cee0dd355db": {
+      "g3-internet": "primary"
+    },
+    "078253b6-bdfd-58bb-9f08-492bea71b9c5": {
+      "g3-condition": "primary"
+    },
+    "07f92736-2d6c-5cce-ad13-273cb76f1bc7": {
+      "g3-typing": null
+    },
+    "0801a0a9-e812-5c23-975f-e885e2e2bd2a": {
+      "g3-condition": "primary"
+    },
+    "08b3605f-8223-5e50-825e-910793a08d87": {
+      "g3-condition": "primary"
+    },
+    "08bb09f8-dd49-524b-9ef3-7befef6a6a43": {
+      "g5-font": "primary"
+    },
+    "091f45de-cb8a-5625-b56e-cc8c375b21f5": {
+      "g3-electric": "primary"
+    },
+    "0959446e-ca20-5cc2-a925-90212229da21": {
+      "G3_F_01": "primary"
+    },
+    "096014d8-1b73-5e71-aa97-76d2673d1339": {
+      "g3-task": "primary"
+    },
+    "09755a70-4747-55bd-bda1-eaf4526ac5b5": {
+      "g5-copy": "primary"
+    },
+    "09adca00-ac06-5b14-921b-06e0c513d54d": {
+      "g3-power": "primary"
+    },
+    "09b45c8c-acc3-5d9e-bc45-1eb7adfcdb4a": {
+      "g3-info-forms": "primary"
+    },
+    "09ded4da-892d-594e-983d-5a3e2bcb9eb2": {
+      "g5-copyright": "primary"
+    },
+    "0a9e7d79-58dd-5a1e-9b92-b305b1af1ee7": {
+      "g3-protect": "primary"
+    },
+    "0b0488cd-f646-5455-a23a-ee51f82323f1": {
+      "G3_A_04": null
+    },
+    "0ba37271-fd80-57e7-9de3-5b274eacd6ef": {
+      "g5-until": "primary"
+    },
+    "0ba50d24-4ee8-5824-bca7-8ca7d4112d04": {
+      "g5-copyright": "primary"
+    },
+    "0bdf981e-0de4-5bf5-a8df-7a8fc166f758": {
+      "g5-file-search": "primary"
+    },
+    "0be5cb61-0397-5a76-85ec-345d210aa85b": {
+      "G3_F_01": "primary"
+    },
+    "0c3a83cb-d0fb-54c4-b83f-80c4cf4e58e5": {
+      "g3-personal": "primary"
+    },
+    "0c432973-398d-5835-ae38-1833bbf658a7": {
+      "g5-costume": "primary"
+    },
+    "0c5e591a-5abc-5fe5-b1aa-89b4db5bdb3b": {
+      "g3-typing-app": "primary"
+    },
+    "0d0f073f-c369-5c70-865e-176ac9179db5": {
+      "g3-human-processing": null
+    },
+    "0d8adb8b-1615-5792-8525-3577ba669a6f": {
+      "g4-search": "primary"
+    },
+    "0d9493b9-0967-512b-baeb-4c201387e367": {
+      "g3-keyboard": "primary"
+    },
+    "0e88b4da-e0ba-50bb-b222-32fb238bab25": {
+      "g4-permission": null
+    },
+    "0f7f006e-c4ce-51a1-9fe0-1362c4ba92ba": {
+      "g5-copyright": null,
+      "g5-privacy": null
+    },
+    "0f9f0493-c00f-5934-b649-999a963d7a0d": {
+      "g5-info-task": null
+    },
+    "0fa59607-b029-57fb-91d8-e26769dcd934": {
+      "g3-device-processing": "primary"
+    },
+    "10566b99-80bd-5642-8cc6-a6cfbabed16e": {
+      "g3-keyboard": null,
+      "g3-typing": null
+    },
+    "109266e0-2f5a-57bf-81ed-e4a8ea9122f0": {
+      "G3_A_04": "primary"
+    },
+    "115a0e7c-8685-54ec-a48e-6a8b1a764ce4": {
+      "G3_F_01": "primary"
+    },
+    "118067e8-dd3d-585a-831a-a1b18be160a1": {
+      "g5-organize": "primary"
+    },
+    "1189ed4e-4909-5439-82f3-25f229699af0": {
+      "g5-pen": "primary"
+    },
+    "11a772ee-0a3e-5634-85b7-83259db9fb35": {
+      "g5-share": "primary"
+    },
+    "123400a1-2730-55f0-8250-3717fa927e44": {
+      "g5-file-search": "primary"
+    },
+    "1263bf6e-90b3-5179-aaaf-e46f4f92bce0": {
+      "g5-repeat": "primary"
+    },
+    "127eb9d6-c12e-55cb-b3bd-4179fb0366cd": {
+      "g5-software": null
+    },
+    "1297332e-08fc-538e-b425-4eab6393dc21": {
+      "g3-io": "primary"
+    },
+    "12d517d9-a87a-58b2-8580-1ffbd1219642": {
+      "g3-health": null,
+      "g3-electric": null
+    },
+    "1309cdaf-d3e9-5b0b-a364-f9f8fee72329": {
+      "g3-classify": "primary"
+    },
+    "134f3b09-ca7d-5cd4-813b-4d20b6772405": {
+      "g3-keyboard": "primary"
+    },
+    "13558422-5662-5e35-810f-d824e9bd1961": {
+      "g3-device-processing": "primary"
+    },
+    "13642f8b-221d-5f6f-afd6-7ba68e438b40": {
+      "g3-human-processing": "primary"
+    },
+    "13e485db-2919-5082-bb35-c8b379ebdad5": {
+      "g3-info-forms": null
+    },
+    "142d0b36-6710-585b-8a79-c7d48fdeaa4e": {
+      "G3_A_01": "primary"
+    },
+    "1433dc26-f3bb-54e1-b88a-6b4cf40a0bd0": {
+      "g3-keyboard": "primary"
+    },
+    "14933981-1c30-55e3-ba81-d203bafeec04": {
+      "g4-permission": "primary"
+    },
+    "1540d4b5-e04f-56e6-a6e3-5bf7e81842c1": {
+      "g3-condition": "primary"
+    },
+    "15820015-af5b-5400-841e-a81fa6cd44d0": {
+      "g5-info-task": "primary"
+    },
+    "161fb2c3-c420-53ea-b36f-1d40d6a76315": {
+      "g3-protect": "primary"
+    },
+    "16d8e659-97e1-5294-a24c-ec133e5464a0": {
+      "g3-typing": "primary"
+    },
+    "16ee0020-d6a2-5bde-9a53-1c7b22683c3c": {
+      "g3-device-processing": null
+    },
+    "1728ff1e-eb56-5c15-bdf9-794ac607d942": {
+      "g3-power": null
+    },
+    "177379e4-293d-5ff4-880e-1d8f0558c9e9": {
+      "g5-copy": "primary"
+    },
+    "17d998d0-7235-51bf-8ff5-0040e72ce5ad": {
+      "g5-website": "primary"
+    },
+    "18447295-8c6d-5170-be3b-b974b6362760": {
+      "g4-slides": "primary"
+    },
+    "187952f9-3147-5d85-9b39-2208a0f52432": {
+      "g3-mouse": null
+    },
+    "18818a30-2526-539a-9ef4-a0b05e2e00b5": {
+      "g4-permission": "primary"
+    },
+    "190b62b1-e3b8-5e0a-a3f0-57f46156feef": {
+      "g3-types": "primary"
+    },
+    "19689101-520d-5710-a039-94cdaf31fa5a": {
+      "g3-task": "primary"
+    },
+    "1a2b9483-b066-5de3-85dc-7c14673598e9": {
+      "g3-power": "primary"
+    },
+    "1a5f8c25-5500-5303-ac29-b03ac342049d": {
+      "g4-search": "primary"
+    },
+    "1a65f794-e922-572d-8c41-7000908c99a7": {
+      "G3_A_04": "primary"
+    },
+    "1ac019b5-dac5-5eee-8a4e-3397954fed2b": {
+      "g3-power": "primary"
+    },
+    "1aeff74b-10b7-5899-ac6d-39d5c3d438f8": {
+      "g3-power": "primary"
+    },
+    "1b173599-43da-5eb5-ac73-b2d8b2fae5b5": {
+      "g5-costume": "primary"
+    },
+    "1b5d0bc8-a34e-5b23-a270-795e497954ee": {
+      "g4-web-info": "primary"
+    },
+    "1c9c3974-b367-5346-b23e-4fdff558a9a7": {},
+    "1d1e2e62-04dd-55a1-bb30-097e5bc7239c": {
+      "g3-typing": "primary"
+    },
+    "1d2b47c4-5cec-55ff-815c-399e2a7337ee": {
+      "g4-slide-format": null
+    },
+    "1e64b9b3-00e4-5323-9ead-20c54a24ece1": {
+      "g3-types": "primary"
+    },
+    "1e917299-6843-5ee4-991b-3133f1b3a7f2": {
+      "g3-power": "primary"
+    },
+    "1e9ce2e5-b944-56c0-93fb-0f1d970594bf": {
+      "g3-human-processing": "primary"
+    },
+    "1eb3d58e-21e9-587e-b613-7bcb7cc320e1": {
+      "g3-power": "primary"
+    },
+    "1f3d07e8-d359-5f20-a2ef-6eb06d4f6d6f": {
+      "g3-personal": "primary"
+    },
+    "1f7609e5-dc6f-5ad7-b75f-2a71a9a33d38": {
+      "g3-mouse": null
+    },
+    "1f81e9e1-057a-59ea-a2d5-7a30e70821d8": {
+      "g3-mouse": "primary"
+    },
+    "207a6929-239c-5ae1-a700-9b1e72be8053": {
+      "g5-product": "primary"
+    },
+    "209e1e7e-8b98-5b78-8052-8297acda071f": {
+      "g3-mouse": "primary"
+    },
+    "20f77986-39ba-53a5-83ad-d6383d693276": {
+      "g5-file-search": "primary"
+    },
+    "21726f26-803c-5c48-96b2-dc3917a6955f": {
+      "g3-types": "primary"
+    },
+    "21edf344-c2e3-5a06-b778-71397969f3f3": {
+      "g5-software": "primary"
+    },
+    "223ca946-0036-575e-a22e-a18c84ebf5c3": {
+      "G3_A_04": "primary"
+    },
+    "22f5a0c1-7fee-5f7a-a0a1-b7bd7fdb2e86": {
+      "g4-hardware": "primary"
+    },
+    "230fabde-dd32-5f49-8436-7e617e5fe422": {
+      "G3_A_01": "primary"
+    },
+    "23590af4-8ef4-56f2-a452-54f399657805": {
+      "g3-keyboard": "primary"
+    },
+    "23cc710b-0d5c-593e-8a48-b063f258bfdc": {
+      "g5-costume": "primary"
+    },
+    "2419732c-d5bb-5362-abff-e516e45ea442": {
+      "g3-health": "primary"
+    },
+    "2502bf7c-9773-51bc-8fb6-6a717db1a956": {},
+    "25426fe3-4b0a-533c-bf1a-e8c8d5e10498": {
+      "g5-info-task": "primary"
+    },
+    "26022bdd-a849-5f02-b27e-cab284c65acc": {
+      "g4-number-keys": "primary"
+    },
+    "260af9ba-fb57-5eef-9b6c-1989048f5249": {
+      "g4-software": null
+    },
+    "262e41b5-82aa-5b7c-bb5e-eb287a47f19d": {
+      "g4-fluency": "primary"
+    },
+    "26437b25-e891-5e16-87eb-3fe52a66565d": {
+      "g3-desktop": "primary",
+      "g3-mouse": "supporting"
+    },
+    "2788a89f-0ad2-5cbe-b419-0471ba57861b": {
+      "g3-keyboard": "primary"
+    },
+    "278cd43c-c270-5224-9ae1-797199edbdbc": {
+      "g4-search": "primary"
+    },
+    "27cc1ba3-5040-5efd-ac28-f1d76cfa8a72": {
+      "g3-mouse": "primary"
+    },
+    "27dd0889-6470-5e97-b9ac-64829ac7bc4c": {
+      "g3-typing": "primary"
+    },
+    "280b7ba5-d525-55c0-857a-67904beb0def": {
+      "g4-search": "primary"
+    },
+    "2883cba2-2fcc-5c93-9613-48025cf42062": {
+      "g5-website": "primary"
+    },
+    "28bdb5ac-a868-55da-9534-6b7d5302eaec": {
+      "g3-typing-app": "primary"
+    },
+    "294e8d3c-d060-5f17-9402-8932d60c4b55": {
+      "g4-permission": "primary"
+    },
+    "2977d326-16a5-5d6e-8a9f-120200b90642": {
+      "g5-pen": null
+    },
+    "298f3c7b-8d9a-58d9-ab8f-c22be6c3fd78": {
+      "g5-file-search": "primary"
+    },
+    "2b9dc52a-ff06-55a8-af3e-bc4e59a6fa45": {
+      "g3-keyboard": "primary"
+    },
+    "2bc546f8-cb35-59a5-a550-1de66903280b": {
+      "g4-fluency": "primary"
+    },
+    "2bcbfbf6-d3d0-553d-8927-8a49623e8042": {
+      "g4-slide-format": "primary"
+    },
+    "2c30e70b-5f76-55a4-8de5-a61b3f1b2bd4": {
+      "g5-software": null
+    },
+    "2c724d73-6e4c-538b-bdca-f4b0d9661e71": {
+      "g3-human-processing": "primary"
+    },
+    "2ccf9570-1603-555c-985d-9453b4d6cbb3": {
+      "G3_A_01": "primary"
+    },
+    "2ce2b6d0-9478-51d0-9bf5-43caf923d7f5": {
+      "g5-organize": null
+    },
+    "2fbcd34c-b9bd-52d2-a2c0-7b7e048b9626": {
+      "g3-typing": "primary"
+    },
+    "2fc0aead-1d0d-5833-b2ad-26a2b4226778": {
+      "g5-copy": "primary"
+    },
+    "2fef0d65-dbc1-5352-ae45-0f63bd5428bb": {
+      "g3-mouse": "primary"
+    },
+    "30b19561-1287-5dcc-8237-36fa25354962": {
+      "g4-slides": "primary"
+    },
+    "30c60dac-9794-5a77-befc-dc4a35fd8527": {
+      "g3-keyboard": null
+    },
+    "30fb9b4c-569c-5232-b617-43ced4b766dd": {
+      "G3_A_04": "primary"
+    },
+    "310dbfc4-c3f7-5c77-b802-0a9db368e501": {
+      "G3_A_04": "primary"
+    },
+    "314ce625-681c-534f-9ef4-f8021f58bd8b": {
+      "g3-health": "primary"
+    },
+    "321002eb-aba9-5e88-a0a6-8e790c6823c4": {
+      "G3_A_04": "primary"
+    },
+    "325daafc-b6f0-567c-b5cc-94486d5c0e5a": {
+      "g5-font": "primary"
+    },
+    "3363eefa-205f-5e15-a689-e89534bd1061": {
+      "g5-image": "primary"
+    },
+    "3380b3c3-a622-598d-916a-5a452c46fe69": {
+      "g4-search": "primary"
+    },
+    "339af555-8910-532c-a8e4-d9fa31babbb8": {
+      "g5-software": "primary"
+    },
+    "33e46f04-9d79-5109-b37c-0efb5626721d": {
+      "g3-files": "primary"
+    },
+    "33efd3bd-3ab9-5268-b3eb-e5344be305ef": {
+      "g5-info-task": "primary"
+    },
+    "3413bbed-93a7-5bde-b311-6231953b239c": {
+      "g3-typing": "primary"
+    },
+    "346f7db4-cc9a-5e1f-be8b-8c34898c2c4c": {
+      "g3-typing": null
+    },
+    "35ac49e3-7a8b-5a1a-a06c-3f9e38af6511": {
+      "g3-human-processing": "primary"
+    },
+    "35c2e389-223e-54f1-934b-085fbe3b0852": {
+      "G3_A_01": null
+    },
+    "360e3a35-9b7b-5ebd-bc57-f8af14cb38d0": {
+      "g3-condition": "primary"
+    },
+    "3661b3e9-3d21-5bd5-9125-0567d04ec44c": {
+      "g3-power": "primary"
+    },
+    "36fa4414-d987-575b-864e-cf36d64f6a93": {
+      "G3_F_01": "primary"
+    },
+    "37215a9b-21c1-5239-a350-d3dade119b58": {
+      "G3_A_01": "primary"
+    },
+    "37d1fae3-54a9-5c87-bf5e-a9991626adaf": {
+      "g4-hardware": "primary"
+    },
+    "37e6db26-b038-57a5-9441-177abe3ba91a": {
+      "g3-internet": "primary"
+    },
+    "381bb59d-1fcc-5b64-9138-927d7671403a": {
+      "g5-software": "primary"
+    },
+    "38210ac0-576d-56d1-81f8-dfc7388f755f": {
+      "g3-types": "primary"
+    },
+    "38754262-1202-5132-95df-8eb78557ce04": {
+      "g4-web-info": "primary"
+    },
+    "387eebe3-caf4-59ec-a2e2-d342b73b6c64": {
+      "g3-health": "primary"
+    },
+    "38c50144-7370-52c0-a375-c10eadd4a49d": {
+      "G3_A_01": "primary"
+    },
+    "396555ba-f868-5812-9b6f-96b7c86b722d": {
+      "g3-files": null
+    },
+    "3afba2c9-23a1-5a6b-82b1-70e492dcd088": {
+      "g3-types": null
+    },
+    "3bbe9d38-f524-5e31-8c46-783ffef4bc88": {
+      "g3-health": null
+    },
+    "3bebd182-5a8e-5849-aa20-2a35ba7fc1ae": {
+      "G3_F_01": "primary"
+    },
+    "3ccba38d-aba2-58cb-a5c3-1bcecb34fb3f": {
+      "G3_F_01": "primary"
+    },
+    "3ce823bb-e6f5-5753-ac14-fa3a661d5682": {
+      "g5-until": "primary"
+    },
+    "3ce8991b-e462-5363-917c-f94b0480c51e": {
+      "g3-power": "primary"
+    },
+    "3da838d0-8dd8-571a-8095-4c01cc75c767": {
+      "g5-software": "primary"
+    },
+    "3de00102-70fd-5d50-b93f-8a5492af59d7": {
+      "g3-internet": "primary"
+    },
+    "3dec3a58-c9a5-5e94-bc04-558460bdc7f5": {
+      "g4-slides": "primary"
+    },
+    "3e1ac371-a596-5e51-b6ec-41620cac6dea": {
+      "G3_A_01": null,
+      "g3-info-forms": null
+    },
+    "3e6db09d-0dba-53a3-8c08-f03582c628ca": {
+      "g5-software": "primary"
+    },
+    "3ee97787-b222-5fdb-a58a-3bea1b4c017b": {
+      "g5-image": "primary"
+    },
+    "3f1d8895-bef2-5522-be24-eaf6f700103d": {
+      "g3-mouse": "primary"
+    },
+    "405c428e-58be-5927-9c6c-867b51d4d004": {
+      "g3-internet": "primary"
+    },
+    "41007a6e-1a4c-5be3-8a13-08b6a520f1ad": {
+      "g5-font": null
+    },
+    "41c75da5-236d-589a-8195-96517d5e6f2d": {
+      "g5-info-task": "primary"
+    },
+    "4206f9da-04e0-5853-92fd-d886cc72b618": {
+      "G3_A_01": "primary"
+    },
+    "428f54cb-dd08-5a74-9afe-639772a8f242": {
+      "g5-website": "primary"
+    },
+    "42a5a4a1-cee9-529e-9841-e3d59c2e315d": {
+      "g4-slide-save": "primary"
+    },
+    "430b6774-9655-5dc1-a3d1-d08484a9583d": {
+      "g4-file-ops": "primary"
+    },
+    "4342eda5-80eb-50f5-b83d-0dca6c24f4bf": {
+      "g5-pen": "primary"
+    },
+    "43a8e732-2cdc-550e-8d01-3fe2995b5bdb": {
+      "g3-files": "primary"
+    },
+    "43d4ee83-c617-5566-a56f-751a998c61e5": {
+      "g3-keyboard": "primary"
+    },
+    "43dfc3f0-ef42-56b3-85c9-df993cc3e796": {
+      "G3_A_04": "primary"
+    },
+    "44a51dae-257b-5f47-afbd-4a62586084e6": {
+      "G3_A_01": null
+    },
+    "45c62d32-219b-5f1a-9f71-15e9f3bd372c": {
+      "g4-fluency": "primary"
+    },
+    "46479eaa-984d-5e67-9384-4c692e0f3783": {
+      "g3-protect": "primary"
+    },
+    "466a0ba6-62e8-5d02-91d7-0418187a75c3": {
+      "g3-health": null,
+      "g3-electric": null
+    },
+    "46cf3f38-b2f8-5f3a-a29d-df2abac2e18b": {
+      "g3-types": "primary"
+    },
+    "4732351b-c655-5720-978c-6c8b80cf2682": {
+      "g5-copy": "primary"
+    },
+    "47534936-e4d1-5d97-896f-61ae5ac82043": {
+      "g3-typing-app": null
+    },
+    "47c0f4af-9581-56b1-b9fb-07115c86e1ac": {
+      "g5-pen": "supporting",
+      "g5-sequence": "primary"
+    },
+    "4821b927-8328-598d-b2c6-113855a7a660": {
+      "g5-image": "primary"
+    },
+    "48eec557-a6a2-5e2f-83f1-8094ce547685": {
+      "g3-io": null
+    },
+    "49751ce2-96bd-55a6-a2da-1a84c8afbb99": {
+      "g3-health": "primary"
+    },
+    "49b8dc5d-4215-5804-ac5f-7d548b51efd8": {
+      "g3-info-forms": "primary"
+    },
+    "49df1b13-c7ae-5fb1-bf28-b39306e1f716": {
+      "g3-internet": "primary"
+    },
+    "4a46845d-f222-5dda-a190-68e1d43a9e9c": {
+      "g3-typing-app": "primary"
+    },
+    "4ab7ea70-045d-52d4-a7a4-b5d781810627": {
+      "g4-slides": "primary",
+      "g4-slide-save": "supporting"
+    },
+    "4ad0832d-28e0-5d9c-8720-76d5f29bc39a": {
+      "g3-power": "primary"
+    },
+    "4adae84f-25c8-518b-836b-638fbb496297": {
+      "g3-slides": null
+    },
+    "4b61598d-a6e9-5b93-8bfd-35527e29a0c7": {
+      "g5-image": "primary"
+    },
+    "4d5e2400-331a-563d-844c-95be14ccefa2": {
+      "G3_A_04": null
+    },
+    "4d74a317-c9de-5f50-8b89-ced6921785b5": {
+      "g3-mouse": "primary"
+    },
+    "4d7818cf-089f-5235-bf83-bcb3f7af015f": {
+      "g5-repeat": "primary"
+    },
+    "4e4ae7ca-9702-5ac0-acfe-49b3a03e5479": {
+      "g3-health": "primary"
+    },
+    "4e8dd0d3-25ca-5979-a77d-a776dd156d99": {
+      "g3-info-forms": "primary"
+    },
+    "4e99a8c7-b07e-5e83-a07b-d504d585c118": {
+      "g3-types": null
+    },
+    "4eeb67df-0939-571b-95fe-d8488dc57051": {
+      "g3-types": "primary"
+    },
+    "4f1daff5-477a-54a8-844b-cd3615dffeb0": {
+      "g4-search": "primary"
+    },
+    "4fe4273e-7763-5ef5-aa84-3a8ed81c595e": {
+      "g5-organize": "primary"
+    },
+    "4ff460d6-8119-5876-981f-603485236a43": {
+      "g3-typing": "primary"
+    },
+    "4ff76a0a-fb40-55f9-98c4-b5d54115bc04": {
+      "g3-device-processing": "primary"
+    },
+    "501a9158-f82b-5857-8dd4-00bb961d6bd2": {
+      "G3_A_01": null,
+      "g3-info-forms": null
+    },
+    "504852a7-76d1-5dab-bf62-1095ccba923a": {
+      "g3-power": "primary"
+    },
+    "514b6f31-5f0d-5f47-8dba-6ca4d867d09d": {
+      "g5-move": "primary"
+    },
+    "52149d2f-0ddb-5d2a-bc7a-2540f92693a5": {
+      "g3-typing": "primary"
+    },
+    "52360a8b-7834-5d9e-88ea-3f7c3f5c19e0": {
+      "g3-protect": null
+    },
+    "5283edc7-e68a-508e-a34f-fcbbf4e900af": {
+      "g4-slides": null
+    },
+    "5298a7cb-0007-5210-80bc-594e838a7c24": {
+      "g5-organize": "primary"
+    },
+    "529a1222-41f0-57c9-b88d-a767da15df76": {
+      "g5-info-task": "primary"
+    },
+    "53cbf9d5-9672-5194-920b-81db0b75a837": {
+      "g4-hardware": null
+    },
+    "53ddcdd9-3ae9-528f-97e3-8b61a3621793": {
+      "g4-web-safe": "primary"
+    },
+    "53e635d0-6f5c-536d-a263-c7abeb8fd869": {
+      "g4-web-safe": "primary"
+    },
+    "54809ebb-ab94-5417-b142-8cca3bcab68c": {
+      "g4-software": "primary"
+    },
+    "54c80d4f-7dbc-54bd-b5f7-e859140fd3d4": {
+      "g3-types": null
+    },
+    "5547502d-34c8-5d32-a6bd-030fd8b5c42a": {
+      "g3-classify": "primary"
+    },
+    "5577dddd-35ee-564e-bd09-f08d169ef8bf": {
+      "g5-file-search": "primary"
+    },
+    "55863860-1633-50ef-a544-2c63a0a96f3d": {
+      "g4-permission": "primary"
+    },
+    "56176841-7c0d-51c2-be71-21e23cdac1d1": {
+      "g3-internet": null,
+      "g3-web-safe": null
+    },
+    "569e64fa-faca-52ef-8385-6776d0298ecd": {
+      "g5-copy": "primary"
+    },
+    "56c1b133-8a46-5aae-9257-5aa99ec9e0bb": {
+      "g5-website": "primary"
+    },
+    "575d454e-6f3d-537f-9801-c59497abc4a1": {
+      "G3_A_01": "primary"
+    },
+    "57670cc6-e32e-540f-8d2c-e843cba0279c": {
+      "G3_F_01": "primary"
+    },
+    "577d1ce5-4969-56eb-a9a4-a279de0516df": {
+      "g3-device-processing": "primary"
+    },
+    "588c4406-57a9-5e73-90fa-8a9627d25a39": {
+      "g4-transition": "primary"
+    },
+    "58a14f22-a41d-53d1-8d39-19104048f218": {
+      "g5-sequence": "primary"
+    },
+    "58bbd0a5-c45e-5f94-9e1e-133bb1978461": {
+      "g3-keyboard": "primary"
+    },
+    "58ff4cb8-ea86-55f1-9ea3-0a53ec4c8b05": {
+      "g3-files": "primary"
+    },
+    "5916cbd7-082f-5423-bfae-c2210fd15581": {
+      "g3-electric": "primary"
+    },
+    "594eb028-52eb-5e1e-9645-6051f23e3d67": {
+      "g3-typing-app": "primary"
+    },
+    "59d3be91-5cb3-5131-a5fe-efbf82967090": {
+      "g4-web-info": "primary"
+    },
+    "59fdce50-e648-5578-9331-1324f5622943": {
+      "g4-number-keys": "primary"
+    },
+    "5aa7fb30-8e63-5c51-bc56-4f5f284a1ea8": {
+      "g3-human-processing": null
+    },
+    "5b5e5a2f-321c-5adc-b5bb-0dca7f0285b5": {
+      "g3-files": "primary"
+    },
+    "5bf2306e-ed97-5812-8fd1-0c918a5b4bad": {
+      "g3-mouse": "primary"
+    },
+    "5bfa16e8-62fe-535d-8d7f-4d0785fd3b85": {
+      "g3-files": "primary"
+    },
+    "5c729894-d8a6-5b69-aee5-42e548adb6ec": {
+      "g3-web-safe": "primary"
+    },
+    "5c816d61-24f6-5fac-bb60-549553f583ee": {
+      "G3_F_01": "primary"
+    },
+    "5d40fcaf-34c8-5295-8399-1544e52f8f48": {
+      "g4-web-info": null
+    },
+    "5d717333-e97a-57a6-b48f-3472a21e6693": {
+      "g5-organize": "primary"
+    },
+    "5e5abca5-ae72-5f06-90b5-aa4e79b0f9db": {
+      "g4-hardware": "primary"
+    },
+    "5f0af56f-eba5-5a48-b0c0-425dd6efdd74": {
+      "g3-desktop": "primary",
+      "g3-mouse": "supporting"
+    },
+    "6052baf8-b335-5bb1-848e-51d4c4e511f9": {
+      "g4-transition": "primary",
+      "g4-slide-save": "supporting"
+    },
+    "60585086-7f47-539e-a084-2932bdc42768": {
+      "g3-electric": "primary"
+    },
+    "60ab2c03-1e22-50dc-bc20-72befc9e6ead": {
+      "g4-web-info": "primary"
+    },
+    "60caf43c-a633-5804-ac22-222518d55c78": {
+      "g3-health": "primary"
+    },
+    "61c6c8cf-5c1a-56e6-898a-d5cab5479df4": {
+      "g5-image": null
+    },
+    "61d355c2-6010-5b1a-8bb1-83fd063d37de": {
+      "g3-typing": null
+    },
+    "61ff3111-8c79-5d64-879a-8551efaf5dbb": {
+      "g3-io": "primary"
+    },
+    "627e87d4-c1a5-58ff-8a3a-421cda58564d": {
+      "g3-classify": "primary"
+    },
+    "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a": {
+      "g4-slides": "primary",
+      "g4-slide-save": "supporting"
+    },
+    "633cec35-29c8-5853-ac46-2624517790c8": {
+      "g5-copy": "primary"
+    },
+    "63a9f683-bef4-5a74-b581-017decd8a497": {
+      "g3-info-forms": "primary"
+    },
+    "63ec01ba-20a5-51c9-8a48-dea427ddcd34": {
+      "g3-device-processing": "primary"
+    },
+    "64ae4346-44a2-598b-9499-cb1035073a96": {
+      "g4-slide-save": "primary"
+    },
+    "655128ad-7fe8-5766-9b26-2c1940ae5639": {
+      "G3_A_04": null
+    },
+    "65517336-684c-5aa4-ac9c-15422cf03fbf": {
+      "g4-number-keys": null
+    },
+    "65b4c439-cce8-50e9-b76c-8b4079fa2f9b": {
+      "G3_A_01": "primary"
+    },
+    "6640cbea-8ab2-5b78-a0f1-d137f389b8bb": {
+      "g3-info-forms": null
+    },
+    "67208ad8-950d-5493-aca5-1fc80a58966f": {
+      "g3-typing-app": "primary"
+    },
+    "67331538-b36c-51af-b09a-022e47b76655": {
+      "g5-info-task": "primary"
+    },
+    "68370034-aaf7-55af-8fd3-6a9d906c320e": {
+      "g3-info-forms": null
+    },
+    "683807fd-9586-5944-817d-48c1208b5ca2": {
+      "g3-typing-app": "primary"
+    },
+    "68442768-f25a-5f03-ab49-89bf0ab17b54": {
+      "g3-typing": "primary"
+    },
+    "68576325-91a3-55eb-8278-187ff977d120": {
+      "g5-info-task": null
+    },
+    "68b5ceaa-4f21-5d72-9939-484e45465ec8": {
+      "G3_A_01": "primary"
+    },
+    "68d42d4a-4c1e-5e4d-9b2a-d491459692b7": {
+      "g4-permission": "primary"
+    },
+    "695be0e5-ac56-58eb-9009-635376578326": {
+      "g3-files": "primary"
+    },
+    "698c71c8-ef55-5303-8f63-fa9faa211908": {
+      "G3_A_04": null
+    },
+    "69a7604f-22ea-5854-bb7e-225fc944fb22": {
+      "g4-slides": "primary"
+    },
+    "6a458d08-ed59-5968-8f0a-fd1e0acfe2e0": {
+      "g3-electric": "primary"
+    },
+    "6a50e4dd-0c96-5a82-8c8b-18eeadde5641": {
+      "g3-task": "primary"
+    },
+    "6a89db13-d935-547e-86c3-c4fe87e05ed0": {
+      "g3-human-processing": null
+    },
+    "6a9e7a88-96f8-51ef-910e-ff02dc8bfb46": {
+      "g3-keyboard": "primary"
+    },
+    "6aa82db1-440d-576a-8104-8c8da47e1e7c": {
+      "g5-pen": "primary"
+    },
+    "6aade2b0-0aae-537c-8ee7-aabcbf881144": {
+      "g3-keyboard": "primary"
+    },
+    "6afc56fe-53a0-5770-ae5e-b12406083f06": {
+      "g4-hardware": "primary"
+    },
+    "6b286a67-d7b4-5ac0-b5aa-b63b44d4b95c": {
+      "g3-typing-app": "primary"
+    },
+    "6bcf37b8-928f-599e-a579-3d0af37f3937": {
+      "g3-typing": "primary"
+    },
+    "6bd3e43e-4462-5d69-9327-02341fbc7a86": {
+      "g4-file-ops": "primary"
+    },
+    "6be0f796-dbe3-537a-8508-9f31413cc2a0": {},
+    "6c8ff180-aade-56ef-9626-483e1d45abcf": {
+      "g3-folder-ops": "primary"
+    },
+    "6cdb0431-cb6f-5241-aab9-4bf60bb8e4e7": {
+      "g3-typing-app": "primary"
+    },
+    "6d39d0c3-3eb5-5ebc-ac9b-b4ca5a344add": {
+      "g3-device-processing": "primary"
+    },
+    "6d3a617d-fbff-5677-b49a-8d230159a489": {
+      "G3_A_01": "primary"
+    },
+    "6dc1c15a-f0ac-55dd-870d-4f68b77768c9": {
+      "G3_A_01": "primary"
+    },
+    "6e1aff5f-bdf3-5f15-95ca-53f2cc063888": {
+      "g3-health": null
+    },
+    "6eba6a71-19d6-5f7e-b87a-450f6ab7b67b": {
+      "g4-software": "primary"
+    },
+    "6ed346df-88d0-5b88-8696-f775cf7ac67f": {
+      "g3-health": "primary"
+    },
+    "6ee7def9-4679-5ac0-a00c-abdc0d7fd0ce": {
+      "g4-web-safe": "primary"
+    },
+    "6eefd99c-c0a8-5b25-937f-0dedf79fa2d3": {
+      "g3-human-processing": null
+    },
+    "6f0963a3-0d81-569c-a30a-9f1508f0f728": {
+      "g3-typing": "primary"
+    },
+    "7023f734-487b-5a7c-86ee-3a93248f85af": {
+      "g3-health": "primary"
+    },
+    "709d9b5a-f453-5d30-9574-1876d785bf7d": {
+      "g3-classify": "primary"
+    },
+    "71e2c40e-3532-5d4d-95de-4ebc5d7563ac": {
+      "g3-types": "primary"
+    },
+    "7233ea37-a43e-5708-a7a2-2c4c15388675": {
+      "g3-typing": "primary"
+    },
+    "736d4ead-3c5a-5b97-a830-ad0a5440b63d": {
+      "G3_A_04": null
+    },
+    "737fcccc-9623-5add-a012-57eb5bf29b0e": {
+      "g3-info-forms": "primary"
+    },
+    "740f3756-fb12-5724-85cc-4ab75027206f": {
+      "g3-mouse": "primary"
+    },
+    "749b5b35-538c-5da6-a471-f9f823eedee2": {
+      "g5-sequence": null,
+      "g5-pen": null
+    },
+    "74b58c05-9233-5be4-a81b-2169ecb98365": {
+      "g3-mouse": "primary"
+    },
+    "75358f0d-fa5c-5188-a97a-b4db60a8b6c0": {
+      "g3-device-processing": "primary"
+    },
+    "75c8e39b-8e49-587a-9ef0-34f53179762a": {
+      "g5-software": "primary"
+    },
+    "76145271-6b07-5c8e-9bfc-8ebc194a0e66": {
+      "g3-typing": null
+    },
+    "771202e7-8867-5ad6-875a-3350dbdd01e9": {
+      "g4-file-ops": "primary"
+    },
+    "77780092-b571-5b36-be8e-4fe2bd9f0616": {
+      "g3-mouse": "supporting",
+      "g3-desktop": "primary"
+    },
+    "783d6c5c-bc8e-58f0-8be5-ce1c7c222d2a": {
+      "g3-mouse": "primary"
+    },
+    "78c194ea-8379-52f1-ac98-597ed21c3646": {
+      "g3-keyboard": "primary"
+    },
+    "79079188-bbb8-5eec-9b8b-55c839cef8e3": {
+      "g4-slide-format": "primary"
+    },
+    "7922d1b0-7ff6-5704-8754-adf21ebcda99": {
+      "G3_F_01": "primary"
+    },
+    "793bb944-e02a-5bbf-b1e4-3bc71ad9d3e4": {
+      "g4-hardware": "primary"
+    },
+    "79c7d50b-df08-5f3b-aa63-88c3776e288d": {
+      "g3-desktop": null,
+      "g3-mouse": null
+    },
+    "7a0c314d-f069-51dd-ae8b-be207c6b918a": {
+      "g3-internet": "primary"
+    },
+    "7a274bfd-166b-5971-9b0f-67d028ecc2fe": {
+      "g3-power": "primary"
+    },
+    "7a6ecf7d-5534-5811-873a-2c15c13c7735": {
+      "g3-files": "primary"
+    },
+    "7a8ffbad-c532-56b4-aaa5-8c5322c4f556": {
+      "g5-organize": null
+    },
+    "7b41bc7c-7e51-5c2f-afc3-0fbc857e7594": {
+      "G3_A_01": "primary"
+    },
+    "7bdf5bfa-89ee-5471-9f5b-87b10b535ead": {
+      "G3_A_04": null
+    },
+    "7c091a15-dc91-5ad3-bd07-687e008d575e": {
+      "G3_A_01": null,
+      "g3-info-forms": null
+    },
+    "7c9ace3b-6f1e-5264-9049-878ada91f52b": {
+      "g3-power": "primary"
+    },
+    "7cb2e5aa-4180-5423-b28e-72dd80d0c937": {
+      "G3_F_01": "primary"
+    },
+    "7dc0d4b8-a674-5737-8ae4-5f227983d3e8": {
+      "g3-typing-app": "primary"
+    },
+    "7eb44656-01a8-565f-83eb-7889594ce852": {
+      "g3-condition": "primary"
+    },
+    "7f28c6c4-2584-5145-948e-83f72e7bd117": {
+      "g3-keyboard": "primary"
+    },
+    "80d8b492-52fe-56f8-b20e-e6d38cbb1e38": {
+      "g3-folder-ops": "primary"
+    },
+    "810904cc-b7f2-5778-ae3d-f267e5cb218b": {
+      "g3-typing-app": "primary"
+    },
+    "8116aea2-edcf-584f-916b-5dfb3b978b69": {
+      "g4-web-info": "primary"
+    },
+    "8138e31d-80e8-521e-a3f0-d05f83b720cf": {
+      "g3-mouse": "supporting",
+      "g3-desktop": "primary"
+    },
+    "81983af2-df2b-5897-a8da-8249aa804266": {
+      "g3-human-processing": "primary"
+    },
+    "81e49423-01b1-5fe3-b560-be32098cb5e7": {
+      "g3-typing-app": "primary",
+      "g3-typing": "supporting"
+    },
+    "82e89594-7238-5878-b2a4-0d008d8fd70a": {
+      "g4-fluency": "primary"
+    },
+    "8343d3b5-0438-533c-bff7-077c75980adc": {
+      "g3-device-processing": "primary"
+    },
+    "83af2e45-f44a-5ac9-87ee-33759a1ce648": {
+      "g3-web-safe": "primary"
+    },
+    "83f4ca67-7fd1-5a8f-9822-b8243897d7c7": {
+      "g3-personal": "primary"
+    },
+    "84ba9a01-3d3b-5d56-853f-42926fe53bc0": {
+      "G3_A_01": "primary"
+    },
+    "84f6ba21-76a1-5fa4-b3cb-16b714765d3a": {
+      "g5-website": "primary"
+    },
+    "852be591-e8e1-50f2-bc62-4885041a2d27": {
+      "G3_F_01": "primary"
+    },
+    "856ed702-7d15-5fc7-8eac-fde71a459e5b": {
+      "g3-typing": "primary"
+    },
+    "85bbfa69-bf8f-5b57-bab4-065215db2e15": {
+      "g3-typing": "primary"
+    },
+    "85dfcacf-e4ca-514f-9467-1a920a4bf559": {
+      "G3_F_01": "primary"
+    },
+    "85ec81e9-ac1a-5c99-aa06-0d6cee9bdb74": {
+      "g5-website": "primary"
+    },
+    "87478b19-ecb2-59cd-8158-5e4591454287": {
+      "g4-slide-format": "primary"
+    },
+    "87ab8296-09f4-5709-b4bd-6008fe963e19": {
+      "g3-personal": "primary"
+    },
+    "883259d5-ad6f-560a-ae04-c0481ae28c45": {
+      "g4-slides": "primary"
+    },
+    "8873406c-0c6f-5f5e-9201-c73528e8ff8d": {
+      "g3-personal": "primary"
+    },
+    "8979e5a3-ba5b-54d9-9061-6d1a4295195a": {
+      "G3_A_04": null
+    },
+    "89d78757-1602-5dd9-a15c-bd740c9c3b3a": {
+      "G3_A_01": "primary"
+    },
+    "8a8bcfdc-6cfc-5e5b-b075-d0da3c083a2b": {
+      "g3-typing": "primary"
+    },
+    "8ac29c70-6afe-5c18-8f65-e58fe93cbf5a": {
+      "g3-typing": null
+    },
+    "8ba1c7bb-553f-51c2-a2a0-155e30dd9514": {
+      "g3-info-forms": "primary"
+    },
+    "8bf1c782-8363-57aa-84e2-ba1b3c8abaeb": {
+      "g3-typing-app": "primary"
+    },
+    "8bf81dc0-b29f-5682-bdf7-133a5160523f": {
+      "g3-health": "primary"
+    },
+    "8c118425-3872-57aa-b36e-1b1e2e694302": {
+      "G3_A_01": "primary"
+    },
+    "8c144683-e9bf-5b65-8540-805d2bc92b9a": {
+      "g3-human-processing": "primary"
+    },
+    "8c4e4a9c-0ad1-571b-932c-753ddb2fe867": {
+      "g3-typing-app": "primary"
+    },
+    "8c6662a9-18f5-5476-9eeb-3cd84867e0dc": {
+      "g3-keyboard": null
+    },
+    "8ca4cabd-78e1-5175-94a1-7167dd61f4cf": {
+      "g3-classify": "primary"
+    },
+    "8cc4cc85-57d6-5d1c-a876-14d4b783fceb": {
+      "g3-internet": null,
+      "g3-web-safe": null
+    },
+    "8ce165e3-a68b-5747-9a6e-183e90a94512": {
+      "G3_A_01": "primary"
+    },
+    "8d5733f1-b4cf-5187-a25b-c3ad4c84bd9c": {},
+    "8dcd8bed-8806-57c6-813b-15c9977d3eb7": {
+      "g4-fluency": "primary"
+    },
+    "8e0fedf7-c5ac-5ae9-aead-35e2113ab150": {
+      "g4-search": "primary"
+    },
+    "8e2fa37d-84dc-5d36-acba-9080b6b129a9": {
+      "g3-desktop": "primary"
+    },
+    "8e6d92d7-2b65-5b38-ac00-9b64cd9d2364": {
+      "G3_A_01": null,
+      "g3-info-forms": null
+    },
+    "8ea47f94-c561-55f6-9e56-80f8434c7fbd": {
+      "g5-move": "primary"
+    },
+    "8f116a64-0ebe-5c0a-9f95-bb33c9225d0f": {
+      "g3-power": null,
+      "g3-desktop": null
+    },
+    "8f38d6a3-755a-5059-a6a9-c3d3b7c41b22": {
+      "g5-copy": "primary"
+    },
+    "8f60a6b1-5a99-5534-9b2a-1dad07ae1a78": {
+      "G3_A_04": "primary"
+    },
+    "907ea248-05ed-51d9-9e41-7faa5c189b3d": {
+      "g5-share": "primary"
+    },
+    "90af3398-a0bd-5fde-a26b-b83253cd121f": {
+      "g3-health": "primary"
+    },
+    "91183161-25c4-55ef-9824-d5a8ee4e4043": {
+      "g3-health": "primary"
+    },
+    "9155dca8-070c-5ac1-883d-bee7f22a05a1": {
+      "g3-typing": "primary"
+    },
+    "91d14002-aaf8-5e7c-a946-bcb0f07cda4e": {
+      "g3-typing-app": null
+    },
+    "91ed2937-91ae-54c5-9e55-7918f16418c8": {
+      "g3-keyboard": "primary"
+    },
+    "922a219f-d228-5afd-b71e-59064ce0e7d0": {
+      "g4-number-keys": "primary"
+    },
+    "92af74e2-5d11-5f10-b550-69d99d9b6087": {
+      "G3_A_04": null
+    },
+    "92e86101-1001-510b-890b-758f761b96b4": {
+      "g3-health": "primary"
+    },
+    "939129e1-05af-5a91-bfc0-09fb0451efcf": {
+      "G3_A_04": null
+    },
+    "941723f4-c2e9-5d16-a736-0bb16a8530ed": {
+      "g5-software": "primary"
+    },
+    "959fb332-5810-58ff-9d3f-702b2058c8f5": {
+      "g3-power": null,
+      "g3-desktop": null
+    },
+    "95a10eec-21dd-5a60-bd64-f3a57a898917": {
+      "g3-mouse": "primary"
+    },
+    "95a36620-74af-5e49-8ea2-4c76cb9ef66b": {
+      "g5-copyright": "primary"
+    },
+    "95ea3961-5706-5388-a1bb-394eefe947ef": {
+      "g3-keyboard": null,
+      "g3-typing": null
+    },
+    "96674147-5a74-519b-b133-f6efba48a773": {
+      "g3-keyboard": "primary"
+    },
+    "9716ddfe-ecb1-505e-b81f-10d6558d6bf2": {
+      "G3_F_01": "primary"
+    },
+    "97b16cac-0e9d-51dc-aefc-02ab3104901f": {
+      "g3-device-processing": "primary"
+    },
+    "982ed069-8bfd-58c7-9aa9-2e944198976d": {
+      "g4-web-safe": "primary"
+    },
+    "9a796d7d-73ff-58af-b0c8-0368416890a3": {
+      "g3-mouse": null
+    },
+    "9a835bc6-a6b9-5a13-b0cb-a741019a3f94": {
+      "g3-mouse": "primary"
+    },
+    "9b305054-c194-56f8-a2e8-51ab0db8735e": {
+      "g4-hardware": "primary"
+    },
+    "9bb49057-43c4-57d5-9448-91532f622695": {
+      "g4-permission": "primary"
+    },
+    "9c089be0-10a5-5638-a4b8-75ba1744f554": {
+      "g3-power": "primary"
+    },
+    "9c58b99d-4b53-5b9b-ba50-5f287b155d8a": {
+      "g3-typing": null
+    },
+    "9c65b31d-1240-5ff3-a78a-f0ae9c978773": {
+      "G3_A_01": "primary"
+    },
+    "9c85f969-1b3c-5cb3-bc6e-fe56b5a04fd4": {
+      "g5-costume": "primary"
+    },
+    "9c9d847e-8cf6-5b15-866c-5fab71a6de32": {
+      "g3-classify": "primary"
+    },
+    "9d3e91c3-2849-53c0-8b43-3da4eb207d2f": {
+      "g4-search": "primary"
+    },
+    "9da8cf56-c337-5312-a667-c9b66a3de7ed": {
+      "g3-files": "primary"
+    },
+    "9df46de3-4c75-53b8-acc8-ac90a6ae0f3e": {
+      "g3-mouse": "primary"
+    },
+    "9e904cd4-d710-59bb-b7d2-ad56f72f3010": {
+      "g5-copyright": "primary"
+    },
+    "9eb890ae-abec-5ef9-8f55-779144b311ad": {
+      "g3-human-processing": "primary"
+    },
+    "9f8c687d-f42f-5f7c-b2e8-30e5a91476c2": {
+      "g5-copy": "primary"
+    },
+    "9f965eae-2493-5fe6-bc0b-9a555485fa99": {
+      "g5-product": "primary"
+    },
+    "a04356e5-9e5f-5bcf-8e26-c866d2a4296c": {
+      "g3-power": "primary"
+    },
+    "a0447f92-53d7-5092-930d-c0b2f25112cb": {
+      "g4-slides": "primary"
+    },
+    "a0472165-3872-57df-94ac-8c4bd90fb49f": {
+      "g4-file-ops": "primary"
+    },
+    "a06e5bc8-9951-502a-974f-a642caab3f23": {
+      "G3_A_01": null
+    },
+    "a06fa0c3-b45d-5bcb-b1b8-e6ffab98eddd": {
+      "g4-number-keys": "primary"
+    },
+    "a07d7ecd-b84f-5e63-b86f-70324bf07869": {
+      "g5-info-task": "primary"
+    },
+    "a0dbeafb-6713-534b-8c85-e181dd19fd1d": {
+      "g4-slide-format": "primary"
+    },
+    "a0ea8a74-ec84-524b-8c8b-7111cd2ec124": {
+      "g5-until": "primary"
+    },
+    "a14c3806-8388-5743-9531-2cb9b0c5bc08": {
+      "g3-typing": "primary"
+    },
+    "a1a6e6fe-249c-5dc3-baca-515d0a5fb634": {
+      "g4-search": "primary"
+    },
+    "a22cc31a-ac8d-56c7-ac89-85c4dbb1b88b": {
+      "g3-folder-ops": "primary"
+    },
+    "a294ead7-c7ec-503b-92bf-7540f960b5d6": {
+      "g3-health": "primary"
+    },
+    "a3ba3de7-2d8c-572c-9f9d-a52a98d713fe": {
+      "g5-image": "primary"
+    },
+    "a4250384-4010-572f-8483-f61b41f0fe25": {
+      "g3-info-forms": "primary"
+    },
+    "a4bb270d-1a8d-5dc0-be9a-c9d653b1711f": {
+      "g5-software": "primary"
+    },
+    "a53bbbf3-f898-50dc-8932-17a97e188b94": {
+      "g5-pen": "supporting",
+      "g5-sequence": "primary"
+    },
+    "a541604e-2554-5af6-ae33-8120466c0595": {
+      "g4-slides": "primary"
+    },
+    "a541cc5f-d284-58b9-bd31-68ede32b6aa1": {
+      "g3-types": "primary"
+    },
+    "a5520543-37a6-5cba-928c-624c395a8304": {
+      "g4-software": "primary"
+    },
+    "a5d3bc8e-741e-5459-b338-71eaa6a29b0b": {
+      "g4-web-info": "primary"
+    },
+    "a63c6877-cba3-5e5b-bcfd-b232359cc86d": {
+      "g3-types": null
+    },
+    "a6446cbf-5b4b-505e-a79d-251e5fadb3ac": {
+      "g5-copyright": "primary"
+    },
+    "a64bfe13-1ae4-55b7-b1a5-5967f92f2aca": {
+      "g3-info-forms": "primary"
+    },
+    "a658b4e0-54e8-593e-b158-15d838c995ec": {
+      "g4-slides": "primary"
+    },
+    "a6cb5eef-f4f2-5b4b-9b5f-92dd9fa50e03": {
+      "g5-organize": "primary"
+    },
+    "a6e5ad55-268d-57fa-b827-74f5db83f3e5": {
+      "g3-power": null
+    },
+    "a713581b-446e-506a-b0c6-69440c127815": {
+      "g5-costume": "primary"
+    },
+    "a76f6331-c7a6-5002-9095-43d0004a1d61": {
+      "G3_F_01": null
+    },
+    "a7d67451-e1ba-556c-9482-241853b5a911": {
+      "G3_A_01": "primary"
+    },
+    "a9343a0b-7f24-569f-8ab7-a9b7d05c4fc7": {
+      "g3-keyboard": "primary"
+    },
+    "a983b173-cda0-530b-a972-35511b61d1f3": {
+      "G3_A_01": "primary"
+    },
+    "a9c6d525-9721-5149-8b44-9f214cdb6d6d": {
+      "g5-font": null
+    },
+    "aa679112-fea2-56fc-8361-1475ee032d38": {
+      "g3-health": null,
+      "g3-electric": null
+    },
+    "aabf3cba-7c9f-56b8-ab15-5c4b17ad6d7f": {
+      "g3-keyboard": "primary"
+    },
+    "ab19129c-05e9-56b3-a547-d089e8f765eb": {
+      "g4-search": "primary"
+    },
+    "aba9cf49-13c4-5cf1-a9d8-c3369702d2e2": {
+      "g3-power": "primary"
+    },
+    "abbd5919-28e9-50bc-84f6-6f9341ece7fa": {},
+    "ac38d2aa-3ec2-511b-a80c-8bcab40c3abb": {
+      "g3-keyboard": "primary"
+    },
+    "aceead91-c7c2-51b0-bd5c-c0d7326fce06": {
+      "G3_A_01": "primary"
+    },
+    "acefa1fe-c17a-5738-94f6-c6533abe0549": {
+      "g3-folder-ops": "primary"
+    },
+    "ae5c9f66-2c6f-5f7a-97fa-16e4c0568b4a": {
+      "g4-fluency": "primary"
+    },
+    "ae95a0e8-1aae-5327-beb1-3599eb22dddf": {
+      "g3-typing": "primary"
+    },
+    "aeb4d29e-2ecc-598c-bea9-a0dce6340270": {
+      "G3_F_01": "primary"
+    },
+    "af26a523-c6db-5deb-9eb8-5364512f8807": {
+      "g5-costume": null
+    },
+    "af2b6aff-443a-53ad-af64-2cf3c988c896": {
+      "g3-files": null
+    },
+    "afef338f-46f1-52e5-987d-22c706befb53": {
+      "g5-website": "primary"
+    },
+    "b006c2af-596b-5fc0-827a-ea03559727e7": {
+      "g3-types": "primary"
+    },
+    "b007acaf-7634-5032-a692-27c8859d8df2": {
+      "g5-image": "primary"
+    },
+    "b08013ee-85e6-5556-89c0-f7a7d8e740e9": {
+      "g3-types": "primary"
+    },
+    "b123eb80-aa0c-5787-8d2f-66edca8b8524": {
+      "g4-hardware": "primary"
+    },
+    "b13e42ad-d3dd-5f93-887d-47464da3fd3b": {
+      "g3-io": "primary"
+    },
+    "b170d92b-03f6-5504-bb6c-c25328774938": {
+      "g3-keyboard": null,
+      "g3-typing": null
+    },
+    "b1825614-c78f-5dd3-bad7-e1e1579ecdc4": {
+      "g3-keyboard": null
+    },
+    "b1d5baba-73f5-5550-bcf7-0504bcfa8e72": {
+      "g3-mouse": "primary"
+    },
+    "b24a948a-59c5-5f47-ad41-52c2e6ae8d62": {
+      "G3_A_01": "primary"
+    },
+    "b2f49875-4b88-5f6c-b126-741c7e52362b": {
+      "g3-mouse": "supporting",
+      "g3-desktop": "primary"
+    },
+    "b3fe5757-5c06-552f-bcbd-bffe39691ae7": {
+      "g4-number-keys": "primary"
+    },
+    "b40aaf22-3332-588d-aedd-db4edf7c0db0": {
+      "g4-search": "primary"
+    },
+    "b43c645a-bc77-5699-b5e3-29ebf92fc45e": {
+      "g4-web-safe": "primary"
+    },
+    "b450e250-7f19-5701-b25e-09b4a779c9d3": {
+      "g5-info-task": "primary"
+    },
+    "b4f3eb84-e667-5dd9-a729-097d305046eb": {
+      "g3-info-forms": "primary"
+    },
+    "b4f8b955-31bf-5c60-b406-75c1b4a1d808": {
+      "g3-device-processing": "primary"
+    },
+    "b519321f-fa4e-55ae-9dd4-678012abf415": {
+      "g4-number-keys": "primary"
+    },
+    "b51a3b66-a856-506d-9dab-81a2f0728ded": {
+      "g3-power": "primary"
+    },
+    "b5a6b17d-e3f5-5606-9121-bfd6286a7de8": {
+      "G3_A_04": "primary"
+    },
+    "b5cfb28f-89e8-55a9-9be3-4248d60ff396": {
+      "g3-task": null,
+      "G3_F_01": null
+    },
+    "b60fb601-6c1e-5f7c-a60e-241424409255": {
+      "g3-internet": "primary"
+    },
+    "b62fb2bc-8064-5e97-953a-0c87a2c04ed2": {
+      "g4-slide-format": "primary"
+    },
+    "b68b9e2c-0008-5e0b-8d16-5f112a015540": {
+      "g5-share": "primary"
+    },
+    "b6b8c82f-0f66-53ba-b0d9-d19b601c3ef2": {
+      "g3-files": "primary"
+    },
+    "b6ec8cb8-8dd2-5c01-b6d1-702b0a746661": {
+      "g4-software": "primary"
+    },
+    "b7c5faed-cbaa-5105-b6d5-3c4bc47e9423": {
+      "g4-web-safe": "primary"
+    },
+    "b80d38aa-a26e-5d1e-9244-19ea99fb5b4e": {
+      "g5-file-search": "primary"
+    },
+    "b89c1580-2d8b-5235-be81-50a96752bf2e": {},
+    "b8d7395e-3f7c-56f5-b884-cf1c3ca5bd3d": {
+      "G3_A_04": null,
+      "g3-types": null
+    },
+    "b97baa17-91c1-5746-a150-c430b8c66951": {
+      "g3-info-forms": "primary"
+    },
+    "b97f5e6f-d8a3-5c7a-8961-e828265b29f8": {
+      "g3-io": "primary"
+    },
+    "baa9c6b7-54a9-5923-aa07-a1690551abf8": {
+      "g4-slides": "primary"
+    },
+    "bad87ada-fed3-5670-b702-b10e74ac34d5": {
+      "g4-web-safe": "primary"
+    },
+    "bbc1c7d3-c4e9-5cfb-a102-74a645ecb2d2": {
+      "g3-protect": "primary"
+    },
+    "bc0bb894-f6af-5e6b-b72a-00ea0eaca015": {
+      "g4-slide-format": "primary"
+    },
+    "bc7059e8-6133-51e6-8f72-65cb02105aa3": {
+      "g5-product": "primary"
+    },
+    "bca2ff3d-2edb-512e-8ea4-ec7d06cec327": {
+      "G3_A_04": "primary"
+    },
+    "be3d2c0e-9091-5277-838c-73401e0f7a0f": {
+      "g5-copy": null
+    },
+    "bed21336-bfaa-51c5-b4f0-92dc0f1aecbb": {
+      "g3-power": null,
+      "g3-desktop": null
+    },
+    "bf21ee6d-de0d-5661-ad30-0abfa3145696": {
+      "g3-benefits": "primary"
+    },
+    "bf94d798-3ff0-5177-8d84-3ec87aed0931": {
+      "g3-types": "primary"
+    },
+    "bf9580be-5a61-584a-ba55-65219b9cd3b8": {
+      "g4-hardware": "primary"
+    },
+    "bfbc11b8-f17a-5951-875d-1495d0ce9439": {
+      "g5-image": "primary"
+    },
+    "c1347cde-0b15-5260-b4bb-0196ab325f57": {
+      "g5-repeat": "primary"
+    },
+    "c1cf1313-7f51-5b12-bc5e-571b93763df9": {
+      "g5-product": "primary"
+    },
+    "c1eae9a3-8a90-5986-8c2f-9bcea7bf3f2d": {
+      "g3-io": null
+    },
+    "c313c2ea-2d13-5a85-8d07-3baa111fd45a": {},
+    "c32fbf69-7e0f-598d-866a-769ab2e1cc5f": {
+      "g3-electric": "primary"
+    },
+    "c3925594-9006-5ec7-a8fd-bd47d2d100a2": {
+      "g3-task": null,
+      "G3_F_01": null
+    },
+    "c44de7e9-2529-5732-99e5-c693e36053ae": {
+      "g5-info-task": "primary"
+    },
+    "c48db182-7854-5a40-aefe-bd8435b08bf1": {
+      "g3-human-processing": "primary"
+    },
+    "c527c2c0-e322-58ae-b582-6bb53f18f7c8": {
+      "G3_A_01": null
+    },
+    "c55390f7-e43f-5500-a2d4-255879a5cd00": {
+      "g3-device-processing": "primary"
+    },
+    "c599d995-0a7b-5b2a-a86d-24fe0688478f": {
+      "g4-care": "primary"
+    },
+    "c5cb256c-ee87-5e79-8e70-3806ee38d22a": {
+      "g4-web-safe": "primary"
+    },
+    "c5daa8a8-7a08-502c-8033-651adbfe6763": {
+      "g3-electric": "primary"
+    },
+    "c6bee414-3bbf-52ab-ac56-9b1031397f0b": {
+      "g4-web-info": "primary"
+    },
+    "c6ccd0ad-2322-5ba7-8109-a8021e5248e4": {
+      "G3_F_01": "primary"
+    },
+    "c6db17c4-33e7-58bc-bdd2-b402f60fe2d7": {
+      "g3-protect": "primary"
+    },
+    "c70adc1a-d3d0-5d72-b20a-b666fc7e6942": {
+      "g4-care": "primary"
+    },
+    "c776b390-751a-5a0c-8a2f-a23e58b835e1": {
+      "g5-privacy": "primary"
+    },
+    "c7ce50dc-5fea-57f2-9b06-a95864530aca": {
+      "g3-health": "primary"
+    },
+    "c91426a4-a05c-5607-85c8-a448ddfc5245": {
+      "G3_A_01": "primary"
+    },
+    "c9e8c3cc-b00d-5b16-9fe1-a052cffef448": {
+      "g3-power": "primary"
+    },
+    "cab0a1ab-f728-586e-85da-8ce06067d736": {
+      "g3-typing": "primary"
+    },
+    "cb2a6276-0c8d-55d1-b9c1-5f96d92ed7db": {
+      "g5-software": "primary"
+    },
+    "cb344105-4e17-5fc8-b4f9-0b528313b72f": {
+      "g3-io": "primary"
+    },
+    "cbaec0c4-93a4-541a-83cc-fed9733f59aa": {
+      "g3-internet": "primary"
+    },
+    "cbb9f716-945f-5e3a-ae9f-9c4f719d4899": {
+      "g3-health": "primary"
+    },
+    "cbdc4769-091b-5f1a-a7d9-5b6c260c1ba8": {
+      "g5-product": "primary"
+    },
+    "cd0ddf7f-a3cd-5128-aca3-0612f80c326d": {
+      "G3_A_01": "primary"
+    },
+    "cda52610-0833-5bf1-b67c-3657d945bfb3": {
+      "g3-device-processing": "primary"
+    },
+    "cda59b3d-763d-554d-9fa1-a7882bf7ff72": {
+      "g4-search": "primary"
+    },
+    "ce6a976e-b580-57c0-aaf0-1472669337c9": {
+      "g3-types": null
+    },
+    "ce77eaca-b748-5a10-b6ac-0ef94b686b9c": {
+      "g3-info-forms": "primary"
+    },
+    "ce8aeb6f-e105-571f-85d6-31a81b2a4581": {
+      "g4-search": null
+    },
+    "ceb80186-cae4-51fd-91dd-4357272df1b5": {
+      "g3-typing": null
+    },
+    "cee4bbe9-a502-5b9c-a328-a40b2eeca51a": {
+      "g5-font": "primary"
+    },
+    "cef12ce3-09e7-5ba2-9ede-08a40f872e38": {
+      "g3-mouse": "primary"
+    },
+    "cef464d4-2569-5849-b453-c507d8ba5a5c": {
+      "g5-info-task": "primary"
+    },
+    "cf6651b0-3e0f-589a-9057-92f503f259f4": {
+      "G3_A_04": "primary"
+    },
+    "cf8d548f-9641-52c5-8e21-e83bbc6c4268": {
+      "g3-types": "primary"
+    },
+    "cf8e1972-db90-5d4a-a2dc-2c6331be0d2a": {
+      "g3-task": null,
+      "G3_F_01": null
+    },
+    "d191f07b-995d-502e-a602-ba33695fd1b1": {
+      "g5-move": "primary"
+    },
+    "d1e24541-acb2-5ffa-bba0-e07db24e2fff": {
+      "g5-pen": "supporting",
+      "g5-sequence": "primary"
+    },
+    "d21ae1d2-b902-5613-af2c-45c1121b0d5c": {
+      "g3-types": "primary"
+    },
+    "d227be92-e583-5d25-90f1-b243bfcec098": {
+      "g3-typing-app": "primary"
+    },
+    "d26b1526-ac23-523c-9cc3-32ca68dce10a": {
+      "g5-website": "primary"
+    },
+    "d2f2bf83-494e-5b09-9048-83dabc479af8": {
+      "g3-typing": "primary"
+    },
+    "d3ff532c-9a29-5074-a10d-26cb18564498": {
+      "g3-typing": "primary"
+    },
+    "d4530bd4-39dd-5067-9f8c-4f5ad6292af0": {
+      "g3-keyboard": "primary"
+    },
+    "d48a3b55-5514-5f9e-bd69-aea484890664": {
+      "G3_A_01": "primary"
+    },
+    "d5ea8235-4909-567e-9517-59c4afaeddf4": {
+      "g3-device-processing": null
+    },
+    "d605ed6c-9f4d-598e-b0df-b2e5721fdfa8": {
+      "g3-power": null,
+      "g3-desktop": null
+    },
+    "d6908e4a-3194-5318-a311-6608c07ee6f2": {
+      "G3_A_04": "primary"
+    },
+    "d70fff61-0752-55b7-8554-10b3e23a16eb": {
+      "G3_A_01": "primary"
+    },
+    "d82702a6-5f0f-568a-bcf7-c5fef225d818": {
+      "g5-copyright": "primary"
+    },
+    "d82c8103-be3f-5fdf-982f-2d42c7a313ba": {
+      "g4-search": "primary"
+    },
+    "d8985f09-61ce-5aa4-92ea-44bd8a0867ae": {
+      "g3-electric": null
+    },
+    "d94a2d57-6b17-5dd6-8d57-06b39a5f1660": {
+      "g3-power": "primary"
+    },
+    "d960d98f-bd10-5479-b091-753211e7c6f3": {
+      "G3_A_01": "primary"
+    },
+    "da638b74-0820-5a38-a211-4bdb764a9275": {
+      "g5-pen": "supporting",
+      "g5-sequence": "primary"
+    },
+    "db00c247-ca1f-52df-999e-9958296139f4": {
+      "g4-number-keys": null
+    },
+    "dc012272-5c8b-5589-9d41-2d40d31e7cc2": {
+      "g3-device-processing": "primary"
+    },
+    "dc043a76-76c9-5f4e-a917-d0fe85253a0c": {
+      "g4-fluency": "primary"
+    },
+    "dc220a14-2e32-51df-bf46-906a0b063050": {
+      "g3-classify": "primary"
+    },
+    "dc38b91d-b564-5590-8479-ed47d5de3cb7": {
+      "g4-care": "primary"
+    },
+    "dd1cf84f-f96e-5e06-b4ae-792e78496581": {
+      "g4-slide-format": null
+    },
+    "dd24dd2f-d9bc-5faf-a171-caa03c897db0": {
+      "g4-search": "primary"
+    },
+    "dde95a25-ef5c-5f73-89ed-e4d24e50ab3f": {
+      "g4-slides": "primary"
+    },
+    "dea9ac3a-97ca-56a9-8e68-96f8ad0ff2ba": {
+      "g3-io": null
+    },
+    "dee2f70e-f93b-5844-b9ea-8881e7bfbb07": {
+      "g4-file-ops": null
+    },
+    "df213e3c-5349-56ee-90a6-9ac84c6eab51": {
+      "G3_A_01": "primary"
+    },
+    "e00a8f15-e5a2-5f0a-8858-2f2cc6a111bb": {
+      "g4-number-keys": "primary"
+    },
+    "e09f8ad1-d195-5f55-9d08-7c4bfe3c29fe": {
+      "g3-personal": "primary"
+    },
+    "e0c8aea2-01a1-5788-b26a-8c0cbd7cf99f": {
+      "g5-copy": "primary"
+    },
+    "e0cd5cef-c294-5c4e-9127-41a69c970996": {
+      "g3-human-processing": "primary"
+    },
+    "e11732ae-8c73-519d-955d-55f63bd57daa": {
+      "g5-sequence": null,
+      "g5-pen": null
+    },
+    "e1978143-3172-5ab5-9d48-4e91875c7cf7": {
+      "g3-keyboard": "primary"
+    },
+    "e288407a-2f7c-5384-b55c-b0ae79375fc5": {
+      "g3-device-processing": "primary"
+    },
+    "e2ab7527-d94e-58cd-8dbb-3920742c9bf9": {
+      "G3_A_04": "primary",
+      "g3-types": null
+    },
+    "e2b8e3b5-1d3f-53d9-9811-513efae4b430": {
+      "g4-search": "primary"
+    },
+    "e2e2a4f4-0733-555b-955e-b64b75513156": {
+      "g3-internet": "primary"
+    },
+    "e3416581-5169-5b6b-a55f-27ebff407403": {
+      "G3_F_01": "primary"
+    },
+    "e456f0d1-13e1-5973-ac82-9a63d063d1cd": {
+      "g4-web-info": "primary"
+    },
+    "e4f9c69e-5eaf-5ff9-a394-0aa974da228e": {
+      "g3-health": "primary"
+    },
+    "e505ad4e-b2f4-5ff2-8ef7-56b38674d8bd": {
+      "g4-web-info": "primary"
+    },
+    "e553a8df-d69d-56a6-a6d6-49fd042942d2": {
+      "g3-human-processing": "primary"
+    },
+    "e56f3b2a-1d6b-52e6-830c-a88334b8e890": {
+      "g3-keyboard": "primary"
+    },
+    "e5972faf-39a7-5f85-abdc-5d283dadc4ff": {
+      "g3-human-processing": "primary"
+    },
+    "e5a5b84b-af5b-534d-bd1c-bd3fe605d32e": {
+      "g5-share": "primary"
+    },
+    "e5a5bd04-9311-5828-9b7a-a01dbfbabb35": {
+      "g3-device-processing": "primary"
+    },
+    "e6a0e233-2a4d-5dcc-946e-6ff7cab63433": {
+      "g3-power": null,
+      "g3-desktop": null
+    },
+    "e6c507ca-4beb-5f65-b0fc-2a799ee9a748": {
+      "G3_A_04": "primary"
+    },
+    "e6c708ef-d92c-5fd9-ade5-67a360e52362": {
+      "g5-copy": "primary"
+    },
+    "e7da2795-1a59-5651-b7b6-dd37abf45c7a": {
+      "g3-web-safe": "primary"
+    },
+    "e9143142-e651-5455-a4c3-7a0f0593ba26": {
+      "G3_A_04": "primary"
+    },
+    "ea79393d-13ad-54f0-930f-75314a846bb1": {
+      "g3-mouse": "primary"
+    },
+    "eadee151-380a-5329-8c26-056c3aead2f0": {
+      "g5-copyright": null,
+      "g5-privacy": null
+    },
+    "eb7621ad-af89-5f25-a626-4ab181d0fbd5": {
+      "g3-keyboard": "primary"
+    },
+    "ec174ef9-78d1-5b22-a276-9f279b54143f": {
+      "g3-health": "primary"
+    },
+    "ec556476-7c57-5cea-9fc0-d22f8cbb9b28": {
+      "g3-typing": "primary"
+    },
+    "ed1b6c07-45b0-53f5-86c6-65f70549fac4": {
+      "g3-mouse": null
+    },
+    "ed202f7e-4bdb-522e-9905-ea4f2a2333eb": {
+      "g3-power": "primary"
+    },
+    "ed7d83da-ac15-5f3d-b390-5a19129e6784": {
+      "g5-pen": "primary"
+    },
+    "edb83cd0-f53f-50df-85d4-f2681649b247": {
+      "g3-keyboard": "primary"
+    },
+    "ee213128-9448-572d-91f7-b39fa13255b5": {
+      "g3-types": "primary"
+    },
+    "ef8f3304-7dc6-5c7c-a369-798cd8860f14": {
+      "g5-website": "primary"
+    },
+    "ef9cd111-6f1f-5460-8a72-5a54646c1340": {
+      "g5-costume": "primary"
+    },
+    "efee6fa7-dd14-5bb8-8dd9-08177c66409e": {
+      "G3_F_01": "primary"
+    },
+    "f04d8c50-d8ee-59fd-bdc0-2037bd962eb6": {
+      "g5-file-search": "primary"
+    },
+    "f05cb491-d248-5864-954a-2bb296afc265": {
+      "g3-power": "primary"
+    },
+    "f0dc488c-ce19-5ea8-8989-1a9c6ccc1123": {},
+    "f22d574d-39b0-5768-bc94-acc48965473d": {
+      "G3_A_01": "primary"
+    },
+    "f285c3df-82c4-5cbd-9be2-11d2af43051a": {
+      "G3_A_01": "primary"
+    },
+    "f29b6675-613b-5b69-a1f5-b4025415d4ad": {
+      "g4-slide-format": null
+    },
+    "f2b6234b-4094-5d1a-86dc-dd548a5294d6": {
+      "g3-electric": null
+    },
+    "f3217d8f-c199-547c-857e-3a9c4661d894": {
+      "g5-copyright": "primary"
+    },
+    "f33bae5f-b9c6-5498-aa1f-b760fa3ee598": {
+      "g4-slide-format": null
+    },
+    "f36ff76d-ee3a-5974-b93d-2b52d8ed9cd1": {
+      "g3-typing": "primary"
+    },
+    "f372ddfb-f38b-50b6-9b2e-ebb9e233c352": {
+      "g4-web-safe": "primary"
+    },
+    "f37dda58-5df9-5d13-a878-4751415da75f": {
+      "g3-electric": "primary"
+    },
+    "f394de26-af95-5046-a35d-76c6575b2a43": {
+      "g3-mouse": null
+    },
+    "f3b25189-b77e-5f8b-8ade-8ea2cf5cf222": {
+      "g3-mouse": "primary"
+    },
+    "f448f70e-9171-5884-897d-1e919519af6c": {
+      "g5-info-task": "primary"
+    },
+    "f4557725-971a-5c35-9460-7d56e912aacd": {
+      "g3-power": "primary"
+    },
+    "f4e1b238-3687-50ce-99aa-73d7b254d157": {
+      "G3_F_01": "primary"
+    },
+    "f548e5b9-7c8a-5a0e-87c0-3443a14249cc": {
+      "g3-io": "primary"
+    },
+    "f57203b4-ffac-5f88-8352-919fd5450a7c": {
+      "g5-organize": "primary"
+    },
+    "f6368361-4330-5c28-8276-9d498fb5c69c": {
+      "g3-power": "primary"
+    },
+    "f6e30455-6e3c-5955-b803-a97eeebe80f3": {
+      "g3-files": "primary"
+    },
+    "f744fbe9-8dfd-5f00-b949-35714b05afa2": {
+      "G3_A_04": "primary"
+    },
+    "f7d7bb12-1a7d-5318-b516-ad0b895b8fb5": {
+      "g3-types": "primary"
+    },
+    "f88a55c5-4bb5-5b1d-9533-c36895316aa0": {
+      "g3-human-processing": "primary"
+    },
+    "f8e0958d-6585-5d6f-9fd7-b40f4de7d9bf": {
+      "g4-hardware": "primary"
+    },
+    "f92cb8b5-8350-5e52-aae4-3415cb138406": {
+      "g4-search": null
+    },
+    "faf195d8-53f5-585d-bcff-bd43fb39dda0": {
+      "g3-human-processing": null
+    },
+    "fb28213f-b91c-5386-9a33-889a8cea829f": {
+      "g4-software": "primary"
+    },
+    "fb406a5c-5a70-559b-b977-452aa513bdff": {
+      "g3-keyboard": null
+    },
+    "fbeb1393-0488-574f-bff5-efa509c5e2c9": {
+      "g3-electric": "primary"
+    },
+    "fbfa3d10-f7e3-5a0c-b30c-bb6a8f90d683": {
+      "g3-keyboard": null
+    },
+    "fc921397-6327-5f37-9fc2-333601d6c820": {
+      "g3-io": null
+    },
+    "fcab02d8-2d31-5af2-a667-0ecb6c9084b9": {
+      "g3-mouse": "primary"
+    },
+    "fea21cb2-fd06-5748-8a97-7850ea8cc88a": {
+      "g3-keyboard": null
+    },
+    "fee970bf-99ac-5527-82dc-83b5d9c51cd0": {
+      "g5-info-task": "primary"
+    },
+    "fefda859-3c6f-5ef8-a980-9e7b546af20f": {
+      "g3-task": "primary"
+    },
+    "ff82a067-2c2c-585e-84ff-76966f42fcce": {
+      "g3-power": "primary"
+    },
+    "ff96da7c-e525-5ad3-8319-906db07dbae4": {
+      "g4-slide-save": "primary"
+    }
+  },
+  "before_counts": {
+    "primary_chunks": 525,
+    "supporting_chunks": 15,
+    "null_chunks": 128,
+    "null_links": 149,
+    "multi_ku_chunks": 44,
+    "unmapped_chunks": 8
+  },
+  "definition_decisions": [
+    {
+      "proposal_key": "g3-types",
+      "previous_objective": "Phân biệt máy tính để bàn, xách tay, bảng và điện thoại thông minh; nhận biết cách bố trí các bộ phận của từng loại.",
+      "effective_objective": "Phân biệt máy tính để bàn, xách tay, bảng và điện thoại thông minh; nhận biết cách bố trí các bộ phận của từng loại.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "017e8b51-5a22-52f6-a052-ddf48718e2ee",
+        "190b62b1-e3b8-5e0a-a3f0-57f46156feef",
+        "1e64b9b3-00e4-5323-9ead-20c54a24ece1",
+        "21726f26-803c-5c48-96b2-dc3917a6955f",
+        "38210ac0-576d-56d1-81f8-dfc7388f755f",
+        "3afba2c9-23a1-5a6b-82b1-70e492dcd088",
+        "46cf3f38-b2f8-5f3a-a29d-df2abac2e18b",
+        "4e99a8c7-b07e-5e83-a07b-d504d585c118",
+        "4eeb67df-0939-571b-95fe-d8488dc57051",
+        "54c80d4f-7dbc-54bd-b5f7-e859140fd3d4",
+        "71e2c40e-3532-5d4d-95de-4ebc5d7563ac",
+        "a541cc5f-d284-58b9-bd31-68ede32b6aa1",
+        "a63c6877-cba3-5e5b-bcfd-b232359cc86d",
+        "b006c2af-596b-5fc0-827a-ea03559727e7",
+        "b08013ee-85e6-5556-89c0-f7a7d8e740e9",
+        "b8d7395e-3f7c-56f5-b884-cf1c3ca5bd3d",
+        "bf94d798-3ff0-5177-8d84-3ec87aed0931",
+        "ce6a976e-b580-57c0-aaf0-1472669337c9",
+        "cf8d548f-9641-52c5-8e21-e83bbc6c4268",
+        "d21ae1d2-b902-5613-af2c-45c1121b0d5c",
+        "e2ab7527-d94e-58cd-8dbb-3920742c9bf9",
+        "ee213128-9448-572d-91f7-b39fa13255b5",
+        "f7d7bb12-1a7d-5318-b516-ad0b895b8fb5"
+      ]
+    },
+    {
+      "proposal_key": "g3-internet",
+      "previous_objective": "Nêu loại thông tin có thể xem, nghe trên Internet; dùng trình duyệt truy cập địa chỉ để xem nội dung phù hợp.",
+      "effective_objective": "Nêu loại thông tin có thể xem, nghe trên Internet; dùng trình duyệt truy cập địa chỉ để xem nội dung phù hợp.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "039e356b-2dc1-5332-acca-c1249d0d3b0e",
+        "06eb36bd-3e12-5e96-879f-4cee0dd355db",
+        "37e6db26-b038-57a5-9441-177abe3ba91a",
+        "3de00102-70fd-5d50-b93f-8a5492af59d7",
+        "405c428e-58be-5927-9c6c-867b51d4d004",
+        "49df1b13-c7ae-5fb1-bf28-b39306e1f716",
+        "56176841-7c0d-51c2-be71-21e23cdac1d1",
+        "7a0c314d-f069-51dd-ae8b-be207c6b918a",
+        "8cc4cc85-57d6-5d1c-a876-14d4b783fceb",
+        "b60fb601-6c1e-5f7c-a60e-241424409255",
+        "cbaec0c4-93a4-541a-83cc-fed9733f59aa",
+        "e2e2a4f4-0733-555b-955e-b64b75513156"
+      ]
+    },
+    {
+      "proposal_key": "g4-fluency",
+      "previous_objective": "Giải thích lợi ích gõ đúng cách, duy trì vị trí tay và luyện gõ đoạn văn để tăng tốc độ, độ chính xác.",
+      "effective_objective": "Giải thích lợi ích gõ đúng cách, duy trì vị trí tay và luyện gõ đoạn văn để tăng tốc độ, độ chính xác.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "00defde4-dcea-592e-981a-3251f0d45ad9",
+        "262e41b5-82aa-5b7c-bb5e-eb287a47f19d",
+        "2bc546f8-cb35-59a5-a550-1de66903280b",
+        "45c62d32-219b-5f1a-9f71-15e9f3bd372c",
+        "82e89594-7238-5878-b2a4-0d008d8fd70a",
+        "8dcd8bed-8806-57c6-813b-15c9977d3eb7",
+        "ae5c9f66-2c6f-5f7a-97fa-16e4c0568b4a",
+        "dc043a76-76c9-5f4e-a917-d0fe85253a0c"
+      ]
+    },
+    {
+      "proposal_key": "g5-file-search",
+      "previous_objective": "Dùng Search trong phần mềm quản lí tệp để tìm, mở tệp và nhận biết các cách hiển thị danh sách.",
+      "effective_objective": "Dùng Search trong phần mềm quản lí tệp để tìm, mở tệp và nhận biết các cách hiển thị danh sách.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "0bdf981e-0de4-5bf5-a8df-7a8fc166f758",
+        "123400a1-2730-55f0-8250-3717fa927e44",
+        "20f77986-39ba-53a5-83ad-d6383d693276",
+        "298f3c7b-8d9a-58d9-ab8f-c22be6c3fd78",
+        "5577dddd-35ee-564e-bd09-f08d169ef8bf",
+        "b80d38aa-a26e-5d1e-9244-19ea99fb5b4e",
+        "f04d8c50-d8ee-59fd-bdc0-2037bd962eb6"
+      ]
+    },
+    {
+      "proposal_key": "g5-info-task",
+      "previous_objective": "Xác định thông tin cần có, còn thiếu và nguồn thu thập; chọn thông tin hữu ích cho nhiệm vụ.",
+      "effective_objective": "Xác định thông tin cần có, còn thiếu và nguồn thu thập; chọn thông tin hữu ích cho nhiệm vụ.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "0f9f0493-c00f-5934-b649-999a963d7a0d",
+        "15820015-af5b-5400-841e-a81fa6cd44d0",
+        "25426fe3-4b0a-533c-bf1a-e8c8d5e10498",
+        "33efd3bd-3ab9-5268-b3eb-e5344be305ef",
+        "41c75da5-236d-589a-8195-96517d5e6f2d",
+        "529a1222-41f0-57c9-b88d-a767da15df76",
+        "67331538-b36c-51af-b09a-022e47b76655",
+        "68576325-91a3-55eb-8278-187ff977d120",
+        "a07d7ecd-b84f-5e63-b86f-70324bf07869",
+        "b450e250-7f19-5701-b25e-09b4a779c9d3",
+        "c44de7e9-2529-5732-99e5-c693e36053ae",
+        "cef464d4-2569-5849-b453-c507d8ba5a5c",
+        "f448f70e-9171-5884-897d-1e919519af6c",
+        "fee970bf-99ac-5527-82dc-83b5d9c51cd0"
+      ]
+    },
+    {
+      "proposal_key": "g5-product",
+      "previous_objective": "Chọn phần mềm và thực hiện các bước tạo, lưu sản phẩm số phục vụ học tập hoặc đời sống.",
+      "effective_objective": "Chọn phần mềm và thực hiện các bước tạo, lưu sản phẩm số phục vụ học tập hoặc đời sống.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "207a6929-239c-5ae1-a700-9b1e72be8053",
+        "9f965eae-2493-5fe6-bc0b-9a555485fa99",
+        "bc7059e8-6133-51e6-8f72-65cb02105aa3",
+        "c1cf1313-7f51-5b12-bc5e-571b93763df9",
+        "cbdc4769-091b-5f1a-a7d9-5b6c260c1ba8"
+      ]
+    },
+    {
+      "proposal_key": "g5-software",
+      "previous_objective": "Chọn phần mềm phù hợp sản phẩm hoặc kĩ năng muốn luyện; nêu lợi ích của việc sử dụng máy tính thành thạo.",
+      "effective_objective": "Chọn phần mềm phù hợp sản phẩm hoặc kĩ năng muốn luyện; nêu lợi ích của việc sử dụng máy tính thành thạo.",
+      "classification": "approved_policy",
+      "resolution": "retain_current_objective",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "127eb9d6-c12e-55cb-b3bd-4179fb0366cd",
+        "21edf344-c2e3-5a06-b778-71397969f3f3",
+        "2c30e70b-5f76-55a4-8de5-a61b3f1b2bd4",
+        "339af555-8910-532c-a8e4-d9fa31babbb8",
+        "381bb59d-1fcc-5b64-9138-927d7671403a",
+        "3da838d0-8dd8-571a-8095-4c01cc75c767",
+        "3e6db09d-0dba-53a3-8c08-f03582c628ca",
+        "75c8e39b-8e49-587a-9ef0-34f53179762a",
+        "941723f4-c2e9-5d16-a736-0bb16a8530ed",
+        "a4bb270d-1a8d-5dc0-be9a-c9d653b1711f",
+        "cb2a6276-0c8d-55d1-b9c1-5f96d92ed7db"
+      ]
+    },
+    {
+      "proposal_key": "g3-desktop",
+      "previous_objective": "Chọn, di chuyển biểu tượng, kích hoạt và đóng phần mềm trong môi trường minh hoạ của SGK.",
+      "effective_objective": "Sử dụng các thao tác chuột để chọn, di chuyển biểu tượng, mở và đóng phần mềm trên màn hình nền theo tình huống trong SGK.",
+      "classification": "approved_definition",
+      "resolution": "replace_proposal_definition",
+      "proposal_definition_updated": true,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "06b8db32-b80a-5ea7-8db3-feb5d639b1c3",
+        "26437b25-e891-5e16-87eb-3fe52a66565d",
+        "5f0af56f-eba5-5a48-b0c0-425dd6efdd74",
+        "77780092-b571-5b36-be8e-4fe2bd9f0616",
+        "79c7d50b-df08-5f3b-aa63-88c3776e288d",
+        "8138e31d-80e8-521e-a3f0-d05f83b720cf",
+        "8e2fa37d-84dc-5d36-acba-9080b6b129a9",
+        "8f116a64-0ebe-5c0a-9f95-bb33c9225d0f",
+        "959fb332-5810-58ff-9d3f-702b2058c8f5",
+        "b2f49875-4b88-5f6c-b126-741c7e52362b",
+        "bed21336-bfaa-51c5-b4f0-92dc0f1aecbb",
+        "d605ed6c-9f4d-598e-b0df-b2e5721fdfa8",
+        "e6a0e233-2a4d-5dcc-946e-6ff7cab63433"
+      ]
+    },
+    {
+      "proposal_key": "g3-human-processing",
+      "previous_objective": "Phân biệt thông tin tiếp nhận, xử lí trong bộ não và kết quả xử lí trong hoạt động của con người.",
+      "effective_objective": "Xác định thông tin con người tiếp nhận, việc bộ não xử lí thông tin đó và kết quả của quá trình xử lí trong các tình huống cụ thể.",
+      "classification": "approved_definition",
+      "resolution": "replace_proposal_definition",
+      "proposal_definition_updated": true,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "0d0f073f-c369-5c70-865e-176ac9179db5",
+        "13642f8b-221d-5f6f-afd6-7ba68e438b40",
+        "1e9ce2e5-b944-56c0-93fb-0f1d970594bf",
+        "2c724d73-6e4c-538b-bdca-f4b0d9661e71",
+        "35ac49e3-7a8b-5a1a-a06c-3f9e38af6511",
+        "5aa7fb30-8e63-5c51-bc56-4f5f284a1ea8",
+        "6a89db13-d935-547e-86c3-c4fe87e05ed0",
+        "6eefd99c-c0a8-5b25-937f-0dedf79fa2d3",
+        "81983af2-df2b-5897-a8da-8249aa804266",
+        "8c144683-e9bf-5b65-8540-805d2bc92b9a",
+        "9eb890ae-abec-5ef9-8f55-779144b311ad",
+        "c48db182-7854-5a40-aefe-bd8435b08bf1",
+        "e0cd5cef-c294-5c4e-9127-41a69c970996",
+        "e553a8df-d69d-56a6-a6d6-49fd042942d2",
+        "e5972faf-39a7-5f85-abdc-5d283dadc4ff",
+        "f88a55c5-4bb5-5b1d-9533-c36895316aa0",
+        "faf195d8-53f5-585d-bcff-bd43fb39dda0"
+      ]
+    },
+    {
+      "proposal_key": "g4-slides",
+      "previous_objective": "Khởi động phần mềm trình chiếu, thêm trang, chọn bố cục, nhập nội dung và chèn ảnh.",
+      "effective_objective": "Khởi động phần mềm trình chiếu và tạo trang chiếu đơn giản bằng cách thêm trang, chọn bố cục phù hợp, nhập văn bản và chèn ảnh theo yêu cầu; phân biệt với thao tác lưu, định dạng và tạo hiệu ứng.",
+      "classification": "approved_definition",
+      "resolution": "replace_proposal_definition",
+      "proposal_definition_updated": true,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "058ab91a-52f3-5416-825c-cf9996de06c7",
+        "18447295-8c6d-5170-be3b-b974b6362760",
+        "30b19561-1287-5dcc-8237-36fa25354962",
+        "3dec3a58-c9a5-5e94-bc04-558460bdc7f5",
+        "4ab7ea70-045d-52d4-a7a4-b5d781810627",
+        "5283edc7-e68a-508e-a34f-fcbbf4e900af",
+        "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a",
+        "69a7604f-22ea-5854-bb7e-225fc944fb22",
+        "883259d5-ad6f-560a-ae04-c0481ae28c45",
+        "a0447f92-53d7-5092-930d-c0b2f25112cb",
+        "a541604e-2554-5af6-ae33-8120466c0595",
+        "a658b4e0-54e8-593e-b158-15d838c995ec",
+        "baa9c6b7-54a9-5923-aa07-a1690551abf8",
+        "dde95a25-ef5c-5f73-89ed-e4d24e50ab3f"
+      ]
+    },
+    {
+      "proposal_key": "g5-organize",
+      "previous_objective": "Sắp xếp tệp, thư mục theo nội dung hợp lí; thực hiện tạo, di chuyển, sao chép, xoá để tổ chức dữ liệu.",
+      "effective_objective": "Sắp xếp tệp, thư mục theo nội dung hợp lí; thực hiện tạo, di chuyển, sao chép, xoá để tổ chức dữ liệu.",
+      "classification": "approved_policy",
+      "resolution": "retain_draft_pending_evidence",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "03104267-0fe9-5163-8687-54e1b571cef4",
+        "118067e8-dd3d-585a-831a-a1b18be160a1",
+        "2ce2b6d0-9478-51d0-9bf5-43caf923d7f5",
+        "4fe4273e-7763-5ef5-aa84-3a8ed81c595e",
+        "5298a7cb-0007-5210-80bc-594e838a7c24",
+        "5d717333-e97a-57a6-b48f-3472a21e6693",
+        "7a8ffbad-c532-56b4-aaa5-8c5322c4f556",
+        "a6cb5eef-f4f2-5b4b-9b5f-92dd9fa50e03",
+        "f57203b4-ffac-5f88-8352-919fd5450a7c"
+      ],
+      "evidence_status": "pending_evidence",
+      "restriction": "Move to, Copy to, Delete: giữ null khi chưa có đủ chứng cứ; không tạo KU thay thế."
+    },
+    {
+      "proposal_key": "g3-slides",
+      "previous_objective": "Thực hiện mở phần mềm, nhập nội dung, lưu và trình chiếu theo ví dụ trong SGK.",
+      "effective_objective": "Thực hiện mở phần mềm, nhập nội dung, lưu và trình chiếu theo ví dụ trong SGK.",
+      "classification": "approved_policy",
+      "resolution": "retain_separate_ku_cancel_merge",
+      "proposal_definition_updated": false,
+      "mapping_status": "mapping_not_approved",
+      "review_status": "needs_review",
+      "selected_role": null,
+      "database_changed": false,
+      "affected_chunk_ids": [
+        "4adae84f-25c8-518b-836b-638fbb496297"
+      ],
+      "merge_cancelled": true,
+      "restriction": "Giữ riêng trong MVP; không chuyển chunk sang G3_F_01."
+    }
+  ],
+  "role_policy": {
+    "classification": "approved_policy",
+    "primary": "Mục tiêu kiến thức chính mà chunk trực tiếp dạy hoặc kiểm tra.",
+    "supporting": "Kiến thức hỗ trợ mục tiêu chính.",
+    "null": "Chưa đủ bằng chứng, không phù hợp hoặc chưa thể xác định mục tiêu nổi trội.",
+    "primary_required": false,
+    "question_solution_independent": true,
+    "role_proposals_are_mapping_approval": false,
+    "mapping_status": "mapping_not_approved"
+  },
+  "role_reassessment": {
+    "changed_definition_chunk_ids": [
+      "058ab91a-52f3-5416-825c-cf9996de06c7",
+      "06b8db32-b80a-5ea7-8db3-feb5d639b1c3",
+      "0d0f073f-c369-5c70-865e-176ac9179db5",
+      "13642f8b-221d-5f6f-afd6-7ba68e438b40",
+      "18447295-8c6d-5170-be3b-b974b6362760",
+      "1e9ce2e5-b944-56c0-93fb-0f1d970594bf",
+      "26437b25-e891-5e16-87eb-3fe52a66565d",
+      "2c724d73-6e4c-538b-bdca-f4b0d9661e71",
+      "30b19561-1287-5dcc-8237-36fa25354962",
+      "35ac49e3-7a8b-5a1a-a06c-3f9e38af6511",
+      "3dec3a58-c9a5-5e94-bc04-558460bdc7f5",
+      "4ab7ea70-045d-52d4-a7a4-b5d781810627",
+      "5283edc7-e68a-508e-a34f-fcbbf4e900af",
+      "5aa7fb30-8e63-5c51-bc56-4f5f284a1ea8",
+      "5f0af56f-eba5-5a48-b0c0-425dd6efdd74",
+      "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a",
+      "69a7604f-22ea-5854-bb7e-225fc944fb22",
+      "6a89db13-d935-547e-86c3-c4fe87e05ed0",
+      "6eefd99c-c0a8-5b25-937f-0dedf79fa2d3",
+      "77780092-b571-5b36-be8e-4fe2bd9f0616",
+      "79c7d50b-df08-5f3b-aa63-88c3776e288d",
+      "8138e31d-80e8-521e-a3f0-d05f83b720cf",
+      "81983af2-df2b-5897-a8da-8249aa804266",
+      "883259d5-ad6f-560a-ae04-c0481ae28c45",
+      "8c144683-e9bf-5b65-8540-805d2bc92b9a",
+      "8e2fa37d-84dc-5d36-acba-9080b6b129a9",
+      "8f116a64-0ebe-5c0a-9f95-bb33c9225d0f",
+      "959fb332-5810-58ff-9d3f-702b2058c8f5",
+      "9eb890ae-abec-5ef9-8f55-779144b311ad",
+      "a0447f92-53d7-5092-930d-c0b2f25112cb",
+      "a541604e-2554-5af6-ae33-8120466c0595",
+      "a658b4e0-54e8-593e-b158-15d838c995ec",
+      "b2f49875-4b88-5f6c-b126-741c7e52362b",
+      "baa9c6b7-54a9-5923-aa07-a1690551abf8",
+      "bed21336-bfaa-51c5-b4f0-92dc0f1aecbb",
+      "c48db182-7854-5a40-aefe-bd8435b08bf1",
+      "d605ed6c-9f4d-598e-b0df-b2e5721fdfa8",
+      "dde95a25-ef5c-5f73-89ed-e4d24e50ab3f",
+      "e0cd5cef-c294-5c4e-9127-41a69c970996",
+      "e553a8df-d69d-56a6-a6d6-49fd042942d2",
+      "e5972faf-39a7-5f85-abdc-5d283dadc4ff",
+      "e6a0e233-2a4d-5dcc-946e-6ff7cab63433",
+      "f88a55c5-4bb5-5b1d-9533-c36895316aa0",
+      "faf195d8-53f5-585d-bcff-bd43fb39dda0"
+    ],
+    "links": [
+      {
+        "chunk_id": "058ab91a-52f3-5416-825c-cf9996de06c7",
+        "proposal_key": "g4-slides",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Đáp án ngắn cần câu hỏi để xác định thao tác tạo trang; giữ null."
+      },
+      {
+        "chunk_id": "06b8db32-b80a-5ea7-8db3-feb5d639b1c3",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Câu hỏi kiểm tra chọn/kích hoạt biểu tượng bằng chuột; mục tiêu giao diện chính, cơ chế chuột hỗ trợ."
+      },
+      {
+        "chunk_id": "0d0f073f-c369-5c70-865e-176ac9179db5",
+        "proposal_key": "g3-human-processing",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Hai ý a/b chỉ nêu sự kiện, thiếu nhãn xử lí ngoài câu hỏi; giữ null và phụ thuộc parent."
+      },
+      {
+        "chunk_id": "13642f8b-221d-5f6f-afd6-7ba68e438b40",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tự nêu tai mũi tiếp nhận, bộ não xử lí, chân thực hiện kết quả; đủ mối liên hệ trong context đã ghi."
+      },
+      {
+        "chunk_id": "18447295-8c6d-5170-be3b-b974b6362760",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Hỏi chọn bố cục Title cho trang giới thiệu; trực tiếp kiểm tra bố cục phù hợp."
+      },
+      {
+        "chunk_id": "1e9ce2e5-b944-56c0-93fb-0f1d970594bf",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Dẫn tình huống ở câu trước để hỏi kết quả xử lí; context đã ghi đủ, giữ primary như đề xuất."
+      },
+      {
+        "chunk_id": "26437b25-e891-5e16-87eb-3fe52a66565d",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Thực hành trên biểu tượng và cửa sổ; mục tiêu giao diện chính, cơ chế chuột hỗ trợ."
+      },
+      {
+        "chunk_id": "2c724d73-6e4c-538b-bdca-f4b0d9661e71",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tình huống hát nêu lời/nhạc đầu vào, bộ não kết hợp và câu hát/cảm xúc đầu ra; trực tiếp đủ căn cứ."
+      },
+      {
+        "chunk_id": "30b19561-1287-5dcc-8237-36fa25354962",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Yêu cầu nhận diện nút chèn ảnh từ máy; mục tiêu chèn ảnh rõ khi kèm ảnh câu hỏi."
+      },
+      {
+        "chunk_id": "35ac49e3-7a8b-5a1a-a06c-3f9e38af6511",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tình huống điểm 10 hỏi thông tin nhận và suy nghĩ kết quả; trực tiếp kiểm tra objective mới."
+      },
+      {
+        "chunk_id": "3dec3a58-c9a5-5e94-bc04-558460bdc7f5",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Có đầy đủ các bước Start, Microsoft Office, PowerPoint; lời giải độc lập cho phần khởi động."
+      },
+      {
+        "chunk_id": "4ab7ea70-045d-52d4-a7a4-b5d781810627",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Thêm trang 4 và chèn ảnh là mục tiêu chính; yêu cầu lưu lại là supporting của KU lưu riêng."
+      },
+      {
+        "chunk_id": "5283edc7-e68a-508e-a34f-fcbbf4e900af",
+        "proposal_key": "g4-slides",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Chỉ vị trí biểu tượng trong ảnh; giữ phụ thuộc ảnh/câu hỏi và null, không tự nâng vai trò."
+      },
+      {
+        "chunk_id": "5aa7fb30-8e63-5c51-bc56-4f5f284a1ea8",
+        "proposal_key": "g3-human-processing",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Các ý a/b thiếu quan hệ đầu vào/kết quả khi dùng riêng; giữ null, không suy từ question."
+      },
+      {
+        "chunk_id": "5f0af56f-eba5-5a48-b0c0-425dd6efdd74",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Điền thao tác để di chuyển biểu tượng, mở và thoát phần mềm; mục đích giao diện chính, chuột hỗ trợ."
+      },
+      {
+        "chunk_id": "6331eb47-d0f3-50fb-ba4c-a0b3c373bf8a",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tạo ba trang có nội dung và ảnh là yêu cầu chính; lưu là thao tác hỗ trợ riêng, không gộp vào định nghĩa g4-slides."
+      },
+      {
+        "chunk_id": "69a7604f-22ea-5854-bb7e-225fc944fb22",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Sắp thứ tự tạo trang và chèn ảnh; đúng quy trình tạo trang đơn giản."
+      },
+      {
+        "chunk_id": "6a89db13-d935-547e-86c3-c4fe87e05ed0",
+        "proposal_key": "g3-human-processing",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Chỉ đánh dấu hành động rụt tay; thiếu giải thích quan hệ nếu tách khỏi tình huống, giữ null."
+      },
+      {
+        "chunk_id": "6eefd99c-c0a8-5b25-937f-0dedf79fa2d3",
+        "proposal_key": "g3-human-processing",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Các ô đáp án ngắn phụ thuộc bảng và ba tình huống câu hỏi; giữ null, không coi là giải thích độc lập."
+      },
+      {
+        "chunk_id": "77780092-b571-5b36-be8e-4fe2bd9f0616",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Lời giải tự nêu vị trí con trỏ, nháy chọn và nháy đúp mở phần mềm; đủ hướng dẫn giao diện riêng."
+      },
+      {
+        "chunk_id": "79c7d50b-df08-5f3b-aa63-88c3776e288d",
+        "proposal_key": "g3-desktop",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Mục thoát chỉ nói nháy chuột mà thiếu nút X; giữ null và đọc cùng câu hỏi, không sao chép primary."
+      },
+      {
+        "chunk_id": "8138e31d-80e8-521e-a3f0-d05f83b720cf",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Yêu cầu thực hành di chuyển, chọn, kích hoạt và đóng cửa sổ; đúng objective giao diện, không chỉ hỏi tên thao tác."
+      },
+      {
+        "chunk_id": "81983af2-df2b-5897-a8da-8249aa804266",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tự nêu sự kiện nghe/ngửi và hành động đi nhanh, kèm nhãn tiếp nhận/kết quả; giữ primary có căn cứ riêng."
+      },
+      {
+        "chunk_id": "883259d5-ad6f-560a-ae04-c0481ae28c45",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Nêu chọn bố cục, New Slide và Pictures; trực tiếp dạy tạo trang đơn giản, phù hợp ranh giới mới."
+      },
+      {
+        "chunk_id": "8c144683-e9bf-5b65-8540-805d2bc92b9a",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": null,
+        "reason": "Chỉ gọi tên bộ não là bộ phận xử lí, không có tình huống hoặc thông tin đầu vào/kết quả như objective mới; hạ đề xuất về null, cần ngữ cảnh minh họa."
+      },
+      {
+        "chunk_id": "8e2fa37d-84dc-5d36-acba-9080b6b129a9",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Nêu nháy đúp This PC và dấu X; trực tiếp dạy mở/đóng phần mềm bằng chuột."
+      },
+      {
+        "chunk_id": "8f116a64-0ebe-5c0a-9f95-bb33c9225d0f",
+        "proposal_key": "g3-desktop",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Có hướng dẫn nguồn, giao diện và tắt máy; nhiều mục tiêu ngang nhau, giữ null độc lập với câu hỏi."
+      },
+      {
+        "chunk_id": "959fb332-5810-58ff-9d3f-702b2058c8f5",
+        "proposal_key": "g3-desktop",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Ghi nhớ tắt/khởi động máy và mở/đóng phần mềm cùng mức độ; giữ null cho cả hai KU."
+      },
+      {
+        "chunk_id": "9eb890ae-abec-5ef9-8f55-779144b311ad",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": null,
+        "reason": "Nêu vai trò bộ não và hành động ở mức khái quát, thiếu tình huống cụ thể/đầu vào của objective mới; hạ về null, cần ví dụ kèm theo."
+      },
+      {
+        "chunk_id": "a0447f92-53d7-5092-930d-c0b2f25112cb",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Hỏi lệnh tạo trang chiếu mới, đúng phần thêm trang; không nhầm với lưu/định dạng/hiệu ứng."
+      },
+      {
+        "chunk_id": "a541604e-2554-5af6-ae33-8120466c0595",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Nêu trình tự khởi động PowerPoint; phần đóng cửa sổ là ngữ cảnh thao tác, không mở rộng sang lưu/định dạng."
+      },
+      {
+        "chunk_id": "a658b4e0-54e8-593e-b158-15d838c995ec",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tự nêu quan hệ Title và trang đầu giới thiệu; đủ kiến thức riêng về bố cục."
+      },
+      {
+        "chunk_id": "b2f49875-4b88-5f6c-b126-741c7e52362b",
+        "proposal_key": "g3-desktop",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Lời giải nêu rõ chọn/kéo thả, nháy đúp và dấu X; tự có trình tự, không kế thừa vai trò câu hỏi."
+      },
+      {
+        "chunk_id": "baa9c6b7-54a9-5923-aa07-a1690551abf8",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Lời giải ghi đủ mở, tạo mới, thêm trang và chèn ảnh; mục tiêu tạo trang rõ trong nội dung riêng."
+      },
+      {
+        "chunk_id": "bed21336-bfaa-51c5-b4f0-92dc0f1aecbb",
+        "proposal_key": "g3-desktop",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Khởi động, dùng giao diện và tắt máy là các phần ngang nhau; chưa đủ căn cứ chọn primary."
+      },
+      {
+        "chunk_id": "c48db182-7854-5a40-aefe-bd8435b08bf1",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tình huống thấy nắng và đội mũ yêu cầu thông tin đầu vào/kết quả; phù hợp objective mới."
+      },
+      {
+        "chunk_id": "d605ed6c-9f4d-598e-b0df-b2e5721fdfa8",
+        "proposal_key": "g3-desktop",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Trộn an toàn nguồn, tắt máy và biểu tượng; câu hỏi không có mục tiêu nổi trội duy nhất."
+      },
+      {
+        "chunk_id": "dde95a25-ef5c-5f73-89ed-e4d24e50ab3f",
+        "proposal_key": "g4-slides",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Sắp thứ tự khởi động PowerPoint bằng Start; thuộc phần khởi động của objective mới."
+      },
+      {
+        "chunk_id": "e0cd5cef-c294-5c4e-9127-41a69c970996",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Bài nối bộ phận với hành động xử lí dùng tình huống trước; quan hệ tiếp nhận/bộ não/kết quả rõ khi kèm context."
+      },
+      {
+        "chunk_id": "e553a8df-d69d-56a6-a6d6-49fd042942d2",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Ba tình huống yêu cầu xác định thông tin, bộ phận xử lí và kết quả; khớp rõ objective mới."
+      },
+      {
+        "chunk_id": "e5972faf-39a7-5f85-abdc-5d283dadc4ff",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tình huống biển yêu cầu ghép thông tin nhận được và hành động kết quả; mục tiêu quá trình xử lí rõ."
+      },
+      {
+        "chunk_id": "e6a0e233-2a4d-5dcc-946e-6ff7cab63433",
+        "proposal_key": "g3-desktop",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Danh sách đánh dấu gồm nguồn, tắt máy và biểu tượng; cần đọc câu hỏi, không chọn một primary."
+      },
+      {
+        "chunk_id": "f88a55c5-4bb5-5b1d-9533-c36895316aa0",
+        "proposal_key": "g3-human-processing",
+        "previous_role": "primary",
+        "role_proposal": "primary",
+        "reason": "Tình huống nồi nóng hỏi thông tin tiếp nhận; trực tiếp kiểm tra một thành phần của quá trình xử lí."
+      },
+      {
+        "chunk_id": "faf195d8-53f5-585d-bcff-bd43fb39dda0",
+        "proposal_key": "g3-human-processing",
+        "previous_role": null,
+        "role_proposal": null,
+        "reason": "Chỉ đánh dấu nồi canh nóng; cần câu hỏi để biết đó là thông tin tiếp nhận, giữ null."
+      }
+    ],
+    "cancelled_merge_recheck": {
+      "chunk_id": "4adae84f-25c8-518b-836b-638fbb496297",
+      "proposal_key": "g3-slides",
+      "previous_role": null,
+      "role_proposal": "primary",
+      "reason": "KU g3-slides được giữ riêng theo quyết định chủ nội dung. Chính chunk nêu mở PowerPoint, nhập nội dung, lưu và F5, khớp objective riêng và SGK CTST3 PDF 71. Sau đọc riêng, đề xuất primary; không phải phê duyệt mapping hoặc suy từ số ứng viên."
+    },
+    "mapping_status": "mapping_not_approved"
+  },
+  "generic_solution_policy": {
+    "classification": "approved_policy",
+    "chunk_ids": [
+      "1c9c3974-b367-5346-b23e-4fdff558a9a7",
+      "2502bf7c-9773-51bc-8fb6-6a717db1a956",
+      "6be0f796-dbe3-537a-8508-9f31413cc2a0",
+      "b89c1580-2d8b-5235-be81-50a96752bf2e",
+      "c313c2ea-2d13-5a85-8d07-3baa111fd45a",
+      "f0dc488c-ce19-5ea8-8989-1a9c6ccc1123"
+    ],
+    "preserve_source_and_parent": true,
+    "independent_ku_allowed": false,
+    "standalone_student_guidance_allowed": false,
+    "future_rag_requirement": "Chỉ dùng kèm câu hỏi cha như lời nhắc thực hành; không dùng riêng làm hướng dẫn cho học sinh.",
+    "retrieval_implemented": false,
+    "mapping_status": "mapping_not_approved"
+  },
+  "content_handling": {
+    "classification": "approved_policy",
+    "source_location_note": "Yêu cầu nêu content_review_findings.json; file đó thực tế có 5 nhận xét KU seed và 7 nhận xét nguồn. 10 nhóm được chỉ rõ trong yêu cầu khớp duy nhất 12 additional_content_holds trong mapping_quality_review.json. Không diễn giải thành phê duyệt 5 mapping seed hoặc 7 nguồn.",
+    "canonical_existing_path": "mapping_quality_review.json#/additional_content_holds",
+    "legacy_findings_sha256": "851c95c23f4bd6cba83a11b9add361460138dd23a476ab6cddd709f450ec014f",
+    "groups": [
+      {
+        "group_id": "H01",
+        "title": "Loa và ranh giới G3_A_04/g3-io",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "0b0488cd-f646-5455-a23a-ee51f82323f1",
+            "content_sha256": "333aab1b0116d2917d156e7a77960d9231a096b0e3d972a850f88469824ac5d6",
+            "unit_key": "vbt-kntt3-B3-6",
+            "parent_question_id": "655128ad-7fe8-5766-9b26-2c1940ae5639",
+            "context_dependence": "requires_question_and_image",
+            "issue_and_handling": "Có liên kết Loa–âm thanh ngoài objective bốn bộ phận; giữ null chờ xử lý phạm vi seed/g3-io.",
+            "mapping_status": "mapping_not_approved"
+          },
+          {
+            "chunk_id": "655128ad-7fe8-5766-9b26-2c1940ae5639",
+            "content_sha256": "a49e78bebd1483a0439f42c457e2cfdf93f6f22935a261586b676c26b9ab1abd",
+            "unit_key": "vbt-kntt3-B3-6",
+            "parent_question_id": null,
+            "context_dependence": "boundary_pending",
+            "issue_and_handling": "Bài ghép có chức năng loa ngoài bốn bộ phận trong objective seed; cần chốt ranh giới với g3-io, không tự sửa seed.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H02",
+        "title": "Màn hình cảm ứng và g3-types/g3-io",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "48eec557-a6a2-5e2f-83f1-8094ce547685",
+            "content_sha256": "c6e0c0fbbec5c38bedf9dd6dfd7d3d399fbd91c6b9ecd9a4a7562fa362258e35",
+            "unit_key": "vbt-kntt3-B3-7",
+            "parent_question_id": null,
+            "context_dependence": "boundary_pending",
+            "issue_and_handling": "Câu chỉ hỏi thiết bị có màn hình cảm ứng, chưa hỏi phân biệt chức năng vào/ra; cần duyệt ranh giới g3-types/g3-io.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H03",
+        "title": "Lời giải giác quan khẳng định quá mức",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "13e485db-2919-5082-bb35-c8b379ebdad5",
+            "content_sha256": "3f83734e355032afa9f5aabaa545e8b4a5d32ead1abc1f4923ba74177cf6ac68",
+            "unit_key": "vbt-cd3-A2-B1-A36",
+            "parent_question_id": "a4250384-4010-572f-8483-f61b41f0fe25",
+            "context_dependence": "requires_question_and_image",
+            "issue_and_handling": "Giải thích dùng giác quan nhưng kết luận đoán hết mọi vật mạnh hơn chứng cứ; chưa gán vai trò trước khi duyệt diễn đạt, không sửa dataset.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H04",
+        "title": "Tắt máy và bảo vệ máy tính",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "1728ff1e-eb56-5c15-bdf9-794ac607d942",
+            "content_sha256": "b1bef4f20fdba01a0e148c7bc4a93ebf0bba9a5c3452b4f078817fddee256ea7",
+            "unit_key": "kntt3-b4-cautions",
+            "parent_question_id": null,
+            "context_dependence": "boundary_pending",
+            "issue_and_handling": "Trộn tắt nguồn, giữ biểu tượng và bảo vệ thiết bị; một candidate g3-power chưa đủ đại diện toàn nội dung.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H05",
+        "title": "Cầm chuột và chọn phương án sai",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "187952f9-3147-5d85-9b39-2208a0f52432",
+            "content_sha256": "979c9113a28e439c3a8beeb74d93e53953658cc79d96bacc774122ef013083e4",
+            "unit_key": "vbt-cd3-A1-B3-A16",
+            "parent_question_id": "4d74a317-c9de-5f50-8b89-ced6921785b5",
+            "context_dependence": "requires_question_and_image",
+            "issue_and_handling": "Lời giải gọi một cách đặt ngón đúng là không đúng do diễn đạt mục 2; cần đọc câu hỏi để hiểu phép phủ định, không dùng độc lập.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H06",
+        "title": "Thoát phần mềm thiếu thao tác cụ thể",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "79c7d50b-df08-5f3b-aa63-88c3776e288d",
+            "content_sha256": "6fdd5e0cf6e7005537a767ac70aa8aec1aa80b2e4644421ad06f96e6845bdb13",
+            "unit_key": "vbt-kntt3-B4-8",
+            "parent_question_id": "5f0af56f-eba5-5a48-b0c0-425dd6efdd74",
+            "context_dependence": "requires_question",
+            "issue_and_handling": "Mục c chỉ nói nháy chuột để thoát, không chỉ nút đóng; chưa đủ hướng dẫn độc lập, không sao chép vai trò question.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H07",
+        "title": "New folder, Move to, Copy to, Delete",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "2ce2b6d0-9478-51d0-9bf5-43caf923d7f5",
+            "content_sha256": "1ccca83cbdc1fdcd23f8fcf43e3d97366a7050664fb2260c37ef44fa4bf3f008",
+            "unit_key": "vbt-cd5-C2-B1-12",
+            "parent_question_id": null,
+            "context_dependence": "boundary_pending",
+            "issue_and_handling": "Bốn lệnh New folder/Move to/Copy to/Delete vượt căn cứ tạo và tổ chức cây của anchor lớp 5; giữ nguyên nguồn, giữ null, cần chứng cứ đầy đủ từng thao tác. Lời giải mã ghép phải đọc cùng câu hỏi.",
+            "mapping_status": "mapping_not_approved"
+          },
+          {
+            "chunk_id": "7a8ffbad-c532-56b4-aaa5-8c5322c4f556",
+            "content_sha256": "d973b225ba4a2165b2729a345f8e8b5b94daee52b5e0c720d8c0b2b458d7dcf5",
+            "unit_key": "vbt-cd5-C2-B1-12",
+            "parent_question_id": "2ce2b6d0-9478-51d0-9bf5-43caf923d7f5",
+            "context_dependence": "answer_code_requires_context",
+            "issue_and_handling": "Bốn lệnh New folder/Move to/Copy to/Delete vượt căn cứ tạo và tổ chức cây của anchor lớp 5; giữ nguyên nguồn, giữ null, cần chứng cứ đầy đủ từng thao tác. Lời giải mã ghép phải đọc cùng câu hỏi.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H08",
+        "title": "Phép tính minh họa chia nhiệm vụ",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "a76f6331-c7a6-5002-9095-43d0004a1d61",
+            "content_sha256": "a9733ce52828e910c11bc3ecfd2c4c1eeb408d509641ea1f7017d585227de226",
+            "unit_key": "vbt-ctst3-B13-5",
+            "parent_question_id": "7cb2e5aa-4180-5423-b28e-72dd80d0c937",
+            "context_dependence": "requires_question",
+            "issue_and_handling": "Chuỗi biến đổi số học không giải thích việc chia nhiệm vụ; chưa có căn cứ vai trò G3_F_01 độc lập.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H09",
+        "title": "Đoạn khuyến khích luyện gõ",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "ceb80186-cae4-51fd-91dd-4357272df1b5",
+            "content_sha256": "4cf96ce06156efbe5246cb6df7ed1888eb6a92b89e4ccd8a0354fab741a1e69e",
+            "unit_key": "cd3-a3-b4-summary",
+            "parent_question_id": null,
+            "context_dependence": "boundary_pending",
+            "issue_and_handling": "Đoạn chỉ khuyến khích luyện và ghi kết quả; chưa dạy phân công ngón như objective g3-typing. Cần duyệt chuyển ứng viên sang luyện tập/phần mềm hoặc giữ ngữ cảnh.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      },
+      {
+        "group_id": "H10",
+        "title": "Font kết hợp Caps Lock",
+        "classification": "approved_policy",
+        "cases": [
+          {
+            "chunk_id": "f33bae5f-b9c6-5498-aa1f-b760fa3ee598",
+            "content_sha256": "84f2575c5425dffe7f0a999843bc063a4209a7b7e38891cbba104114bf33f1dc",
+            "unit_key": "cd4-e1-b2-format",
+            "parent_question_id": null,
+            "context_dependence": "boundary_pending",
+            "issue_and_handling": "Chunk kết hợp Font với Caps Lock; không ép vào KU định dạng. Objective chữ hoa đã được đồng ý về nội dung nhưng chưa cho phép tạo KU/mapping; giữ null.",
+            "mapping_status": "mapping_not_approved"
+          }
+        ]
+      }
+    ],
+    "source_edits_allowed": false,
+    "mapping_status": "mapping_not_approved"
+  },
+  "caps_shift": {
+    "classification": "pending_evidence",
+    "content_objective_classification": "approved_definition",
+    "intended_objective": "Sử dụng các phím phù hợp để nhập chữ hoa và chuyển đổi giữa chữ hoa, chữ thường khi soạn nội dung trang chiếu.",
+    "ku_creation_authorized": false,
+    "mapping_authorized": false,
+    "mapping_status": "mapping_not_approved",
+    "chunk_ids": [
+      "abbd5919-28e9-50bc-84f6-6f9341ece7fa",
+      "8d5733f1-b4cf-5187-a25b-c3ad4c84bd9c"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "SHIFT-SGK-3",
+        "source_type": "sgk",
+        "document_key": "sgk-ctst3",
+        "source_sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+        "pdf_pages": [
+          44
+        ],
+        "printed_pages": [
+          43
+        ],
+        "chunk_id": "80d8b492-52fe-56f8-b20e-e6d38cbb1e38",
+        "content_sha256": "23daea0811a5113bc5ef12d95746029fe0377005b0977347955f1ff89ade4448",
+        "quote": "Lưu ý: Nhấn phím Shift và gõ phím kí tự để viết chữ hoa.",
+        "observation": "Đọc trực quan toàn trang PDF 44, mục tạo/đổi tên/xoá thư mục; dòng lưu ý hướng dẫn Shift để viết chữ hoa. Đã có trong chunk SGK MVP lớp 3, không thêm chunk.",
+        "scope_limit": "Lớp 3 CTST, đặt tên thư mục; chưa phải SGK CD4 hoặc ngữ cảnh trang chiếu.",
+        "visually_checked": true
+      },
+      {
+        "evidence_id": "CAPS-SGK-4",
+        "source_type": "sgk",
+        "document_key": "sgk-cd4",
+        "source_sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+        "pdf_pages": [
+          31,
+          32
+        ],
+        "printed_pages": [
+          30,
+          31
+        ],
+        "chunk_id": "f33bae5f-b9c6-5498-aa1f-b760fa3ee598",
+        "content_sha256": "84f2575c5425dffe7f0a999843bc063a4209a7b7e38891cbba104114bf33f1dc",
+        "observation": "Đọc lại toàn hai trang: Caps Lock và nhấn lại để về chữ thường; không có hướng dẫn Shift trên hai trang này.",
+        "scope_limit": "Không suy rằng toàn bộ SGK CD4 không có Shift.",
+        "visually_checked": true
+      },
+      {
+        "evidence_id": "SHIFT-VBT-WEB-4",
+        "source_type": "printed_web_solution_page",
+        "document_key": "pdf-cd4-e-b2xxx",
+        "source_sha256": "afc4f3ec1d25d5a17d6b61dda5bd3588b88a0e5704dc3d5663acd875a9b067bd",
+        "pdf_pages": [
+          3
+        ],
+        "printed_pages": [
+          25
+        ],
+        "chunk_id": "8d5733f1-b4cf-5187-a25b-c3ad4c84bd9c",
+        "content_sha256": "aaac3c0bd09925a90ecdacf486b6c8c548ab75bc844710efdac84cfd1cab1751",
+        "quote": "Các cách để gõ chữ hoa trên trang chiếu: Sử dụng phím Caps Lock hoặc phím Shift.",
+        "observation": "Câu 10, lời giải trang web lưu PDF, nêu Caps Lock hoặc Shift khi gõ chữ hoa trên trang chiếu.",
+        "scope_limit": "Lời giải web cho VBT, không phải bằng chứng SGK hoặc xác thực VBT chính thức.",
+        "visually_checked": true
+      }
+    ],
+    "verification_result": "Shift có bằng chứng SGK trong MVP lớp 3 và lời giải web lớp 4; không chỉ xuất hiện trong lời giải VBT. Chưa xác nhận Shift trong SGK CD4 ở ngữ cảnh trang chiếu.",
+    "search_limit": "Đã rà chữ Shift/Caps Lock trong 653 chunk và xem trực quan các trang liên quan. Thử trích text 5 SGK và PDF lời giải không tìm được chữ Shift dù ảnh có chữ; không dùng kết quả text rỗng làm bằng chứng vắng mặt.",
+    "pending_decision": "Chủ nội dung quyết định có chấp nhận chứng cứ SGK lớp 3 cho kỹ năng nhập chữ hoa trong objective lớp 4 hay cần thêm chứng cứ cùng lớp/ngữ cảnh. Chưa cho phép tạo KU hoặc gán mapping; không kết luận Shift sai."
+  }
+}
