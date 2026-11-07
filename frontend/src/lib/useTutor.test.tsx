@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   sessions: vi.fn(),
   session: vi.fn(),
   messages: vi.fn(),
-  streamMessage: vi.fn(),
+  send: vi.fn(),
   createSession: vi.fn(),
   closeSession: vi.fn(),
 }))
@@ -23,7 +23,7 @@ vi.mock('./api', async (importOriginal) => {
       sessions: mocks.sessions,
       session: mocks.session,
       messages: mocks.messages,
-      streamMessage: mocks.streamMessage,
+      send: mocks.send,
       createSession: mocks.createSession,
       closeSession: mocks.closeSession,
     },
@@ -77,7 +77,10 @@ describe('useTutor', () => {
       next_cursor: null,
     })
 
-    mocks.streamMessage.mockResolvedValue(null)
+    mocks.send.mockResolvedValue({
+      messages: [],
+      reply_mode: 'none',
+    })
   })
 
   afterEach(() => {
@@ -101,24 +104,22 @@ describe('useTutor', () => {
     )
   })
 
-  it('appends delta chunks to the pending assistant message', async () => {
-    // Chỉ lần tải lịch sử sau khi gửi tin nhắn bị lỗi.
-    // Nhờ đó có thể kiểm tra nội dung delta trước khi đồng bộ lịch sử.
+  it('displays the full API response when history synchronization fails', async () => {
+    const userMessage = makeMessage('user-1', 'user', 'Hi')
+    const assistantMessage = makeMessage(
+      'assistant-1',
+      'assistant',
+      'Hello from API',
+    )
+
+    mocks.send.mockResolvedValue({
+      messages: [userMessage, assistantMessage],
+      reply_mode: 'demo',
+    })
+
     mocks.messages
       .mockResolvedValueOnce({ items: [], next_cursor: null })
       .mockRejectedValueOnce(new Error('History unavailable'))
-
-    mocks.streamMessage.mockImplementation(
-      async (
-        _id: string,
-        _content: string,
-        onDelta: (text: string) => void,
-      ) => {
-        onDelta('Hello ')
-        onDelta('world')
-        return null
-      },
-    )
 
     const { result } = renderHook(() => useTutor(), { wrapper })
 
@@ -130,26 +131,16 @@ describe('useTutor', () => {
       await result.current.sendMessage('  Hi  ')
     })
 
-    expect(result.current.messages).toHaveLength(2)
-    expect(result.current.messages[0]).toMatchObject({
-      role: 'user',
-      content: 'Hi',
-    })
-    expect(result.current.messages[1]).toMatchObject({
-      role: 'assistant',
-      content: 'Hello world',
-    })
+    expect(result.current.messages).toEqual([
+      userMessage,
+      assistantMessage,
+    ])
     expect(result.current.notice).toContain('Lịch sử chưa đồng bộ')
     expect(result.current.busy).toBe(false)
-    expect(result.current.canSend).toBe(true)
-    expect(mocks.streamMessage).toHaveBeenCalledWith(
-      'session-1',
-      'Hi',
-      expect.any(Function),
-    )
+    expect(mocks.send).toHaveBeenCalledWith('session-1', 'Hi')
   })
 
-  it('replaces the pending assistant message with the final server message', async () => {
+  it('synchronizes messages with the server history after sending', async () => {
     const userMessage = makeMessage('user-1', 'user', 'Hi')
     const assistantMessage = makeMessage(
       'assistant-1',
@@ -157,16 +148,10 @@ describe('useTutor', () => {
       'Hello from server',
     )
 
-    mocks.streamMessage.mockImplementation(
-      async (
-        _id: string,
-        _content: string,
-        onDelta: (text: string) => void,
-      ) => {
-        onDelta('Hello')
-        return assistantMessage
-      },
-    )
+    mocks.send.mockResolvedValue({
+      messages: [userMessage, assistantMessage],
+      reply_mode: 'demo',
+    })
 
     mocks.messages
       .mockResolvedValueOnce({ items: [], next_cursor: null })
@@ -194,7 +179,7 @@ describe('useTutor', () => {
   })
 
   it('keeps pending messages and requires history review after an uncertain error', async () => {
-    mocks.streamMessage.mockRejectedValue(
+    mocks.send.mockRejectedValue(
       new ApiError('Connection interrupted', 0, true),
     )
 
@@ -218,7 +203,7 @@ describe('useTutor', () => {
   })
 
   it('removes pending messages and restores input after a definite error', async () => {
-    mocks.streamMessage.mockRejectedValue(
+    mocks.send.mockRejectedValue(
       new ApiError('Invalid request', 400, false),
     )
 
