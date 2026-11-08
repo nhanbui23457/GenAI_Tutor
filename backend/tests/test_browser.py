@@ -1,5 +1,6 @@
 """Frontend regression against a fresh in-memory PGlite DB and local servers."""
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -46,8 +47,22 @@ def test_frontend_real_api(client, test_database, tmp_path):
         with psycopg.connect(test_database) as connection:
             connection.execute("ALTER TABLE public.learning_sessions ALTER COLUMN started_at "
                                "SET DEFAULT TIMESTAMPTZ '2025-01-02 03:04:00+00'")
+    # These accounts/messages exist only in this newly created PGlite fixture.
+    admin_email = 'browser-admin@example.com'
+    admin_password = secrets.token_urlsafe(24)
+    admin = client.post('/api/v1/auth/register', json={
+        'name': 'Local browser admin', 'email': admin_email, 'password': admin_password,
+    })
+    assert admin.status_code == 201
+    admin_id = admin.json()['student']['id']
+    markdown = '# Markdown fixture\n\n**Bold fixture**\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n<script>window.markdownUnsafe=true</script>\n<img src=x onerror="window.markdownUnsafe=true">\n[unsafe](javascript:alert(1))'
+    with psycopg.connect(test_database) as connection:
+        connection.execute("UPDATE public.students SET account_role='admin' WHERE id=%s", (admin_id,))
+        markdown_id = connection.execute("INSERT INTO public.learning_sessions(student_id,mode) VALUES (%s,'free_chat') RETURNING id", (admin_id,)).fetchone()[0]
+        connection.execute("INSERT INTO public.chat_messages(session_id,role,content) VALUES (%s,'assistant',%s)", (markdown_id,markdown))
     backend = Path(__file__).resolve().parents[1]
     api_port, frontend_port = free_port(), free_port()
+    assert api_port != frontend_port and not {api_port, frontend_port} & {8001, 5173}
     env = os.environ.copy()
     env.update({
         "PYTHON_DOTENV_DISABLED": "1", "DATABASE_URL": test_database, "APP_ENV": "test",
@@ -56,6 +71,8 @@ def test_frontend_real_api(client, test_database, tmp_path):
         "API_PROXY_TARGET": f"http://127.0.0.1:{api_port}",
         "WEEK4_FRONTEND_URL": f"http://127.0.0.1:{frontend_port}",
         "WEEK4_LOCAL_FIXTURE": "1",
+        "WEEK4_ADMIN_EMAIL": admin_email, "WEEK4_ADMIN_PASSWORD": admin_password,
+        "WEEK4_MARKDOWN_SESSION": str(markdown_id),
         "PYTHONPATH": str(backend) + os.pathsep + env.get("PYTHONPATH", ""),
     })
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0

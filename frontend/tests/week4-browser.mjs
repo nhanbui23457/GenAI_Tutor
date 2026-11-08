@@ -56,7 +56,7 @@ try {
     return logged.access_token
   }
   async function logout() {
-    await page.getByRole('button', { name: new RegExp(name) }).click()
+    await page.getByRole('button', { name: /^Tài khoản / }).click()
     await button('Đăng xuất').click()
     await page.waitForURL((url) => url.pathname === '/login')
     assert.equal(await page.evaluate(() => sessionStorage.getItem('genai-access-token')), null)
@@ -304,6 +304,97 @@ try {
   assert.equal(await button('Tiếp tục trò chuyện').count(), 0)
   assert.equal(await input.isDisabled(), true)
   record('foreign_session_deep_link_exposes_no_history_or_actions')
+
+  for (const path of ['/admin', '/admin/questions', '/admin/lessons', '/students']) {
+    await page.goto(origin + path)
+    await page.getByRole('alert').filter({ hasText: 'không có quyền' }).waitFor()
+    assert.equal(await page.getByRole('note').count(), 0)
+  }
+  record('student_denied_all_admin_routes')
+  await logout()
+  await page.goto(origin + '/admin')
+  await page.waitForURL((url) => url.pathname === '/login')
+  record('anonymous_admin_redirect')
+  assert.ok(process.env.WEEK4_ADMIN_EMAIL && process.env.WEEK4_ADMIN_PASSWORD)
+  await page.goto(origin + '/login?local_admin_check=1')
+  await field('Email').fill(process.env.WEEK4_ADMIN_EMAIL)
+  await field('Mật khẩu').fill(process.env.WEEK4_ADMIN_PASSWORD)
+  const adminLogin = responseFor('/auth/login', 'POST')
+  await button('Đăng nhập').click()
+  assert.equal((await adminLogin).status(), 200)
+  const adminResult = await (await adminLogin).json()
+  assert.equal(adminResult.student.role, 'admin')
+  const adminHeaders = { Authorization: 'Bearer ' + adminResult.access_token }
+  await page.waitForURL((url) => url.pathname === '/admin')
+  for (const path of ['/admin', '/admin/questions', '/admin/lessons', '/students']) {
+    const permission = responseFor('/auth/admin', 'GET')
+    await page.goto(origin + path)
+    assert.equal((await permission).status(), 200)
+    await page.getByRole('note').filter({ hasText: 'dữ liệu mẫu' }).waitFor()
+  }
+  await page.reload()
+  await page.getByRole('note').waitFor()
+  record('admin_login_four_routes_and_refresh')
+  for (const suffix of ['', '/messages']) {
+    assert.equal((await page.request.get(origin + `/api/v1/learning-sessions/${session.id}${suffix}`, { headers: adminHeaders })).status(), 404)
+  }
+  assert.equal((await page.request.post(origin + `/api/v1/learning-sessions/${session.id}/messages/stream`, { headers: adminHeaders, data: { content: 'Unauthorized fixture stream' } })).status(), 404)
+  record('admin_cannot_read_or_stream_another_accounts_chat')
+
+  await page.goto(origin + '/ai-tutor?session=' + process.env.WEEK4_MARKDOWN_SESSION)
+  await idle()
+  await history.getByRole('heading', { name: 'Markdown fixture', exact: true }).waitFor()
+  assert.equal(await history.locator('strong').textContent(), 'Bold fixture')
+  assert.equal(await history.locator('table').count(), 1)
+  assert.equal(await history.locator('script,img').count(), 0)
+  assert.equal(await page.evaluate(() => window.markdownUnsafe), undefined)
+  const hrefs = await history.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href') || ''))
+  assert.equal(hrefs.some((href) => /^javascript:/i.test(href)), false)
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  record('tv3_markdown_safe_html_links_tables_and_mobile')
+
+  const streamSession = await page.request.post(origin + '/api/v1/learning-sessions', { headers: adminHeaders, data: { mode: 'free_chat' } })
+  assert.equal(streamSession.status(), 201)
+  const streamId = (await streamSession.json()).id
+  const streamed = await page.evaluate(async (id) => {
+    const { api } = await import('/src/lib/api.ts')
+    let text = ''
+    const final = await api.streamMessage(id, 'Local browser stream once', (delta) => { text += delta })
+    return { text, final }
+  }, streamId)
+  assert.equal(streamed.text, streamed.final.content)
+  let storedStream = await (await page.request.get(origin + `/api/v1/learning-sessions/${streamId}/messages`, { headers: adminHeaders })).json()
+  assert.equal(storedStream.items.filter((item) => item.role === 'user').length, 1)
+  assert.equal(storedStream.items.at(-1).id, streamed.final.id)
+  record('real_sse_deltas_done_and_single_database_write')
+
+  let streamRequests = 0
+  let fallbackRequests = 0
+  page.on('request', (request) => {
+    if (request.method() !== 'POST') return
+    if (new URL(request.url()).pathname === `/api/v1/learning-sessions/${streamId}/messages/stream`) streamRequests++
+    if (new URL(request.url()).pathname === `/api/v1/learning-sessions/${streamId}/messages`) fallbackRequests++
+  })
+  await page.route(`**/learning-sessions/${streamId}/messages/stream`, async (route) => {
+    const saved = await route.fetch()
+    assert.equal(saved.status(), 200)
+    await route.abort('failed')
+  })
+  const lostStream = await page.evaluate(async (id) => {
+    const { api } = await import('/src/lib/api.ts')
+    try { await api.streamMessage(id, 'Stream committed response lost', () => {}); return { uncertain: false } }
+    catch (error) { return { uncertain: error.uncertain } }
+  }, streamId)
+  assert.equal(lostStream.uncertain, true)
+  await page.unroute(`**/learning-sessions/${streamId}/messages/stream`)
+  storedStream = await (await page.request.get(origin + `/api/v1/learning-sessions/${streamId}/messages`, { headers: adminHeaders })).json()
+  assert.equal(storedStream.items.filter((item) => item.content === 'Stream committed response lost').length, 1)
+  assert.equal(streamRequests, 1)
+  assert.equal(fallbackRequests, 0)
+  record('lost_stream_response_after_commit_does_not_retry_or_fallback')
+
   await logout()
   assert.deepEqual(errors, [])
   record('no_browser_runtime_errors')

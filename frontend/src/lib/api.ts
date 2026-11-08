@@ -34,6 +34,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
 const TOKEN_KEY = 'genai-access-token'
 const EXPIRY_KEY = 'genai-token-expires-at'
 export const AUTH_EXPIRED_EVENT = 'genai-auth-expired'
+const AUTH_CHANGED_EVENT = 'genai-auth-changed'
 
 // Survives reloads within this tab. Never store a password or log a token.
 export const tokenStore = {
@@ -42,10 +43,12 @@ export const tokenStore = {
   save: (result: LoginResult) => {
     sessionStorage.setItem(TOKEN_KEY, result.access_token)
     sessionStorage.setItem(EXPIRY_KEY, String(Date.now() + result.expires_in * 1000))
+    window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
   },
   clear: () => {
     sessionStorage.removeItem(TOKEN_KEY)
     sessionStorage.removeItem(EXPIRY_KEY)
+    window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
   },
 }
 
@@ -131,156 +134,122 @@ type StreamEvent =
   | { type: 'done'; message?: Message }
   | { type: 'error'; message?: string }
 
-  async function streamRequest(
-    id: string,
-    content: string,
-    onDelta: (text: string) => void,
-    signal?: AbortSignal,
-  ): Promise<Message | null> {
-    const token = tokenStore.get()
+async function streamRequest(
+  id: string,
+  content: string,
+  onDelta: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<Message | null> {
+  const token = tokenStore.get()
+  if (!token || (tokenStore.expiresAt() && tokenStore.expiresAt() <= Date.now())) {
+    expireLogin()
+    throw new ApiError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
+  }
+  if (signal?.aborted) throw new ApiError('Yêu cầu Stream đã bị hủy.', 0, false)
 
-    if (!token || (tokenStore.expiresAt() && tokenStore.expiresAt() <= Date.now())) {
+  const controller = new AbortController()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  const abort = () => {
+    controller.abort()
+    if (reader) void reader.cancel().catch(() => {})
+  }
+  const authChanged = () => { if (tokenStore.get() !== token) abort() }
+  signal?.addEventListener('abort', abort, { once: true })
+  window.addEventListener(AUTH_CHANGED_EVENT, authChanged)
+  let requestStarted = false
+  let completed = false
+  let timeout = window.setTimeout(abort, 20000)
+  const resetTimeout = () => {
+    window.clearTimeout(timeout)
+    timeout = window.setTimeout(abort, 20000)
+  }
+  const assertCurrent = () => {
+    if (tokenStore.get() !== token) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401)
+    if (tokenStore.expiresAt() && tokenStore.expiresAt() <= Date.now()) {
       expireLogin()
       throw new ApiError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
     }
-
-    const controller = new AbortController()
-    const abort = () => controller.abort()
-
-    if (signal?.aborted) controller.abort()
-    signal?.addEventListener('abort', abort, { once: true })
-
-    let receivedData = false
-    let completed = false
-
-    try {
-      const response = await fetch(
-        `${API_BASE}/learning-sessions/${encodeURIComponent(id)}/messages/stream`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'text/event-stream',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ content }),
-          signal: controller.signal,
-          cache: 'no-store',
-        },
-      )
-
-      if (response.status === 401) {
-        if (tokenStore.get() === token) expireLogin()
-        throw new ApiError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
+    if (controller.signal.aborted) throw new ApiError('Yêu cầu Stream đã bị hủy hoặc quá thời gian.', 0, requestStarted)
+  }
+  try {
+    assertCurrent()
+    requestStarted = true
+    const response = await fetch(
+      `${API_BASE}/learning-sessions/${encodeURIComponent(id)}/messages/stream`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ content }), signal: controller.signal, cache: 'no-store',
+      },
+    )
+    assertCurrent()
+    if (response.status === 401) {
+      expireLogin()
+      throw new ApiError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      assertCurrent()
+      throw new ApiError(responseError(body, response.status), response.status, response.status >= 500, body?.detail?.code)
+    }
+    if (!response.headers.get('content-type')?.includes('text/event-stream')) {
+      throw new ApiError('Máy chủ chưa trả về dữ liệu Stream SSE hợp lệ.', response.status, true)
+    }
+    if (!response.body) throw new ApiError('Máy chủ không cung cấp luồng dữ liệu.', response.status, true)
+    reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    let finalMessage: Message | null = null
+    const processEvent = (block: string) => {
+      assertCurrent()
+      const data = block.split(/\r?\n/).filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).replace(/^ /, '')).join('\n')
+      if (!data) return
+      if (data === '[DONE]') { completed = true; return }
+      let event: StreamEvent
+      try { event = JSON.parse(data) as StreamEvent }
+      catch { throw new ApiError('Dữ liệu Stream không đúng định dạng JSON.', 0, true) }
+      if (event.type === 'delta') {
+        if (typeof event.content !== 'string') throw new ApiError('Nội dung Stream không hợp lệ.', 0, true)
+        onDelta(event.content)
+      } else if (event.type === 'done') {
+        finalMessage = event.message ?? null
+        completed = true
+      } else if (event.type === 'error') {
+        throw new ApiError(event.message || 'AI không thể tạo câu trả lời.', 0, true)
       }
-
-      if (!response.ok) {
-        const body = await response.json().catch(() => null)
-        throw new ApiError(
-          responseError(body, response.status),
-          response.status,
-          response.status >= 500,
-        )
-      }
-
-      if (!response.headers.get('content-type')?.includes('text/event-stream')) {
-        throw new ApiError('Máy chủ chưa trả về dữ liệu Stream SSE hợp lệ.', response.status, true)
-      }
-
-      if (!response.body) {
-        throw new ApiError('Máy chủ không cung cấp luồng dữ liệu.', response.status, true)
-      }
-
-      const reader = response.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
-      let finalMessage: Message | null = null
-
-      const processEvent = (block: string) => {
-        const data = block
-          .split(/\r?\n/)
-          .filter((line) => line.startsWith('data:'))
-          .map((line) => line.slice(5).replace(/^ /, ''))
-          .join('\n')
-
-        if (!data) return
-
-        if (data === '[DONE]') {
-          completed = true
-          return
-        }
-
-        let event: StreamEvent
-
-        try {
-          event = JSON.parse(data) as StreamEvent
-        } catch {
-          throw new ApiError('Dữ liệu Stream không đúng định dạng JSON.', 0, true)
-        }
-
-        if (event.type === 'delta') {
-          if (typeof event.content !== 'string') {
-            throw new ApiError('Nội dung Stream không hợp lệ.', 0, true)
-          }
-
-          receivedData = true
-          onDelta(event.content)
-        } else if (event.type === 'done') {
-          finalMessage = event.message ?? null
-          completed = true
-        } else if (event.type === 'error') {
-          throw new ApiError(event.message || 'AI không thể tạo câu trả lời.', 0, true)
-        }
-      }
-
-      while (!completed) {
-        const { value, done } = await reader.read()
-
-        if (done) {
-          buffer += decoder.decode()
-          break
-        }
-
-        buffer += decoder.decode(value, { stream: true })
-
-        const blocks = buffer.split(/\r?\n\r?\n/)
-        buffer = blocks.pop() ?? ''
-
-        for (const block of blocks) {
-          processEvent(block)
-          if (completed) break
-        }
-      }
-
-      if (buffer.trim() && !completed) {
-        processEvent(buffer)
-      }
-
-      if (!completed) {
-        throw new ApiError(
-          'Luồng kết thúc trước khi máy chủ xác nhận hoàn tất.',
-          0,
-          true,
-        )
-      }
-
-      return finalMessage
-    } catch (cause) {
-      if (cause instanceof ApiError) throw cause
-
-      if (signal?.aborted) {
-        throw new ApiError('Yêu cầu Stream đã bị hủy.', 0, receivedData)
-      }
-
-      throw new ApiError(
-        'Mất kết nối trong khi nhận câu trả lời Stream.',
-        0,
-        true,
-      )
-    } finally {
-      signal?.removeEventListener('abort', abort)
+    }
+    while (!completed) {
+      const { value, done } = await reader.read()
+      assertCurrent()
+      resetTimeout()
+      if (done) { buffer += decoder.decode(); break }
+      buffer += decoder.decode(value, { stream: true })
+      const blocks = buffer.split(/\r?\n\r?\n/)
+      buffer = blocks.pop() ?? ''
+      for (const block of blocks) { processEvent(block); if (completed) break }
+    }
+    if (buffer.trim() && !completed) processEvent(buffer)
+    assertCurrent()
+    if (!completed) throw new ApiError('Luồng kết thúc trước khi máy chủ xác nhận hoàn tất.', 0, true)
+    return finalMessage
+  } catch (cause) {
+    // Even a response arriving after abort/logout must not escape this request.
+    if (tokenStore.get() !== token) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401)
+    if (cause instanceof ApiError) throw cause
+    throw new ApiError(controller.signal.aborted ? 'Yêu cầu Stream đã bị hủy hoặc quá thời gian.' : 'Mất kết nối trong khi nhận câu trả lời Stream.', 0, requestStarted)
+  } finally {
+    window.clearTimeout(timeout)
+    signal?.removeEventListener('abort', abort)
+    window.removeEventListener(AUTH_CHANGED_EVENT, authChanged)
+    controller.abort()
+    if (reader) {
+      void reader.cancel().catch(() => {})
+      reader.releaseLock()
     }
   }
+}
+
 export const api = {
   register: (name: string, email: string, password: string) => request<{ student: Student }>('/auth/register', {
     method: 'POST', body: JSON.stringify({ name, email, password }),
