@@ -3,12 +3,26 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Generic, Literal, TypeVar
 from uuid import UUID
+import unicodedata
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 from app.schemas.validation import database_text
 
 T = TypeVar("T")
+DEFAULT_SESSION_TITLE = "Cuộc trò chuyện mới"
+
+
+def normalize_title(value: object) -> object:
+    if isinstance(value, str):
+        database_text(value)
+        if any(unicodedata.category(char) == "Cc" for char in value):
+            raise ValueError("Tên cuộc trò chuyện không được chứa ký tự điều khiển.")
+        return value.strip()
+    return value
+
+
+SessionTitle = Annotated[str, BeforeValidator(normalize_title), Field(min_length=1, max_length=120)]
 
 
 class Page(BaseModel, Generic[T]):
@@ -20,6 +34,7 @@ class SessionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mode: Literal["lesson", "practice", "quiz", "free_chat"] = "free_chat"
     current_lesson_id: UUID | None = None
+    title: SessionTitle | None = None
 
     @model_validator(mode="after")
     def require_lesson(self) -> SessionCreate:
@@ -33,6 +48,11 @@ class SessionClose(BaseModel):
     status: Literal["completed", "abandoned"]
 
 
+class SessionRename(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: SessionTitle
+
+
 class SessionView(BaseModel):
     id: UUID
     current_lesson_id: UUID | None
@@ -40,6 +60,8 @@ class SessionView(BaseModel):
     status: str
     started_at: datetime
     ended_at: datetime | None
+    title: str
+    updated_at: datetime
 
 
 class MessageCreate(BaseModel):

@@ -1,5 +1,42 @@
 # Tích hợp Frontend Tuần 4
 
+## Cập nhật hiện hành — 08/11/2026
+
+Frontend hiện tại trên nhánh `backend` đã chạy với FastAPI → Supabase development thật. Migrations 003/004 và bảo vệ ba bảng runtime đã triển khai sau backup/restore PASS. Nghiệm thu browser có 14 kiểm tra đạt: 12 ca luồng Auth/history trong lượt đầu và 2 ca cuối được kiểm tra riêng sau sửa lỗi trạng thái điều hướng của harness. Không sửa ứng dụng để xử lý lỗi harness. Xem [biên bản triển khai và nghiệm thu](WEEK4_DEPLOYMENT.md).
+
+- `Student` thêm `role: 'student' | 'admin'`; `AuthProvider.login()` trả hồ sơ đã xác nhận qua `/auth/me`.
+- Đăng nhập từ trang login mới: student tới `/ai-tutor`, admin tới `/admin`. Nếu có đường dẫn quay lại hợp lệ thì giữ ý định truy cập đó. Harness dùng navigation mới để tránh giữ history state của tài khoản trước.
+- `RequireAdmin` bảo vệ `/admin`, `/admin/questions`, `/admin/lessons`, `/students`; xác nhận `/api/v1/auth/admin` trước khi hiển thị nội dung. 403 báo thiếu quyền, lỗi mạng có nút thử lại. Menu Quản trị chỉ hiện với admin.
+- Các trang quản lý vẫn dùng dữ liệu mẫu và có nhãn thông báo rõ; chưa bổ sung API quản lý bài/học sinh/câu hỏi. Admin vẫn bị chặn khi truy cập chat của tài khoản khác.
+- Runtime bàn giao: frontend `http://127.0.0.1:5173`, API `http://127.0.0.1:8001`. `DEMO_REPLIES=false`; lưu/đọc chat thật nhưng chưa có AI sinh câu trả lời. Cấu hình bí mật chỉ ở backend, không gửi sang frontend.
+
+Kết quả này dành cho working tree đang nghiệm thu. Chưa gộp hoặc chạy phiên bản mới trên `dev` của TV3; phần so sánh và kiểm thử sau gộp nằm trong biên bản. Không dùng kết quả hiện tại để tuyên bố bản tích hợp trên dev đã PASS.
+
+## Giao diện lịch sử — 30/10/2026
+
+Đã nâng cấp Chat History trên frontend hiện có, giữ bố cục và các trang/nội dung TV3 khác. Hợp đồng backend và migration 003 ở [WEEK4_CHAT_HISTORY_UPGRADE.md](WEEK4_CHAT_HISTORY_UPGRADE.md). Các kiểm thử và mô tả dưới đây ghi nhận lượt 30/10; trạng thái triển khai mới hơn ở đầu tài liệu.
+
+- `LearningSession` thêm `title` và `updated_at`. Ô `Tên phiên mới (tùy chọn)` gửi title khi POST; bỏ trống dùng tên mặc định từ server. Form `Đổi tên` gọi PATCH `/{id}/title`, tên 1–120 ký tự. Bỏ nút kết thúc và tiếp tục trò chuyện.
+- GET lịch sử chỉ đọc. Phiên đóng cho soạn tin ngay. Khi bấm Gửi, frontend gọi POST `/{id}/resume`, chờ thành công rồi POST tin; phiên active gửi thẳng. Resume giữ session_id, ngày tạo và mọi tin cũ. Không tự mở phiên khi chọn lịch sử hoặc F5.
+- Danh sách dùng thứ tự server theo updated_at DESC, id DESC; hiển thị tên và **giờ/phút, ngày/tháng/năm tạo từ started_at**, theo múi giờ trình duyệt. Đầu khung chat cũng hiện ngày giờ tạo. Sau ghi thành công, thay danh sách từ trang đầu. Khi tải thêm nhận `409 session_list_changed`, bỏ cursor và thay trang đầu, không ghép dữ liệu cũ; có thông báo cho người dùng.
+- Lịch sử không lưu vào localStorage làm nguồn chính. F5 lấy lại theo `?session=...`; logout/login lấy lại phiên/tin từ DB. Token vẫn lưu trong sessionStorage của tab như trước.
+- Mất phản hồi POST tin: khóa gửi, yêu cầu tải lại lịch sử, không tự retry; sau tải lại xóa bản nháp để người dùng kiểm tra tin đã lưu. Mất phản hồi resume: chưa POST tin, giữ bản nháp, tải lại xác nhận trạng thái rồi người dùng chủ động bấm Gửi. Phản hồi riêng tư đến muộn sau khi token đổi bị loại bỏ.
+
+Kết quả nền 28/10: **25/25 kiểm tra browser PASS**, **57/57 backend PASS**; không chạy lại hai bộ đầy đủ trong lượt này. Thay đổi 30/10 đạt **14/14 browser PASS**, TypeScript/ESLint/Vite build PASS; bộ tập trung ngày tạo, nhắn tiếp phiên cũ và lỗi mạng tại `frontend/tests/week4-history-browser.mjs`, bằng chứng riêng trong `tmp/week4_simple_history/`. Xem bàn giao nâng cấp để phân biệt từng lượt kiểm thử.
+
+Chạy browser từ gốc repo khi cần, để harness tự dựng/dừng server local và DB riêng:
+
+```powershell
+$env:WEEK4_FRONTEND = (Resolve-Path frontend).Path
+$env:WEEK4_BROWSER_CASE = 'history'
+# Đặt WEEK4_NODE nếu Node chưa có trên PATH.
+& .\backend\.venv\Scripts\python.exe -B -m pytest backend/tests/test_browser.py -q -s -p no:cacheprovider --junitxml=tmp/week4_simple_history/browser-results.xml
+```
+
+Script browser fixture yêu cầu cờ do harness đặt; dùng lệnh trên thay cho các lệnh chạy script trực tiếp trong nhật ký bên dưới. JSON/ảnh kết quả nằm trong `tmp/week4_simple_history/browser/` và không thuộc commit. Đặt `WEEK4_BROWSER_CASE=full` nếu cần chạy bộ 25 kiểm tra. Backend hiện tại cần 003/004; development đã triển khai. Nội dung dưới đây là nhật ký ngày 22/10, không thay thế kết quả/hợp đồng hiện hành.
+
+## Nhật ký tích hợp — 22/10/2026
+
 Cập nhật 22/10/2026 (Asia/Bangkok). Tiếp nối hợp đồng trong `WEEK4_HANDOFF.md`; các ghi chú “frontend chưa tích hợp” trong bàn giao là trạng thái trước lượt này.
 
 ## Phần đã kết nối

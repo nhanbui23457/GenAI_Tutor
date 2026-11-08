@@ -27,7 +27,8 @@ def test_registration_login_and_private_fields(client, account, test_database):
     me = client.get(AUTH + "/me", headers=account["headers"])
     assert me.status_code == 200
     assert me.json()["name"] == "An"
-    assert set(me.json()) == {"id", "name", "email", "avatar_url", "created_at"}
+    assert set(me.json()) == {"id", "name", "email", "avatar_url", "created_at", "role"}
+    assert me.json()["role"] == "student"
     assert me.headers["Cache-Control"] == "no-store"
     with psycopg.connect(test_database) as conn:
         stored = conn.execute("SELECT pin_hash, recovery_code_hash, auth_user_id FROM students WHERE id=%s",

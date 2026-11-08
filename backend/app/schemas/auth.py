@@ -33,6 +33,7 @@ class StudentView(BaseModel):
     name: str
     avatar_url: str | None
     created_at: datetime
+    role: Literal["student", "admin"]
 
 
 class RegisterResponse(BaseModel):

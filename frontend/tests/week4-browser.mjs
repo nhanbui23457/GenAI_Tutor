@@ -10,7 +10,8 @@ const require = createRequire(new URL('../../backend/tests/package.json', import
 const { chromium } = require('playwright')
 const origin = new URL(process.env.WEEK4_FRONTEND_URL || 'http://127.0.0.1:5173').origin
 assert.equal(new URL(origin).hostname, '127.0.0.1', 'This check is local only')
-const output = fileURLToPath(new URL('../../docs/week4/', import.meta.url))
+assert.equal(process.env.WEEK4_LOCAL_FIXTURE, '1', 'Run via backend/tests/test_browser.py with its isolated PGlite fixture')
+const output = fileURLToPath(new URL('../../tmp/week4_upgrade/browser/', import.meta.url))
 mkdirSync(output, { recursive: true })
 const browser = await chromium.launch({ headless: true, channel: process.env.WEEK4_BROWSER_CHANNEL || 'chrome' })
 const checks = []
@@ -92,11 +93,24 @@ try {
     assert.equal(response.status(), 201)
     return response.json()
   }
+  const initialTitle = 'Ôn tập Tin học tuần 4'
+  await field('Tên phiên mới (tùy chọn)').fill(initialTitle)
   const created = responseFor('/learning-sessions', 'POST')
   await button('Phiên mới').click()
   const session = await (await created).json()
   await idle()
   assert.equal(await field('Phiên học').inputValue(), session.id)
+  assert.equal(session.title, initialTitle)
+  for (const title of ['Tên đổi lần một', 'Tên đổi lần hai']) {
+    await button('Đổi tên').click()
+    await field('Tên cuộc trò chuyện').fill(title)
+    const changed = responseFor(`/learning-sessions/${session.id}/title`, 'PATCH')
+    await button('Lưu tên').click()
+    assert.equal((await changed).status(), 200)
+    await idle()
+    assert.ok((await field('Phiên học').locator('option:checked').innerText()).startsWith(title))
+  }
+  record('create_title_and_rename_twice')
   const question = 'Máy tính gồm những bộ phận nào?'
   await input.fill(question)
   const sent = responseFor(`/learning-sessions/${session.id}/messages`, 'POST')
@@ -150,20 +164,81 @@ try {
   assert.equal(await history.getByText('Phản hồi thử nghiệm', { exact: true }).count(), 28)
   record('message_pagination_prepends_older_records')
 
-  const closed = responseFor(`/learning-sessions/${session.id}`, 'PATCH')
-  await button('Kết thúc phiên').click()
-  assert.equal((await closed).status(), 200)
-  await page.getByText('Phiên học đã kết thúc. Em có thể mở phiên mới.', { exact: true }).waitFor()
+  const closed = await page.request.patch(origin + `/api/v1/learning-sessions/${session.id}`, {
+    headers, data: { status: 'completed' },
+  })
+  assert.equal(closed.status(), 200)
+
+  await page.reload()
+  await idle()
+  assert.equal(await input.isDisabled(), false)
+  assert.equal(await button('Kết thúc phiên').count(), 0)
+  assert.equal(await button('Tiếp tục trò chuyện').count(), 0)
+  record('closed_history_allows_composing_without_unlock_button')
+  const stillClosed = await page.request.get(origin + `/api/v1/learning-sessions/${session.id}`, { headers })
+  assert.equal((await stillClosed.json()).status, 'completed')
+  const beforeResume = await (await page.request.get(origin + `/api/v1/learning-sessions/${session.id}/messages?limit=100`, { headers })).json()
+  assert.equal(beforeResume.items.length, 56)
+  record('reading_closed_history_does_not_resume')
+  let resumePosts = 0
+  const resumeRoute = '**/api/v1/learning-sessions/*/resume'
+  await page.route(resumeRoute, async (route) => {
+    resumePosts += 1
+    await route.fetch()
+    await route.abort('connectionreset')
+  })
+  await input.fill('Tin nhắn sau khi mở lại')
+  await button('Gửi').click()
+  await page.getByRole('alert').waitFor()
+  await idle()
   assert.equal(await input.isDisabled(), true)
-  record('closed_session_blocks_send')
+  assert.equal(resumePosts, 1)
+  await page.unroute(resumeRoute)
+  await button('Tải lại lịch sử').click()
+  await idle()
+  assert.equal(await input.isDisabled(), false)
+  assert.equal(await input.inputValue(), 'Tin nhắn sau khi mở lại')
+  record('lost_resume_response_reconciles_without_retry')
+  await input.fill('Tin nhắn sau khi mở lại')
+  await button('Gửi').click()
+  await idle()
+  const afterResume = await (await page.request.get(origin + `/api/v1/learning-sessions/${session.id}/messages?limit=100`, { headers })).json()
+  assert.deepEqual(afterResume.items.slice(0, 56), beforeResume.items)
+  assert.equal(afterResume.items.length, 58)
+  assert.equal(await field('Phiên học').inputValue(), session.id)
+  record('resume_appends_same_session_preserving_all_message_fields')
+  assert.equal((await page.request.patch(origin + `/api/v1/learning-sessions/${session.id}`, {
+    headers, data: { status: 'completed' },
+  })).status(), 200)
+  await page.reload()
+  await idle()
+  const resumed = responseFor(`/learning-sessions/${session.id}/resume`, 'POST')
+  await input.fill('Nhắn tiếp phiên cũ không cần mở khóa')
+  await button('Gửi').click()
+  assert.equal((await resumed).status(), 200)
+  const resumedBody = await (await resumed).json()
+  assert.equal(resumedBody.status, 'active')
+  assert.equal(resumedBody.ended_at, null)
+  await idle()
+  assert.equal(await input.isDisabled(), false)
+  record('sending_reopens_old_session_without_extra_user_action')
 
   for (let i = 0; i < 21; i++) await seedPost('/learning-sessions', { mode: 'free_chat' })
   await page.goto(origin + '/ai-tutor')
   await idle()
   assert.equal(await field('Phiên học').locator('option').count(), 21)
+  const moved = await page.request.patch(origin + `/api/v1/learning-sessions/${session.id}/title`, { headers, data: { title: 'Phiên có hoạt động gần nhất' } })
+  assert.equal(moved.status(), 200)
+  await button('Thêm phiên cũ').click()
+  await idle()
+  await page.getByRole('status').filter({ hasText: 'được tải lại từ đầu' }).waitFor()
+  assert.equal(await field('Phiên học').locator('option').nth(1).getAttribute('value'), session.id)
+  record('stale_cursor_restarts_list_with_latest_activity_first')
   await button('Thêm phiên cũ').click()
   await idle()
   assert.equal(await field('Phiên học').locator('option').count(), 23)
+  const listedIds = await field('Phiên học').locator('option').evaluateAll((options) => options.map((option) => option.value).filter(Boolean))
+  assert.equal(new Set(listedIds).size, 22)
   await field('Phiên học').selectOption(session.id)
   await idle()
   await button('Tin nhắn cũ hơn').click()
@@ -190,7 +265,8 @@ try {
 
   await logout()
   await login()
-  await button('Thêm phiên cũ').click()
+  // Latest activity now places the historic session on page one.
+  assert.equal(await field('Phiên học').inputValue(), session.id)
   await idle()
   await field('Phiên học').selectOption(session.id)
   await idle()
@@ -220,13 +296,21 @@ try {
   assert.equal(await field('Phiên học').locator('option').count(), 1)
   assert.equal(await history.getByText(question, { exact: true }).count(), 0)
   record('new_account_has_no_other_student_history')
+  await page.goto(origin + `/ai-tutor?session=${session.id}`)
+  await idle()
+  await page.getByRole('alert').waitFor()
+  assert.equal(await history.getByText(question, { exact: true }).count(), 0)
+  assert.equal(await button('Đổi tên').count(), 0)
+  assert.equal(await button('Tiếp tục trò chuyện').count(), 0)
+  assert.equal(await input.isDisabled(), true)
+  record('foreign_session_deep_link_exposes_no_history_or_actions')
   await logout()
   assert.deepEqual(errors, [])
   record('no_browser_runtime_errors')
   writeFileSync(output + '/frontend-browser-results.json', JSON.stringify({
-    status: 'passed', frontend: origin, backend: 'http://127.0.0.1:8001',
+    status: 'passed', frontend: origin, backend: process.env.API_PROXY_TARGET, database: 'isolated in-memory PGlite',
     completed_at: new Date().toISOString(), browser: 'Chromium (Chrome), headless',
-    checks, fault_injection: ['dropped POST response after server commit', 'GET /auth/me returns 503'],
+    checks, fault_injection: ['dropped message POST response after server commit', 'dropped resume POST response after server commit', 'GET /auth/me returns 503'],
   }, null, 2) + '\n')
 } finally {
   await browser.close()

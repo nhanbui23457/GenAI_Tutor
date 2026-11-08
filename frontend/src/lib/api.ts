@@ -4,6 +4,7 @@ export type Student = {
   name: string
   avatar_url: string | null
   created_at: string
+  role: 'student' | 'admin'
 }
 
 export type LearningSession = {
@@ -13,6 +14,8 @@ export type LearningSession = {
   status: string
   started_at: string
   ended_at: string | null
+  title: string
+  updated_at: string
 }
 
 export type Message = {
@@ -54,11 +57,13 @@ export function expireLogin() {
 export class ApiError extends Error {
   status: number
   uncertain: boolean
-  constructor(message: string, status = 0, uncertain = false) {
+  code?: string
+  constructor(message: string, status = 0, uncertain = false, code?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.uncertain = uncertain
+    this.code = code
   }
 }
 
@@ -98,7 +103,12 @@ async function request<T>(path: string, options: RequestInit = {}, authenticated
       throw new ApiError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
     }
     const body: unknown = await response.json().catch(() => null)
-    if (!response.ok) throw new ApiError(responseError(body, response.status), response.status, response.status >= 500)
+    // Discard private responses from an account that has since logged out/switched.
+    if (authenticated && tokenStore.get() !== token) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401)
+    if (!response.ok) {
+      const code = (body as { detail?: { code?: string } } | null)?.detail?.code
+      throw new ApiError(responseError(body, response.status), response.status, response.status >= 500, code)
+    }
     if (body === null) throw new ApiError('Phản hồi máy chủ không hợp lệ. Vui lòng tải lại dữ liệu.', response.status, true)
     return body as T
   } catch (error) {
@@ -279,9 +289,12 @@ export const api = {
     method: 'POST', body: JSON.stringify({ email, password }),
   }, false),
   me: (signal?: AbortSignal) => request<Student>('/auth/me', { signal }),
+  adminMe: (signal?: AbortSignal) => request<Student>('/auth/admin', { signal }),
   sessions: (cursor?: string | null, signal?: AbortSignal) => request<Page<LearningSession>>(`/learning-sessions${pageQuery(20, cursor)}`, { signal }),
   session: (id: string, signal?: AbortSignal) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}`, { signal }),
-  createSession: () => request<LearningSession>('/learning-sessions', { method: 'POST', body: JSON.stringify({ mode: 'free_chat' }) }),
+  createSession: (title?: string) => request<LearningSession>('/learning-sessions', { method: 'POST', body: JSON.stringify({ mode: 'free_chat', title }) }),
+  renameSession: (id: string, title: string) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}/title`, { method: 'PATCH', body: JSON.stringify({ title }) }),
+  resumeSession: (id: string) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}/resume`, { method: 'POST' }),
   messages: (id: string, cursor?: string | null, signal?: AbortSignal) => request<Page<Message>>(`/learning-sessions/${encodeURIComponent(id)}/messages${pageQuery(50, cursor)}`, { signal }),
   send: (id: string, content: string) => request<{ messages: Message[]; reply_mode: 'demo' | 'none' }>(
     `/learning-sessions/${encodeURIComponent(id)}/messages`, { method: 'POST', body: JSON.stringify({ content }) },

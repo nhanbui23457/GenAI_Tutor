@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import MainLayout from './components/layout/MainLayout'
 import AuthProvider from './auth/AuthProvider'
 import RequireAuth from './auth/RequireAuth'
+import RequireAdmin from './auth/RequireAdmin'
 
 import Home from './pages/Home'
 import LessonList from './pages/LessonList'
@@ -31,7 +32,7 @@ function App() {
           {/* Dashboard Giáo viên/Admin */}
           <Route
             path="/admin"
-            element={<AdminDashboard />}
+            element={<RequireAdmin><AdminDashboard /></RequireAdmin>}
           />
 
           {/* Danh sách chủ đề theo lớp */}
@@ -81,17 +82,17 @@ function App() {
           {/* Ba trang quản lý hiện có */}
           <Route
             path="/students"
-            element={<StudentManager />}
+            element={<RequireAdmin><StudentManager /></RequireAdmin>}
           />
 
           <Route
             path="/admin/questions"
-            element={<QuestionManager />}
+            element={<RequireAdmin><QuestionManager /></RequireAdmin>}
           />
 
           <Route
             path="/admin/lessons"
-            element={<LessonManager />}
+            element={<RequireAdmin><LessonManager /></RequireAdmin>}
           />
         </Route>
 

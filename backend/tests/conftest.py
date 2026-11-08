@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 # These are set BEFORE importing app/config. No user .env or Supabase URL is read.
@@ -23,8 +24,8 @@ from app.core.config import get_settings
 from app.main import app
 
 
-@pytest.fixture(scope="session")
-def test_database():
+@contextmanager
+def local_database(*arguments):
     node = os.environ.get("WEEK4_NODE") or shutil.which("node")
     if not node:
         pytest.fail("Install Node.js or set WEEK4_NODE; integration tests must not silently skip.")
@@ -33,7 +34,7 @@ def test_database():
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-    process = subprocess.Popen([node, str(script), str(port)], stdout=subprocess.DEVNULL,
+    process = subprocess.Popen([node, str(script), str(port), *arguments], stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, creationflags=flags)
     dsn = f"postgresql://postgres:postgres@127.0.0.1:{port}/postgres?sslmode=disable"
     try:
@@ -61,6 +62,18 @@ def test_database():
             process.wait(timeout=5)
         if process.stderr:
             process.stderr.close()
+
+
+@pytest.fixture(scope="session")
+def test_database():
+    with local_database() as dsn:
+        yield dsn
+
+
+@pytest.fixture
+def legacy_database():
+    with local_database('--legacy-schema') as dsn:
+        yield dsn
 
 
 @pytest.fixture
