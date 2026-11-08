@@ -12,7 +12,7 @@ from app.db.client import get_connection
 
 # Keep the agreed DB schema: email is the login code; the legacy pin_hash column
 # stores an Argon2 password hash. Public APIs use the frontend's email/name names.
-PUBLIC_STUDENT_COLUMNS = "id, login_code AS email, nickname AS name, avatar_url, created_at"
+PUBLIC_STUDENT_COLUMNS = "id, login_code AS email, nickname AS name, avatar_url, created_at, account_role AS role"
 MAX_LOGIN_FAILURES = 5
 LOCK_MINUTES = 15
 
@@ -53,7 +53,7 @@ def login(email: str, password: str) -> dict:
                 "UPDATE public.students SET failed_login_count = 0, locked_until = NULL, updated_at = %s WHERE id = %s",
                 (now, row["id"]),
             )
-            student = {key: row[key] for key in ("id", "email", "name", "avatar_url", "created_at")}
+            student = {key: row[key] for key in ("id", "email", "name", "avatar_url", "created_at", "role")}
         else:
             failures = (0 if row["locked_until"] else row["failed_login_count"]) + 1
             locked_until = now + timedelta(minutes=LOCK_MINUTES) if failures >= MAX_LOGIN_FAILURES else None

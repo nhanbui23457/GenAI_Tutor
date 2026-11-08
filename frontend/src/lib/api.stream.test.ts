@@ -52,6 +52,7 @@ describe('api.streamMessage', () => {
         name: 'Test Student',
         avatar_url: null,
         created_at: '2026-01-01T00:00:00Z',
+        role: 'student',
       },
     })
 
@@ -59,6 +60,7 @@ describe('api.streamMessage', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -215,4 +217,127 @@ describe('api.streamMessage', () => {
 
     expect(fetch).not.toHaveBeenCalled()
   })
+  it('does not POST when already aborted', async () => {
+    const abort = new AbortController()
+    abort.abort()
+    await expect(api.streamMessage('session-1', 'Hi', vi.fn(), abort.signal)).rejects.toMatchObject({ uncertain: false })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('marks abort after dispatch but before headers as uncertain without retry', async () => {
+    vi.mocked(fetch).mockImplementationOnce((_url, options) => new Promise((_resolve, reject) => {
+      options?.signal?.addEventListener('abort', () => reject(new DOMException('Abort', 'AbortError')))
+    }))
+    const abort = new AbortController()
+    const request = api.streamMessage('session-1', 'Hi', vi.fn(), abort.signal)
+    const rejected = expect(request).rejects.toMatchObject({ uncertain: true })
+    abort.abort()
+    await rejected
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['abort', 'logout', 'timeout'] as const)('cancels a silent reader on %s without another POST', async (reason) => {
+    if (reason === 'timeout') vi.useFakeTimers()
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({ cancel })
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }))
+    const abort = new AbortController()
+    const onDelta = vi.fn()
+    const request = api.streamMessage('session-1', 'Hi', onDelta, abort.signal)
+    const rejected = expect(request).rejects.toMatchObject(reason === 'logout' ? { status: 401 } : { uncertain: true })
+    await Promise.resolve()
+    await Promise.resolve()
+    if (reason === 'logout') tokenStore.clear()
+    else if (reason === 'abort') abort.abort()
+    else await vi.advanceTimersByTimeAsync(20001)
+    await rejected
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(onDelta).not.toHaveBeenCalled()
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  function nextLogin() {
+    tokenStore.save({ access_token: 'next-test-token', token_type: 'bearer', expires_in: 3600,
+      student: { id: 'next-student', email: 'next@example.com', name: 'Next', avatar_url: null,
+        created_at: '2026-01-01T00:00:00Z', role: 'student' } })
+  }
+
+  it('does not deliver buffered delta/done after the account changes', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(streamResponse([
+      sse({ type: 'delta', content: 'first' }) + sse({ type: 'delta', content: 'private late' }) + sse({ type: 'done', message: createMessage() }),
+    ]))
+    const onDelta = vi.fn(() => nextLogin())
+    await expect(api.streamMessage('session-1', 'Hi', onDelta)).rejects.toMatchObject({ status: 401 })
+    expect(onDelta).toHaveBeenCalledTimes(1)
+    expect(tokenStore.get()).toBe('next-test-token')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not clear a new login when an old request returns 401', async () => {
+    let resolve!: (response: Response) => void
+    vi.mocked(fetch).mockImplementationOnce(() => new Promise<Response>((done) => { resolve = done }))
+    const request = api.streamMessage('session-1', 'Hi', vi.fn())
+    const rejected = expect(request).rejects.toMatchObject({ status: 401 })
+    nextLogin()
+    resolve(new Response('{}', { status: 401 }))
+    await rejected
+    expect(tokenStore.get()).toBe('next-test-token')
+  })
+
+  it('decodes UTF-8 split at every byte and CRLF event boundaries', async () => {
+    const content = 'Tiếng Việt 😀'
+    const bytes = encoder.encode(sse({ type: 'delta', content }).replaceAll('\n', '\r\n') + sse({ type: 'done', message: createMessage() }))
+    const body = new ReadableStream<Uint8Array>({ start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte))
+      controller.close()
+    } })
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }))
+    const onDelta = vi.fn()
+    await api.streamMessage('session-1', 'Hi', onDelta)
+    expect(onDelta).toHaveBeenCalledExactlyOnceWith(content)
+  })
+
+  it('releases an open stream after done', async () => {
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({ start(controller) {
+      controller.enqueue(encoder.encode(sse({ type: 'done', message: createMessage() })))
+    }, cancel })
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }))
+    expect(await api.streamMessage('session-1', 'Hi', vi.fn())).toEqual(createMessage())
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not retry or fall back after a network error following delta', async () => {
+    let pulls = 0
+    const body = new ReadableStream<Uint8Array>({ pull(controller) {
+      if (pulls++ === 0) controller.enqueue(encoder.encode(sse({ type: 'delta', content: 'partial' })))
+      else controller.error(new TypeError('Disconnected'))
+    } })
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }))
+    const onDelta = vi.fn()
+    await expect(api.streamMessage('session-1', 'Hi', onDelta)).rejects.toMatchObject({ uncertain: true })
+    expect(onDelta).toHaveBeenCalledExactlyOnceWith('partial')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves HTTP error code without pretending that a rejected request was saved', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ detail: { code: 'session_closed', message: 'Closed' } }), { status: 409 }))
+    await expect(api.streamMessage('session-1', 'Hi', vi.fn())).rejects.toMatchObject({ status: 409, code: 'session_closed', uncertain: false })
+  })
+
+  it('discards a late JSON response from a previous account', async () => {
+    vi.mocked(fetch).mockImplementationOnce(async () => {
+      nextLogin()
+      return new Response(JSON.stringify({ name: 'Private former account' }))
+    })
+    await expect(api.me()).rejects.toMatchObject({ status: 401 })
+    expect(tokenStore.get()).toBe('next-test-token')
+  })
+
+  it('does not retry JSON POST when its response is lost', async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Disconnected'))
+    await expect(api.send('session-1', 'Hi')).rejects.toMatchObject({ uncertain: true })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
 })

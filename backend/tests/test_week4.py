@@ -27,7 +27,8 @@ def test_registration_login_and_private_fields(client, account, test_database):
     me = client.get(AUTH + "/me", headers=account["headers"])
     assert me.status_code == 200
     assert me.json()["name"] == "An"
-    assert set(me.json()) == {"id", "name", "email", "avatar_url", "created_at"}
+    assert set(me.json()) == {"id", "name", "email", "avatar_url", "created_at", "role"}
+    assert me.json()["role"] == "student"
     assert me.headers["Cache-Control"] == "no-store"
     with psycopg.connect(test_database) as conn:
         stored = conn.execute("SELECT pin_hash, recovery_code_hash, auth_user_id FROM students WHERE id=%s",
@@ -310,3 +311,64 @@ def test_grade_is_not_silently_accepted_without_storage(client):
         "name": "An", "email": "grade@example.com", "password": "ValidPass123!", "grade": 3
     })
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize('demo', [True, False])
+def test_stream_saves_once_and_preserves_cache_and_history(client, account, test_database, monkeypatch, demo):
+    monkeypatch.setenv('DEMO_REPLIES', 'true' if demo else 'false')
+    get_settings.cache_clear()
+    sid = new_session(client, account)
+    response = client.post(f'{SESSIONS}/{sid}/messages/stream', headers=account['headers'], json={'content': 'Stream local once'})
+    assert response.status_code == 200
+    assert response.headers['Cache-Control'] == 'no-store'
+    assert response.headers['Content-Type'].startswith('text/event-stream')
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+    history = client.get(f'{SESSIONS}/{sid}/messages', headers=account['headers']).json()['items']
+    assert sum(m['role'] == 'user' for m in history) == 1
+    assert history[0]['content'] == 'Stream local once'
+    if demo:
+        assert events[-1]['type'] == 'done'
+        assert events[-1]['message']['id'] == history[-1]['id']
+        assert ''.join(event['content'] for event in events if event['type'] == 'delta') == history[-1]['content']
+        assert len(history) == 2
+    else:
+        assert [event['type'] for event in events] == ['error']
+        assert len(history) == 1  # error means no assistant, not an unsaved user message
+    with psycopg.connect(test_database) as conn:
+        assert conn.execute('SELECT count(*) FROM chat_messages WHERE session_id=%s', (sid,)).fetchone()[0] == len(history)
+
+
+def test_stream_rejects_closed_session_until_explicit_resume(client, account):
+    sid = new_session(client, account)
+    assert client.patch(f'{SESSIONS}/{sid}', headers=account['headers'], json={'status': 'completed'}).status_code == 200
+    assert client.post(f'{SESSIONS}/{sid}/messages/stream', headers=account['headers'], json={'content': 'Blocked'}).status_code == 409
+    assert client.get(f'{SESSIONS}/{sid}/messages', headers=account['headers']).json()['items'] == []
+    assert client.post(f'{SESSIONS}/{sid}/resume', headers=account['headers']).status_code == 200
+    assert client.post(f'{SESSIONS}/{sid}/messages/stream', headers=account['headers'], json={'content': 'Allowed once'}).status_code == 200
+    assert len(client.get(f'{SESSIONS}/{sid}/messages', headers=account['headers']).json()['items']) == 2
+
+
+@pytest.mark.parametrize('role', ['student', 'admin'])
+@pytest.mark.parametrize('route', ['messages', 'messages/stream'])
+def test_json_and_stream_cannot_write_another_accounts_session(client, account, test_database, role, route):
+    sid = new_session(client, account)
+    other = client.post(AUTH+'/register', json={'name': 'Other fixture', 'email': 'other-stream@example.com', 'password': 'LocalOnlyPassword123!'}).json()['student']
+    with psycopg.connect(test_database) as conn:
+        conn.execute('UPDATE students SET account_role=%s WHERE id=%s', (role, other['id']))
+    token = client.post(AUTH+'/login', json={'email': other['email'], 'password': 'LocalOnlyPassword123!'}).json()['access_token']
+    response = client.post(f'{SESSIONS}/{sid}/{route}', headers={'Authorization': 'Bearer '+token}, json={'content': 'Must not persist'})
+    assert response.status_code == 404
+    assert response.headers['Cache-Control'] == 'no-store'
+    assert client.get(f'{SESSIONS}/{sid}/messages', headers=account['headers']).json()['items'] == []
+
+
+def test_stream_requires_active_account_and_valid_body_before_writing(client, account, test_database):
+    sid = new_session(client, account)
+    url = f'{SESSIONS}/{sid}/messages/stream'
+    assert client.post(url, json={'content': 'No token'}).status_code == 401
+    assert client.post(url, headers=account['headers'], json={'content': ' ', 'role': 'assistant'}).status_code == 422
+    with psycopg.connect(test_database) as conn:
+        conn.execute('UPDATE students SET is_active=false WHERE id=%s', (account['student']['id'],))
+    assert client.post(url, headers=account['headers'], json={'content': 'Disabled'}).status_code == 401
+    with psycopg.connect(test_database) as conn:
+        assert conn.execute('SELECT count(*) FROM chat_messages WHERE session_id=%s', (sid,)).fetchone()[0] == 0

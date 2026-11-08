@@ -68,6 +68,7 @@ function MainLayout() {
                   <p className="break-words px-3 py-2 font-extrabold">{student ? `Xin chào, ${student.name}!` : 'Chào em!'}</p>
                   <Link to="/ai-tutor" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Gia sư AI · Demo</Link>
                   {student ? <>
+                    {student.role === 'admin' && <Link to="/admin" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Quản trị</Link>}
                     <Link to="/profile" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Hồ sơ cá nhân</Link>
                     <button type="button" onClick={() => { logout(); setProfileOpen(false); navigate('/login', { replace: true }) }} className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Đăng xuất</button>
                   </> : <Link to="/login" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Đăng nhập</Link>}

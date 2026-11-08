@@ -11,6 +11,9 @@ const mocks = vi.hoisted(() => ({
   send: vi.fn(),
   createSession: vi.fn(),
   closeSession: vi.fn(),
+  resumeSession: vi.fn(),
+  renameSession: vi.fn(),
+  streamMessage: vi.fn(),
 }))
 
 vi.mock('./api', async (importOriginal) => {
@@ -26,6 +29,9 @@ vi.mock('./api', async (importOriginal) => {
       send: mocks.send,
       createSession: mocks.createSession,
       closeSession: mocks.closeSession,
+      resumeSession: mocks.resumeSession,
+      renameSession: mocks.renameSession,
+      streamMessage: mocks.streamMessage,
     },
   }
 })
@@ -40,6 +46,8 @@ const testSession: LearningSession = {
   status: 'active',
   started_at: '2026-01-01T00:00:00Z',
   ended_at: null,
+  title: 'Local test',
+  updated_at: '2026-01-01T00:00:00Z',
 }
 
 function makeMessage(
@@ -63,7 +71,7 @@ function wrapper({ children }: { children: ReactNode }) {
 
 describe('useTutor', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
 
     mocks.sessions.mockResolvedValue({
       items: [testSession],
@@ -224,4 +232,119 @@ describe('useTutor', () => {
     expect(result.current.busy).toBe(false)
     expect(result.current.canSend).toBe(true)
   })
+  it('reopens a closed session before one JSON send despite double click', async () => {
+    mocks.session.mockResolvedValue({ ...testSession, status: 'completed' })
+    let resolve!: (value: LearningSession) => void
+    mocks.resumeSession.mockImplementationOnce(() => new Promise<LearningSession>((done) => { resolve = done }))
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => {
+      const first = result.current.sendMessage('Continue')
+      const second = result.current.sendMessage('Continue')
+      expect(mocks.resumeSession).toHaveBeenCalledTimes(1)
+      expect(mocks.send).not.toHaveBeenCalled()
+      resolve(testSession)
+      await Promise.all([first, second])
+    })
+    expect(mocks.send).toHaveBeenCalledExactlyOnceWith('session-1', 'Continue')
+    expect(mocks.streamMessage).not.toHaveBeenCalled()
+  })
+
+  it('requires a manual send after reviewing uncertain resume and preserves the draft', async () => {
+    mocks.session.mockResolvedValueOnce({ ...testSession, status: 'abandoned' }).mockResolvedValue(testSession)
+    mocks.resumeSession.mockRejectedValueOnce(new ApiError('Resume response lost', 0, true))
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.sendMessage('Draft') })
+    expect(result.current.input).toBe('Draft')
+    expect(result.current.needsReview).toBe(true)
+    expect(result.current.messages).toHaveLength(0)
+    expect(mocks.send).not.toHaveBeenCalled()
+    await act(async () => { await result.current.refreshHistory() })
+    expect(result.current.input).toBe('Draft')
+    expect(mocks.send).not.toHaveBeenCalled()
+    await act(async () => { await result.current.sendMessage(result.current.input) })
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+    expect(mocks.resumeSession).toHaveBeenCalledTimes(1)
+  })
+
+  it('replaces uncertain pending messages with stored history without another POST', async () => {
+    mocks.send.mockRejectedValueOnce(new ApiError('Lost response', 0, true))
+    const saved = makeMessage('saved-user', 'user', 'Once')
+    mocks.messages.mockResolvedValueOnce({ items: [], next_cursor: null }).mockResolvedValue({ items: [saved], next_cursor: null })
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.sendMessage('Once') })
+    await act(async () => { await result.current.sendMessage('Once') })
+    expect(result.current.needsReview).toBe(true)
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+    await act(async () => { await result.current.refreshHistory() })
+    expect(result.current.messages).toEqual([saved])
+    expect(result.current.input).toBe('')
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+    expect(mocks.streamMessage).not.toHaveBeenCalled()
+  })
+
+  it('does not resend when session list refresh fails after a successful POST', async () => {
+    mocks.sessions.mockResolvedValueOnce({ items: [testSession], next_cursor: null }).mockRejectedValueOnce(new Error('List unavailable'))
+    const saved = makeMessage('saved-user', 'user', 'Once')
+    mocks.send.mockResolvedValueOnce({ messages: [saved], reply_mode: 'none' })
+    mocks.messages.mockResolvedValueOnce({ items: [], next_cursor: null }).mockResolvedValue({ items: [saved], next_cursor: null })
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.sendMessage('Once') })
+    expect(result.current.needsReview).toBe(false)
+    expect(result.current.input).toBe('')
+    expect(result.current.messages).toEqual([saved])
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+    expect(mocks.streamMessage).not.toHaveBeenCalled()
+  })
+
+  it('restarts activity pagination after 409 without appending stale pages', async () => {
+    const latest = { ...testSession, id: 'session-2', title: 'Latest' }
+    mocks.sessions.mockResolvedValueOnce({ items: [testSession], next_cursor: 'old-cursor' })
+      .mockRejectedValueOnce(new ApiError('Changed', 409, false, 'session_list_changed'))
+      .mockResolvedValueOnce({ items: [latest], next_cursor: 'new-cursor' })
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.moreSessions() })
+    expect(result.current.sessions).toEqual([latest])
+    expect(result.current.sessionCursor).toBe('new-cursor')
+    expect(result.current.active?.id).toBe('session-1')
+  })
+
+  it('renames the active session and keeps the original creation time', async () => {
+    const renamed = { ...testSession, title: 'Renamed', updated_at: '2026-02-01T00:00:00Z' }
+    mocks.renameSession.mockResolvedValueOnce(renamed)
+    mocks.sessions.mockResolvedValueOnce({ items: [testSession], next_cursor: null })
+      .mockResolvedValueOnce({ items: [renamed], next_cursor: null })
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { expect(await result.current.renameSession('Renamed')).toBe(true) })
+    expect(mocks.renameSession).toHaveBeenCalledExactlyOnceWith('session-1', 'Renamed')
+    expect(result.current.active?.started_at).toBe(testSession.started_at)
+    expect(result.current.active?.title).toBe('Renamed')
+  })
+
+  it('uses the matching cursor when TV3 history sync replaces the latest page', async () => {
+    const old = makeMessage('older', 'user', 'Old')
+    const latest = makeMessage('latest', 'user', 'Latest')
+    const sent = makeMessage('sent', 'user', 'New')
+    mocks.messages.mockResolvedValueOnce({ items: [latest], next_cursor: 'older-page' })
+      .mockResolvedValueOnce({ items: [old], next_cursor: 'before-old' })
+      .mockResolvedValueOnce({ items: [latest, sent], next_cursor: 'after-send-page' })
+      .mockResolvedValueOnce({ items: [old], next_cursor: null })
+    mocks.send.mockResolvedValueOnce({ messages: [sent], reply_mode: 'none' })
+    const { result } = renderHook(() => useTutor(), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.olderMessages() })
+    expect(result.current.messages).toEqual([old, latest])
+    await act(async () => { await result.current.sendMessage('New') })
+    expect(result.current.messageCursor).toBe('after-send-page')
+    await act(async () => { await result.current.olderMessages() })
+    expect(mocks.messages).toHaveBeenLastCalledWith('session-1', 'after-send-page')
+    expect(result.current.messages).toEqual([old, latest, sent])
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+  })
+
 })

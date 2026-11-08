@@ -4,7 +4,7 @@ from fastapi.responses import StreamingResponse
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import CurrentStudent
-from app.schemas.session import MessageCreate, MessageResult, MessageView, Page, SessionClose, SessionCreate, SessionView
+from app.schemas.session import MessageCreate, MessageResult, MessageView, Page, SessionClose, SessionCreate, SessionRename, SessionView
 from app.services import session_service
 
 router = APIRouter(prefix="/api/v1/learning-sessions", tags=["learning-sessions"])
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/v1/learning-sessions", tags=["learning-sessions"
 
 @router.post("", response_model=SessionView, status_code=201)
 def create(body: SessionCreate, student: CurrentStudent) -> dict:
-    return session_service.create_session(student["id"], body.mode, body.current_lesson_id)
+    return session_service.create_session(student["id"], body.mode, body.current_lesson_id, body.title)
 
 
 @router.get("", response_model=Page[SessionView])
@@ -29,6 +29,16 @@ def detail(session_id: UUID, student: CurrentStudent) -> dict:
 @router.patch("/{session_id}", response_model=SessionView)
 def close(session_id: UUID, body: SessionClose, student: CurrentStudent) -> dict:
     return session_service.close_session(student["id"], session_id, body.status)
+
+
+@router.patch("/{session_id}/title", response_model=SessionView)
+def rename(session_id: UUID, body: SessionRename, student: CurrentStudent) -> dict:
+    return session_service.rename_session(student["id"], session_id, body.title)
+
+
+@router.post("/{session_id}/resume", response_model=SessionView)
+def resume(session_id: UUID, student: CurrentStudent) -> dict:
+    return session_service.resume_session(student["id"], session_id)
 
 
 @router.get("/{session_id}/messages", response_model=Page[MessageView])

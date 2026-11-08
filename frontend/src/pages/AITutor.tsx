@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import MarkdownMessage from '../components/ai/MarkdownMessage'
 import { useTutor } from '../lib/useTutor'
 
@@ -9,12 +9,21 @@ const suggestions = [
   'Hãy đố em một câu hỏi Tin học!',
 ]
 
+const createdAtFormatter = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit', month: '2-digit', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', hour12: false,
+})
+
+const createdAt = (value: string) => createdAtFormatter.format(new Date(value))
+
 export default function AITutor() {
   const {
     sessions, sessionCursor, active, messages, messageCursor, input, setInput, busy, error,
     notice, canSend, historyReady, createSession, selectSession, refreshHistory, moreSessions,
-    olderMessages, closeSession, sendMessage,
+    olderMessages, renameSession, sendMessage,
   } = useTutor()
+  const [newTitle, setNewTitle] = useState('')
+  const [rename, setRename] = useState<{ id: string; title: string } | null>(null)
   const historyRef = useRef<HTMLDivElement>(null)
   const lastMessageId = messages.at(-1)?.id
   useEffect(() => {
@@ -42,19 +51,30 @@ export default function AITutor() {
           Phiên học
           <select aria-label="Phiên học" value={active?.id || ''} disabled={busy} onChange={(e) => void selectSession(e.target.value)} className="mt-1 block w-full rounded-xl border border-[#D8E5F7] bg-white p-3 disabled:opacity-50">
             <option value="" disabled>Chọn hoặc tạo phiên học</option>
+            {active && !sessions.some((session) => session.id === active.id) && <option value={active.id}>{active.title} · Tạo lúc {createdAt(active.started_at)}</option>}
             {sessions.map((session) => <option key={session.id} value={session.id}>
-              {new Date(session.started_at).toLocaleString('vi-VN')} · {session.status === 'active' ? 'Đang học' : 'Đã kết thúc'} · {session.id.slice(0, 8)}
+              {session.title} · Tạo lúc {createdAt(session.started_at)}
             </option>)}
           </select>
         </label>
-        <button type="button" disabled={busy} onClick={() => void createSession()} className="rounded-xl bg-[#2465DE] px-4 py-3 font-bold text-white disabled:opacity-50">Phiên mới</button>
+        <label className="w-full text-sm font-bold text-[#193456] sm:w-56">
+          Tên phiên mới (tùy chọn)
+          <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} maxLength={120} disabled={busy} placeholder="Cuộc trò chuyện mới" className="mt-1 block w-full rounded-xl border border-[#D8E5F7] p-3" />
+        </label>
+        <button type="button" disabled={busy} onClick={async () => { if (await createSession(newTitle || undefined)) setNewTitle('') }} className="rounded-xl bg-[#2465DE] px-4 py-3 font-bold text-white disabled:opacity-50">Phiên mới</button>
         {sessionCursor && <button type="button" disabled={busy} onClick={() => void moreSessions()} className="font-bold text-[#2465DE] disabled:opacity-50">Thêm phiên cũ</button>}
         <button type="button" disabled={busy} onClick={() => void refreshHistory()} className="font-bold text-[#2465DE] disabled:opacity-50">Tải lại lịch sử</button>
-        {active?.status === 'active' && <button type="button" disabled={busy || !historyReady} onClick={() => void closeSession()} className="font-bold text-[#5A7192] disabled:opacity-50">Kết thúc phiên</button>}
+        {active && <button type="button" disabled={busy || !historyReady} onClick={() => setRename({ id: active.id, title: active.title })} className="font-bold text-[#2465DE] disabled:opacity-50">Đổi tên</button>}
       </div>
+      {rename && rename.id === active?.id && <form onSubmit={async (e) => { e.preventDefault(); if (await renameSession(rename.title)) setRename(null) }} className="mx-auto mb-4 flex max-w-5xl flex-wrap items-end gap-3">
+        <label className="min-w-0 flex-1 text-sm font-bold text-[#193456]">Tên cuộc trò chuyện
+          <input autoFocus required maxLength={120} disabled={busy} value={rename.title} onChange={(e) => setRename({ ...rename, title: e.target.value })} className="mt-1 block w-full rounded-xl border border-[#D8E5F7] p-3" />
+        </label>
+        <button type="submit" disabled={busy || !rename.title.trim()} className="rounded-xl bg-[#2465DE] px-4 py-3 font-bold text-white disabled:opacity-50">Lưu tên</button>
+        <button type="button" disabled={busy} onClick={() => setRename(null)} className="px-3 py-3 font-bold text-[#5A7192]">Hủy</button>
+      </form>}
       {error && <p role="alert" className="mx-auto mb-3 max-w-5xl rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
       {notice && <p role="status" className="mx-auto mb-3 max-w-5xl rounded-xl bg-[#EAF2FF] p-3 text-sm">{notice}</p>}
-      {active && active.status !== 'active' && <p role="status" className="mx-auto mb-3 max-w-5xl text-sm">Phiên học đã kết thúc. Em có thể mở phiên mới.</p>}
       <section className="mx-auto flex h-[min(680px,75vh)] min-h-[500px] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#D8E5F7] bg-white shadow-sm">
         <div className="flex items-center gap-3 border-b border-[#E7EEF8] bg-[#F8FAFF] p-4 sm:p-5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF2FF] text-3xl">
@@ -63,6 +83,7 @@ export default function AITutor() {
           <div>
             <h2 className="font-black text-[#193456]">Tí Bot</h2>
             <p className="text-sm font-medium text-[#24734B]">Gia sư Tin học · Chế độ demo</p>
+            {active && <p className="text-xs text-[#5A7192]">Tạo lúc <time aria-label="Ngày giờ tạo cuộc trò chuyện" dateTime={active.started_at}>{createdAt(active.started_at)}</time></p>}
           </div>
         </div>
 
