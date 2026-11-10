@@ -1,0 +1,457 @@
+{
+  "approval_id": "practice_a1b1_owner_approval_v1",
+  "status": "approved",
+  "source": "owner-approved AI-authored exercise content (not verbatim SGK/VBT)",
+  "approval_evidence": "Explicit project owner approval in ChatGPT conversation: all 15 revised P01-P05 hints; N01-N03 with keys/hints; D01 and D02.",
+  "scope": {
+    "lesson_id": "91ebfa59-e661-5c7f-90db-696b8e6a781b",
+    "lesson_code": "A1-B1",
+    "grade_level": 3,
+    "series_code": "CD",
+    "subject_code": "TIN_HOC"
+  },
+  "version": "practice_a1b1_v1",
+  "policy": {
+    "version": "approved_a1b1_D01_D02_v1",
+    "grant_on_correct": true,
+    "reveal_after_attempts": 3,
+    "must_have_hint_level_3": true,
+    "must_fail_after_hint_3": true,
+    "reveal_requires_explicit_action": true
+  },
+  "exercise_order": [
+    "P01",
+    "P03",
+    "P04",
+    "P02",
+    "P05",
+    "N01",
+    "N02",
+    "N03"
+  ],
+  "exercises": [
+    {
+      "code": "P01",
+      "exercise_id": "89c916c1-34b2-5c00-ba80-cae72d0012ad",
+      "question_type": "multiple_choice",
+      "response_mode": "single_choice",
+      "cognition": "recognition",
+      "prompt_text": "Đâu là một trong bốn thành phần cơ bản của máy tính để bàn?",
+      "question_payload": {
+        "options": [
+          {
+            "id": "A",
+            "text": "Máy in"
+          },
+          {
+            "id": "B",
+            "text": "Bàn phím"
+          },
+          {
+            "id": "C",
+            "text": "Camera"
+          },
+          {
+            "id": "D",
+            "text": "Loa"
+          }
+        ]
+      },
+      "answer_key": {
+        "kind": "single_choice",
+        "option_id": "B"
+      },
+      "answer_text": "B. Bàn phím.",
+      "explanation": "Bàn phím là một trong bốn thành phần cơ bản được nêu trong bài.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "5833c1b7-b391-5087-b4af-f7d227836861",
+          "level": 1,
+          "text": "Câu hỏi yêu cầu tìm một thành phần cơ bản, không phải bất kỳ thiết bị nào có thể dùng cùng máy tính."
+        },
+        {
+          "id": "e42c6fa4-07dc-5a01-b932-1801505966f8",
+          "level": 2,
+          "text": "Hãy nhớ lại hình máy tính để bàn trong bài và tự kể tên bốn bộ phận chính."
+        },
+        {
+          "id": "c5ae8b19-c0d7-517a-9578-809a0a8b6dfc",
+          "level": 3,
+          "text": "Đối chiếu từng phương án với danh sách vừa nhớ. Loại những thiết bị không thuộc bốn bộ phận chính."
+        }
+      ]
+    },
+    {
+      "code": "P03",
+      "exercise_id": "45e92ad6-2a84-550e-829e-41062f049ea2",
+      "question_type": "matching",
+      "response_mode": "matching",
+      "cognition": "recognition",
+      "prompt_text": "Ghép mỗi thành phần của máy tính với chức năng phù hợp.",
+      "question_payload": {
+        "left_items": [
+          {
+            "id": "L1",
+            "text": "Thân máy"
+          },
+          {
+            "id": "L2",
+            "text": "Màn hình"
+          },
+          {
+            "id": "L3",
+            "text": "Bàn phím"
+          },
+          {
+            "id": "L4",
+            "text": "Chuột"
+          }
+        ],
+        "right_items": [
+          {
+            "id": "R1",
+            "text": "Xử lí và lưu trữ"
+          },
+          {
+            "id": "R2",
+            "text": "Hiển thị thông tin"
+          },
+          {
+            "id": "R3",
+            "text": "Nhập thông tin"
+          },
+          {
+            "id": "R4",
+            "text": "Điều khiển"
+          }
+        ]
+      },
+      "answer_key": {
+        "kind": "matching",
+        "pairs": [
+          {
+            "left_id": "L1",
+            "right_id": "R1"
+          },
+          {
+            "left_id": "L2",
+            "right_id": "R2"
+          },
+          {
+            "left_id": "L3",
+            "right_id": "R3"
+          },
+          {
+            "left_id": "L4",
+            "right_id": "R4"
+          }
+        ]
+      },
+      "answer_text": "Thân máy — Xử lí và lưu trữ; Màn hình — Hiển thị thông tin; Bàn phím — Nhập thông tin; Chuột — Điều khiển.",
+      "explanation": "Mỗi thành phần có chức năng chính khác nhau.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "2813a8b3-ee4e-5b3a-a319-79ca8e65d2cc",
+          "level": 1,
+          "text": "Mỗi bộ phận có một vai trò. Đừng ghép chỉ dựa vào hình dáng."
+        },
+        {
+          "id": "210c51f5-b99a-58ed-ad0c-b32005a5f31d",
+          "level": 2,
+          "text": "Hãy nghĩ đến bốn nhóm chức năng: thu nhận thông tin, xử lí/lưu trữ, điều khiển và hiển thị."
+        },
+        {
+          "id": "57b2d4d3-2d60-5d24-b72e-1683dea7203a",
+          "level": 3,
+          "text": "Tưởng tượng quá trình sử dụng máy tính: người dùng đưa thông tin vào, máy xử lí, người dùng quan sát kết quả và lựa chọn thao tác. Kiểm tra mỗi chức năng được ghép đúng một lần."
+        }
+      ]
+    },
+    {
+      "code": "P04",
+      "exercise_id": "6e778c07-9374-54e6-9fd3-1fa81e965e45",
+      "question_type": "true_false",
+      "response_mode": "boolean",
+      "cognition": "recognition",
+      "prompt_text": "Chuột giúp người dùng điều khiển máy tính.",
+      "question_payload": {},
+      "answer_key": {
+        "kind": "boolean",
+        "value": true
+      },
+      "answer_text": "Đúng.",
+      "explanation": "Chuột được dùng để điều khiển máy tính.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "550748ec-257b-568e-aa23-0cab83191f09",
+          "level": 1,
+          "text": "Chỉ xét chức năng của chuột trong câu này."
+        },
+        {
+          "id": "abb7d107-c712-5cdf-82a2-5b0d7a3dacef",
+          "level": 2,
+          "text": "Hãy nhớ một thao tác em thường thực hiện bằng chuột trong giờ Tin học."
+        },
+        {
+          "id": "80872b41-37c8-574c-833f-970f34c1abef",
+          "level": 3,
+          "text": "Đối chiếu chức năng của chuột trong bài học với nghĩa của từ “điều khiển”, rồi tự đánh giá phát biểu."
+        }
+      ]
+    },
+    {
+      "code": "P02",
+      "exercise_id": "38a5f6fc-d088-5e0f-ae8b-354b4ead3ea3",
+      "question_type": "multiple_choice",
+      "response_mode": "single_choice",
+      "cognition": "understanding",
+      "prompt_text": "Thiết bị nào thường được bổ sung thêm và không thuộc bốn thành phần cơ bản của máy tính?",
+      "question_payload": {
+        "options": [
+          {
+            "id": "A",
+            "text": "Màn hình"
+          },
+          {
+            "id": "B",
+            "text": "Chuột"
+          },
+          {
+            "id": "C",
+            "text": "Loa"
+          },
+          {
+            "id": "D",
+            "text": "Thân máy"
+          }
+        ]
+      },
+      "answer_key": {
+        "kind": "single_choice",
+        "option_id": "C"
+      },
+      "answer_text": "C. Loa.",
+      "explanation": "Loa được nêu như một thiết bị mở rộng, khác với bốn thành phần cơ bản.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "5e8e00a0-0270-598d-b0e8-afaea9f64365",
+          "level": 1,
+          "text": "Em cần phân biệt thành phần cơ bản và thiết bị bổ sung."
+        },
+        {
+          "id": "f7934b76-74ae-5564-ba9c-1cbbcf558447",
+          "level": 2,
+          "text": "Hãy tự nhớ lại bốn thành phần cơ bản được giới thiệu trong bài."
+        },
+        {
+          "id": "3ffb0da8-d0d3-5880-8170-1c7af284e59b",
+          "level": 3,
+          "text": "Xem từng phương án: thiết bị nào không thuộc danh sách cơ bản nhưng vẫn bổ sung một chức năng cho máy tính?"
+        }
+      ]
+    },
+    {
+      "code": "P05",
+      "exercise_id": "9a018434-992e-5920-8204-10858a42a651",
+      "question_type": "scenario",
+      "response_mode": "single_choice",
+      "cognition": "understanding",
+      "prompt_text": "Minh muốn nhập tên của mình vào máy tính. Minh cần dùng bộ phận nào?",
+      "question_payload": {
+        "options": [
+          {
+            "id": "A",
+            "text": "Màn hình"
+          },
+          {
+            "id": "B",
+            "text": "Bàn phím"
+          },
+          {
+            "id": "C",
+            "text": "Loa"
+          },
+          {
+            "id": "D",
+            "text": "Thân máy"
+          }
+        ]
+      },
+      "answer_key": {
+        "kind": "single_choice",
+        "option_id": "B"
+      },
+      "answer_text": "B. Bàn phím.",
+      "explanation": "Bàn phím là bộ phận dùng để nhập thông tin.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "4422baaf-d941-5bcb-9912-9bae06c077a9",
+          "level": 1,
+          "text": "Xác định việc Minh muốn làm là nhập thông tin, xem thông tin hay nghe âm thanh."
+        },
+        {
+          "id": "58d71454-6b08-5fea-a4e4-54ebc5154390",
+          "level": 2,
+          "text": "Phân biệt thiết bị thu nhận thông tin từ người dùng với thiết bị hiển thị kết quả."
+        },
+        {
+          "id": "56867083-2db4-5b4d-8347-747900dcca70",
+          "level": 3,
+          "text": "Hãy tưởng tượng em cần gõ một chữ lên máy tính. Em tương tác trực tiếp với bộ phận nào? So sánh với các lựa chọn."
+        }
+      ]
+    },
+    {
+      "code": "N01",
+      "exercise_id": "c3d9fdaa-3826-5ad8-bb4b-51b1231270dd",
+      "question_type": "scenario",
+      "response_mode": "single_choice",
+      "cognition": "understanding",
+      "prompt_text": "Trong giờ Tin học, Bình gõ chữ “A” vào máy tính và nhìn thấy chữ đó xuất hiện. Cách giải thích nào đúng?",
+      "question_payload": {
+        "options": [
+          {
+            "id": "A",
+            "text": "Bàn phím hiển thị chữ, màn hình thu nhận thông tin."
+          },
+          {
+            "id": "B",
+            "text": "Bàn phím thu nhận thông tin, màn hình hiển thị chữ."
+          },
+          {
+            "id": "C",
+            "text": "Bàn phím lưu trữ thông tin, màn hình xử lí thông tin."
+          },
+          {
+            "id": "D",
+            "text": "Bàn phím và màn hình đều có chức năng điều khiển con trỏ."
+          }
+        ]
+      },
+      "answer_key": {
+        "kind": "single_choice",
+        "option_id": "B"
+      },
+      "answer_text": "B. Bàn phím thu nhận thông tin, màn hình hiển thị chữ.",
+      "explanation": "Bàn phím giúp nhập thông tin, còn màn hình giúp người dùng nhìn thấy thông tin được hiển thị.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "110868d3-0ee8-5780-a93e-fbc26e58eb9d",
+          "level": 1,
+          "text": "Tình huống gồm hai việc khác nhau: gõ chữ và quan sát chữ."
+        },
+        {
+          "id": "60e1755f-4595-5fd0-b78e-003187d7f0d3",
+          "level": 2,
+          "text": "Một bộ phận nhận thông tin từ thao tác của người dùng; bộ phận còn lại cho người dùng nhìn thấy kết quả."
+        },
+        {
+          "id": "50d22b40-6aae-5483-8552-7885afdc9b6e",
+          "level": 3,
+          "text": "Xem các phương án có đảo ngược hai chức năng thu nhận và hiển thị hay không."
+        }
+      ]
+    },
+    {
+      "code": "N02",
+      "exercise_id": "184c1732-9026-5a78-bc54-44e3653ac1d6",
+      "question_type": "fill_answer",
+      "response_mode": "short_text",
+      "cognition": "application",
+      "prompt_text": "Máy tính ở lớp đã có thân máy, màn hình, bàn phím và chuột. Cả nhóm muốn nghe tiếng nhạc phát ra từ máy tính nhưng chưa có thiết bị phát âm thanh. Theo bài học, nhóm cần bổ sung thiết bị gì để cùng nghe?",
+      "question_payload": {},
+      "answer_key": {
+        "kind": "short_text",
+        "text": "loa"
+      },
+      "answer_text": "Loa.",
+      "explanation": "Loa là thiết bị có thể bổ sung để phát âm thanh từ máy tính.",
+      "accepted_texts": [
+        "loa",
+        "loa máy tính",
+        "bộ loa",
+        "loa ngoài"
+      ],
+      "hints": [
+        {
+          "id": "082180f6-649b-57e7-a6fc-ee36450b91a7",
+          "level": 1,
+          "text": "Xác định nhu cầu nào chưa được đáp ứng bởi các thiết bị hiện có."
+        },
+        {
+          "id": "6a9ac1f0-0a6e-5a5b-b6a0-98d1d6047076",
+          "level": 2,
+          "text": "Em cần một thiết bị giúp âm thanh phát ra để nhiều người cùng nghe."
+        },
+        {
+          "id": "c451d851-529c-5f8b-bb82-4393bffc73f8",
+          "level": 3,
+          "text": "Nhớ lại phần bài học nói về thiết bị thường được bổ sung khi muốn nghe âm thanh từ máy tính."
+        }
+      ]
+    },
+    {
+      "code": "N03",
+      "exercise_id": "0cb5785f-c244-5c6b-8525-4fe31f1833d0",
+      "question_type": "scenario",
+      "response_mode": "single_choice",
+      "cognition": "application",
+      "prompt_text": "Hà muốn chọn các công cụ trên máy tính để vẽ một bức tranh, sau đó quan sát hình vừa vẽ. Hà nên sử dụng cặp bộ phận nào theo thứ tự: điều khiển thao tác → hiển thị kết quả?",
+      "question_payload": {
+        "options": [
+          {
+            "id": "A",
+            "text": "Màn hình → Chuột."
+          },
+          {
+            "id": "B",
+            "text": "Bàn phím → Loa."
+          },
+          {
+            "id": "C",
+            "text": "Chuột → Màn hình."
+          },
+          {
+            "id": "D",
+            "text": "Thân máy → Bàn phím."
+          }
+        ]
+      },
+      "answer_key": {
+        "kind": "single_choice",
+        "option_id": "C"
+      },
+      "answer_text": "C. Chuột → Màn hình.",
+      "explanation": "Chuột được dùng để điều khiển các thao tác lựa chọn; màn hình hiển thị bức tranh để Hà quan sát.",
+      "accepted_texts": [],
+      "hints": [
+        {
+          "id": "c7783ff4-7e2f-5b1a-bf03-bcbda6cb05af",
+          "level": 1,
+          "text": "Bài toán yêu cầu hai chức năng khác nhau."
+        },
+        {
+          "id": "90f0c9a8-172f-5ce3-96ce-87662a71bc4e",
+          "level": 2,
+          "text": "Hãy phân biệt chức năng điều khiển thao tác và chức năng hiển thị."
+        },
+        {
+          "id": "e3bb71c2-54b3-510f-acd0-e8d530fa18ba",
+          "level": 3,
+          "text": "Đọc kỹ thứ tự yêu cầu trong câu hỏi. Một cặp chỉ đúng khi cả hai bộ phận và thứ tự chức năng đều phù hợp."
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only A1-B1 approved",
+    "No Gemini/live production activation",
+    "No approval of P06-P15"
+  ]
+}

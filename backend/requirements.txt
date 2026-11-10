@@ -4,6 +4,8 @@ langchain
 chromadb
 python-dotenv
 pydantic
+# B7: compatible with the project Python 3.10+ baseline; no automatic major upgrade.
+google-genai==1.50.1
 psycopg[binary]>=3.2,<4
 PyJWT>=2.10,<3
 pwdlib[argon2]>=0.2,<1

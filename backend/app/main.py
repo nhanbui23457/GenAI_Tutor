@@ -30,12 +30,15 @@ app.include_router(lessons_router)
 app.include_router(auth_router)
 app.include_router(sessions_router)
 app.include_router(retrieval_router)
+if settings.week6_api_enabled:
+    from app.tutor_mock.persistent_api import install as install_week6
+    install_week6(app)
 
 
 @app.middleware("http")
 async def private_api_responses(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(("/api/v1/auth", "/api/v1/learning-sessions", "/api/v1/retrieval")):
+    if request.url.path.startswith(("/api/v1/auth", "/api/v1/learning-sessions", "/api/v1/retrieval", "/api/v1/week6")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

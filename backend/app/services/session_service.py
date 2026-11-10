@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -29,8 +30,10 @@ def _owned_session(cursor, student_id: UUID, session_id: UUID, *, lock: bool = F
     return row
 
 
-def create_session(student_id: UUID, mode: str, lesson_id: UUID | None, title: str | None = None) -> dict:
-    with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+def create_session(student_id: UUID, mode: str, lesson_id: UUID | None, title: str | None = None,
+                   *, connection=None) -> dict:
+    # B6 may join parent creation to tutor state initialization; legacy callers own their transaction.
+    with (get_connection() if connection is None else nullcontext(connection)) as connection, connection.cursor(row_factory=dict_row) as cursor:
         if lesson_id is not None:
             cursor.execute("SELECT id FROM public.lessons WHERE id = %s FOR KEY SHARE", (lesson_id,))
             if cursor.fetchone() is None:
