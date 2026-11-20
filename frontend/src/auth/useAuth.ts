@@ -6,7 +6,7 @@ type AuthState = {
   loading: boolean
   error: string
   expired: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<Student>
   logout: () => void
   retry: () => void
 }

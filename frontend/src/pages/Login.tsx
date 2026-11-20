@@ -1,7 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { errorMessage } from '../lib/api'
+import { errorMessage, type Student } from '../lib/api'
+
+function loginDestination(from: unknown, student: Student | null) {
+  if (typeof from === 'string' && /^\/(ai-tutor|profile)(\?|$)/.test(from)) return from
+  if (student?.role === 'admin') {
+    return typeof from === 'string' && /^\/(admin(?:\/(questions|lessons))?|students)(\?|$)/.test(from) ? from : '/admin'
+  }
+  return '/ai-tutor'
+}
 
 export default function Login() {
   const navigate = useNavigate()
@@ -13,7 +21,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const from = location.state?.from
-  const destination = typeof from === 'string' && /^\/(ai-tutor|profile)(\?|$)/.test(from) ? from : '/ai-tutor'
+  const destination = loginDestination(from, student)
 
   if (student && !loading) return <Navigate to={destination} replace />
 
@@ -29,8 +37,8 @@ export default function Login() {
 
     setSubmitting(true)
     try {
-      await login(email.trim(), password)
-      navigate(destination, { replace: true })
+      const current = await login(email.trim(), password)
+      navigate(loginDestination(from, current), { replace: true })
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {

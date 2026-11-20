@@ -39,3 +39,6 @@ backend/rag/week5/proposal_review.md whitespace=blank-at-eol,-blank-at-eof,space
 docs/WEEK5_CORE_OWNER_DECISION_PACKET.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 docs/WEEK5_CORE_OWNER_SOURCE_POLICY.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 docs/WEEK5_SOURCE_EDITION_EVIDENCE.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+
+# Week 6 Practice approval: preserve LF for SHA-pinned JSON.
+backend/app/tutor_mock/data/approved_practice_a1b1_v1.json text eol=lf

@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -7,9 +8,11 @@ from psycopg.types.json import Jsonb
 from app.core.config import get_settings
 from app.core.errors import APIError
 from app.core.pagination import decode_cursor, encode_cursor
+from app.core.session_pagination import decode_session_cursor, encode_session_cursor
 from app.db.client import get_connection
+from app.schemas.session import DEFAULT_SESSION_TITLE
 
-SESSION_COLUMNS = "id, current_lesson_id, mode, status, started_at, ended_at"
+SESSION_COLUMNS = "id, current_lesson_id, mode, status, started_at, ended_at, title, updated_at"
 MESSAGE_COLUMNS = """id, session_id,
     CASE WHEN role = 'student' THEN 'user' ELSE role END AS role,
     content, created_at, COALESCE(metadata->>'is_demo' = 'true', FALSE) AS is_demo"""
@@ -27,32 +30,44 @@ def _owned_session(cursor, student_id: UUID, session_id: UUID, *, lock: bool = F
     return row
 
 
-def create_session(student_id: UUID, mode: str, lesson_id: UUID | None) -> dict:
-    with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+def create_session(student_id: UUID, mode: str, lesson_id: UUID | None, title: str | None = None,
+                   *, connection=None) -> dict:
+    # B6 may join parent creation to tutor state initialization; legacy callers own their transaction.
+    with (get_connection() if connection is None else nullcontext(connection)) as connection, connection.cursor(row_factory=dict_row) as cursor:
         if lesson_id is not None:
             cursor.execute("SELECT id FROM public.lessons WHERE id = %s FOR KEY SHARE", (lesson_id,))
             if cursor.fetchone() is None:
                 raise APIError(404, "lesson_not_found", "Không tìm thấy bài học.")
         cursor.execute(
-            "INSERT INTO public.learning_sessions (student_id, current_lesson_id, mode) "
-            f"VALUES (%s, %s, %s) RETURNING {SESSION_COLUMNS}",
-            (student_id, lesson_id, mode),
+            "INSERT INTO public.learning_sessions (student_id, current_lesson_id, mode, title) "
+            f"VALUES (%s, %s, %s, %s) RETURNING {SESSION_COLUMNS}",
+            (student_id, lesson_id, mode, title if title is not None else DEFAULT_SESSION_TITLE),
         )
         return cursor.fetchone()
 
 
 def list_sessions(student_id: UUID, limit: int, page_cursor: str | None) -> dict:
-    before = decode_cursor(page_cursor)
-    condition = " AND (started_at, id) < (%s, %s)" if before else ""
+    decoded = decode_session_cursor(page_cursor, student_id)
+    before = decoded[1] if decoded else None
+    condition = " AND (updated_at, id) < (%s, %s)" if before else ""
     with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        # Revision and page see the same MVCC snapshot even with concurrent writes.
+        cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        cursor.execute(
+            "SELECT md5(COALESCE(string_agg(id::text || ':' || updated_at::text, ',' ORDER BY id), '')) "
+            "AS revision FROM public.learning_sessions WHERE student_id = %s", (student_id,),
+        )
+        revision = cursor.fetchone()["revision"]
+        if decoded and decoded[0] != revision:
+            raise APIError(409, "session_list_changed", "Danh sách đã có hoạt động mới. Hãy tải lại từ trang đầu.")
         cursor.execute(
             f"SELECT {SESSION_COLUMNS} FROM public.learning_sessions WHERE student_id = %s"
-            + condition + " ORDER BY started_at DESC, id DESC LIMIT %s",
+            + condition + " ORDER BY updated_at DESC, id DESC LIMIT %s",
             [student_id, *(before or ()), limit + 1],
         )
         rows = cursor.fetchall()
     items = rows[:limit]
-    next_cursor = encode_cursor(items[-1]["started_at"], items[-1]["id"]) if len(rows) > limit else None
+    next_cursor = encode_session_cursor(items[-1]["updated_at"], items[-1]["id"], student_id, revision) if len(rows) > limit else None
     return {"items": items, "next_cursor": next_cursor}
 
 
@@ -72,6 +87,32 @@ def close_session(student_id: UUID, session_id: UUID, status: str) -> dict:
             "UPDATE public.learning_sessions SET status = %s, ended_at = clock_timestamp() "
             f"WHERE id = %s AND student_id = %s RETURNING {SESSION_COLUMNS}",
             (status, session_id, student_id),
+        )
+        return cursor.fetchone()
+
+
+def rename_session(student_id: UUID, session_id: UUID, title: str) -> dict:
+    with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        row = _owned_session(cursor, student_id, session_id, lock=True)
+        if row["title"] == title:
+            return row
+        cursor.execute(
+            "UPDATE public.learning_sessions SET title = %s "
+            f"WHERE id = %s AND student_id = %s RETURNING {SESSION_COLUMNS}",
+            (title, session_id, student_id),
+        )
+        return cursor.fetchone()
+
+
+def resume_session(student_id: UUID, session_id: UUID) -> dict:
+    with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        row = _owned_session(cursor, student_id, session_id, lock=True)
+        if row["status"] == "active":
+            return row
+        cursor.execute(
+            "UPDATE public.learning_sessions SET status = 'active', ended_at = NULL "
+            f"WHERE id = %s AND student_id = %s RETURNING {SESSION_COLUMNS}",
+            (session_id, student_id),
         )
         return cursor.fetchone()
 

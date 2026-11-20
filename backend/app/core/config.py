@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
@@ -20,6 +21,12 @@ class Settings:
     jwt_secret: str = field(default_factory=lambda: os.getenv("JWT_SECRET", ""), repr=False)
     access_token_minutes: int = field(default_factory=lambda: int(os.getenv("ACCESS_TOKEN_MINUTES", "30")))
     demo_replies: bool = field(default_factory=lambda: os.getenv("DEMO_REPLIES", "false").lower() == "true")
+    week6_api_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_API_ENABLED", "false").strip().lower() == "true")
+    week6_practice_approved_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_PRACTICE_APPROVED_ENABLED", "false").strip().lower() == "true")
+    week6_lesson_rag_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_LESSON_RAG_ENABLED", "false").strip().lower() == "true")
+    tutor_provider: str = field(default_factory=lambda: os.getenv("TUTOR_PROVIDER", "fake").strip().lower())
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip(), repr=False)
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "").strip())
     embedding_model: str = field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "").strip())
     embedding_dimensions: int = field(default_factory=lambda: int(os.getenv("EMBEDDING_DIMENSIONS", "0")))
     embedding_version: str = field(default_factory=lambda: os.getenv("EMBEDDING_VERSION", "").strip())
@@ -34,6 +41,15 @@ class Settings:
     ))
 
     def __post_init__(self) -> None:
+        if self.week6_practice_approved_enabled:
+            if self.app_env != "test":
+                raise ValueError("WEEK6_PRACTICE_APPROVED_ENABLED is allowed only in test")
+            if urlsplit(self.database_url).hostname not in {"localhost", "127.0.0.1", "::1"}:
+                raise ValueError("Approved Practice installer requires an explicitly configured local test PostgreSQL URL")
+        if self.week6_lesson_rag_enabled and self.app_env != "test":
+            raise ValueError("WEEK6_LESSON_RAG_ENABLED is allowed only in test")
+        if self.tutor_provider not in {"fake", "gemini"}:
+            raise ValueError("TUTOR_PROVIDER must be fake or gemini")
         if self.embedding_provider not in {"none", "onnx_e5"}:
             raise ValueError("EMBEDDING_PROVIDER must be none or onnx_e5")
         if not 1 <= self.embedding_cpu_threads <= 16:

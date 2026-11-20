@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
 
-from app.api.dependencies import CurrentStudent
+from app.api.dependencies import CurrentAdmin, CurrentStudent
 from app.schemas.auth import LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, StudentView
 from app.services import auth_service
 
@@ -23,3 +23,9 @@ def login(body: LoginRequest, response: Response) -> dict:
 def me(student: CurrentStudent, response: Response) -> dict:
     response.headers["Cache-Control"] = "no-store"
     return student
+
+
+@router.get("/admin", response_model=StudentView)
+def admin_me(admin: CurrentAdmin, response: Response) -> dict:
+    response.headers["Cache-Control"] = "no-store"
+    return admin

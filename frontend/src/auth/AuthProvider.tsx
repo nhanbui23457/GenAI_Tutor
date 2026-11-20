@@ -52,6 +52,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       setStudent(current)
       setError('')
       setExpired(false)
+      return current
     } catch (cause) {
       tokenStore.clear()
       setStudent(null)
