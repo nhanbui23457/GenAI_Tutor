@@ -184,7 +184,7 @@ export function useTutor() {
           throw cause
         }
       }
-      // TV3's immediate display starts only after reopening is confirmed.
+      // Show the student's message and stream the assistant response into a Markdown-rendered bubble.
       const suffix = crypto.randomUUID()
       const pendingUser: Message = {
         id: `pending-user-${suffix}`, session_id: sessionId, role: 'user', content: question,
@@ -195,11 +195,17 @@ export function useTutor() {
       setInput('')
       setMessages((previous) => unique([...previous, pendingUser, pendingAssistant]))
       try {
-        // JSON is the UI transport; never fall back to another POST/SSE.
-        const response = await api.send(sessionId, question)
-        const received = response.messages.length ? response.messages : [pendingUser]
-        setMessages((previous) => unique([...withoutPending(previous), ...received]))
-        if (response.reply_mode === 'none' || !response.messages.some((item) => item.role === 'assistant' && item.content.trim())) {
+        let streamedContent = ''
+        const assistant = await api.streamMessage(sessionId, question, (delta) => {
+          streamedContent += delta
+          setMessages((previous) => previous.map((item) => item.id === pendingAssistant.id
+            ? { ...item, content: streamedContent }
+            : item))
+        })
+        if (assistant) {
+          setMessages((previous) => unique([...withoutPending(previous), pendingUser, assistant]))
+        }
+        if (!assistant && !streamedContent.trim()) {
           setNotice('Tin nhắn đã được gửi nhưng hiện chưa có phản hồi từ gia sư AI.')
         }
       } catch (cause) {

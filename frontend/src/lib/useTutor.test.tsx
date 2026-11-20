@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   sessions: vi.fn(),
   session: vi.fn(),
   messages: vi.fn(),
-  send: vi.fn(),
   createSession: vi.fn(),
   closeSession: vi.fn(),
   resumeSession: vi.fn(),
@@ -26,7 +25,6 @@ vi.mock('./api', async (importOriginal) => {
       sessions: mocks.sessions,
       session: mocks.session,
       messages: mocks.messages,
-      send: mocks.send,
       createSession: mocks.createSession,
       closeSession: mocks.closeSession,
       resumeSession: mocks.resumeSession,
@@ -85,10 +83,7 @@ describe('useTutor', () => {
       next_cursor: null,
     })
 
-    mocks.send.mockResolvedValue({
-      messages: [],
-      reply_mode: 'none',
-    })
+    mocks.streamMessage.mockResolvedValue(null)
   })
 
   afterEach(() => {
@@ -113,16 +108,15 @@ describe('useTutor', () => {
   })
 
   it('displays the full API response when history synchronization fails', async () => {
-    const userMessage = makeMessage('user-1', 'user', 'Hi')
     const assistantMessage = makeMessage(
       'assistant-1',
       'assistant',
       'Hello from API',
     )
 
-    mocks.send.mockResolvedValue({
-      messages: [userMessage, assistantMessage],
-      reply_mode: 'demo',
+    mocks.streamMessage.mockImplementationOnce(async (_id, _content, onDelta) => {
+      onDelta('Hello from API')
+      return assistantMessage
     })
 
     mocks.messages
@@ -139,13 +133,13 @@ describe('useTutor', () => {
       await result.current.sendMessage('  Hi  ')
     })
 
-    expect(result.current.messages).toEqual([
-      userMessage,
-      assistantMessage,
+    expect(result.current.messages.map(({ role, content }) => ({ role, content }))).toEqual([
+      { role: 'user', content: 'Hi' },
+      { role: 'assistant', content: 'Hello from API' },
     ])
     expect(result.current.notice).toContain('Lịch sử chưa đồng bộ')
     expect(result.current.busy).toBe(false)
-    expect(mocks.send).toHaveBeenCalledWith('session-1', 'Hi')
+    expect(mocks.streamMessage).toHaveBeenCalledWith('session-1', 'Hi', expect.any(Function))
   })
 
   it('synchronizes messages with the server history after sending', async () => {
@@ -156,9 +150,9 @@ describe('useTutor', () => {
       'Hello from server',
     )
 
-    mocks.send.mockResolvedValue({
-      messages: [userMessage, assistantMessage],
-      reply_mode: 'demo',
+    mocks.streamMessage.mockImplementationOnce(async (_id, _content, onDelta) => {
+      onDelta('Hello from server')
+      return assistantMessage
     })
 
     mocks.messages
@@ -187,7 +181,7 @@ describe('useTutor', () => {
   })
 
   it('keeps pending messages and requires history review after an uncertain error', async () => {
-    mocks.send.mockRejectedValue(
+    mocks.streamMessage.mockRejectedValue(
       new ApiError('Connection interrupted', 0, true),
     )
 
@@ -211,7 +205,7 @@ describe('useTutor', () => {
   })
 
   it('removes pending messages and restores input after a definite error', async () => {
-    mocks.send.mockRejectedValue(
+    mocks.streamMessage.mockRejectedValue(
       new ApiError('Invalid request', 400, false),
     )
 
@@ -232,7 +226,7 @@ describe('useTutor', () => {
     expect(result.current.busy).toBe(false)
     expect(result.current.canSend).toBe(true)
   })
-  it('reopens a closed session before one JSON send despite double click', async () => {
+  it('reopens a closed session before one streamed send despite double click', async () => {
     mocks.session.mockResolvedValue({ ...testSession, status: 'completed' })
     let resolve!: (value: LearningSession) => void
     mocks.resumeSession.mockImplementationOnce(() => new Promise<LearningSession>((done) => { resolve = done }))
@@ -242,12 +236,11 @@ describe('useTutor', () => {
       const first = result.current.sendMessage('Continue')
       const second = result.current.sendMessage('Continue')
       expect(mocks.resumeSession).toHaveBeenCalledTimes(1)
-      expect(mocks.send).not.toHaveBeenCalled()
+      expect(mocks.streamMessage).not.toHaveBeenCalled()
       resolve(testSession)
       await Promise.all([first, second])
     })
-    expect(mocks.send).toHaveBeenCalledExactlyOnceWith('session-1', 'Continue')
-    expect(mocks.streamMessage).not.toHaveBeenCalled()
+    expect(mocks.streamMessage).toHaveBeenCalledExactlyOnceWith('session-1', 'Continue', expect.any(Function))
   })
 
   it('requires a manual send after reviewing uncertain resume and preserves the draft', async () => {
@@ -259,17 +252,17 @@ describe('useTutor', () => {
     expect(result.current.input).toBe('Draft')
     expect(result.current.needsReview).toBe(true)
     expect(result.current.messages).toHaveLength(0)
-    expect(mocks.send).not.toHaveBeenCalled()
+    expect(mocks.streamMessage).not.toHaveBeenCalled()
     await act(async () => { await result.current.refreshHistory() })
     expect(result.current.input).toBe('Draft')
-    expect(mocks.send).not.toHaveBeenCalled()
+    expect(mocks.streamMessage).not.toHaveBeenCalled()
     await act(async () => { await result.current.sendMessage(result.current.input) })
-    expect(mocks.send).toHaveBeenCalledTimes(1)
+    expect(mocks.streamMessage).toHaveBeenCalledTimes(1)
     expect(mocks.resumeSession).toHaveBeenCalledTimes(1)
   })
 
   it('replaces uncertain pending messages with stored history without another POST', async () => {
-    mocks.send.mockRejectedValueOnce(new ApiError('Lost response', 0, true))
+    mocks.streamMessage.mockRejectedValueOnce(new ApiError('Lost response', 0, true))
     const saved = makeMessage('saved-user', 'user', 'Once')
     mocks.messages.mockResolvedValueOnce({ items: [], next_cursor: null }).mockResolvedValue({ items: [saved], next_cursor: null })
     const { result } = renderHook(() => useTutor(), { wrapper })
@@ -277,18 +270,17 @@ describe('useTutor', () => {
     await act(async () => { await result.current.sendMessage('Once') })
     await act(async () => { await result.current.sendMessage('Once') })
     expect(result.current.needsReview).toBe(true)
-    expect(mocks.send).toHaveBeenCalledTimes(1)
+    expect(mocks.streamMessage).toHaveBeenCalledTimes(1)
     await act(async () => { await result.current.refreshHistory() })
     expect(result.current.messages).toEqual([saved])
     expect(result.current.input).toBe('')
-    expect(mocks.send).toHaveBeenCalledTimes(1)
-    expect(mocks.streamMessage).not.toHaveBeenCalled()
+    expect(mocks.streamMessage).toHaveBeenCalledTimes(1)
   })
 
   it('does not resend when session list refresh fails after a successful POST', async () => {
     mocks.sessions.mockResolvedValueOnce({ items: [testSession], next_cursor: null }).mockRejectedValueOnce(new Error('List unavailable'))
     const saved = makeMessage('saved-user', 'user', 'Once')
-    mocks.send.mockResolvedValueOnce({ messages: [saved], reply_mode: 'none' })
+    mocks.streamMessage.mockResolvedValueOnce(null)
     mocks.messages.mockResolvedValueOnce({ items: [], next_cursor: null }).mockResolvedValue({ items: [saved], next_cursor: null })
     const { result } = renderHook(() => useTutor(), { wrapper })
     await waitFor(() => expect(result.current.canSend).toBe(true))
@@ -296,8 +288,7 @@ describe('useTutor', () => {
     expect(result.current.needsReview).toBe(false)
     expect(result.current.input).toBe('')
     expect(result.current.messages).toEqual([saved])
-    expect(mocks.send).toHaveBeenCalledTimes(1)
-    expect(mocks.streamMessage).not.toHaveBeenCalled()
+    expect(mocks.streamMessage).toHaveBeenCalledTimes(1)
   })
 
   it('restarts activity pagination after 409 without appending stale pages', async () => {
@@ -334,7 +325,7 @@ describe('useTutor', () => {
       .mockResolvedValueOnce({ items: [old], next_cursor: 'before-old' })
       .mockResolvedValueOnce({ items: [latest, sent], next_cursor: 'after-send-page' })
       .mockResolvedValueOnce({ items: [old], next_cursor: null })
-    mocks.send.mockResolvedValueOnce({ messages: [sent], reply_mode: 'none' })
+    mocks.streamMessage.mockResolvedValueOnce(null)
     const { result } = renderHook(() => useTutor(), { wrapper })
     await waitFor(() => expect(result.current.canSend).toBe(true))
     await act(async () => { await result.current.olderMessages() })
@@ -344,7 +335,7 @@ describe('useTutor', () => {
     await act(async () => { await result.current.olderMessages() })
     expect(mocks.messages).toHaveBeenLastCalledWith('session-1', 'after-send-page')
     expect(result.current.messages).toEqual([old, latest, sent])
-    expect(mocks.send).toHaveBeenCalledTimes(1)
+    expect(mocks.streamMessage).toHaveBeenCalledTimes(1)
   })
 
 })

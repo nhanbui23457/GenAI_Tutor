@@ -28,6 +28,94 @@ export type Message = {
 }
 
 export type Page<T> = { items: T[]; next_cursor: string | null }
+export type LessonCatalogItem = {
+  id: string
+  code: string
+  title: string
+  lesson_number: number | null
+  grade_level: number
+  series_code: 'CD' | 'CTST' | 'KNTT'
+  series_name: string
+  topic_code: string
+  topic_title: string
+}
+
+export type TutorMode = 'lesson' | 'practice' | 'free_chat'
+export type TutorAction =
+  | 'explain_concept' | 'give_example' | 'observe' | 'reflect' | 'deepen'
+  | 'recap' | 'rephrase' | 'ready_for_practice' | 'practice_start'
+  | 'submit_answer' | 'retry_answer' | 'request_hint' | 'reveal_answer'
+  | 'next' | 'chat' | 'set_context'
+
+export type TutorItem = { id: string; text: string }
+export type TutorQuestion = {
+  session_exercise_id: string
+  question_type: 'multiple_choice' | 'true_false' | 'image' | 'matching' | 'drag_drop' | 'fill_answer' | 'ordering' | 'scenario'
+  response_mode: 'single_choice' | 'boolean' | 'matching' | 'ordering' | 'short_text'
+  prompt_text: string
+  instruction: string | null
+  question_payload:
+    | { options: TutorItem[] }
+    | { image_options: Array<{ id: string; label: string; media_ref: string }> }
+    | { left_items: TutorItem[]; right_items: TutorItem[] }
+    | { items: TutorItem[] }
+    | Record<string, never>
+}
+export type TutorAnswer =
+  | { kind: 'single_choice'; option_id: string }
+  | { kind: 'boolean'; value: boolean }
+  | { kind: 'matching'; pairs: Array<{ left_id: string; right_id: string }> }
+  | { kind: 'ordering'; item_ids: string[] }
+  | { kind: 'short_text'; text: string }
+export type TutorMessage = {
+  id: string
+  session_id: string
+  role: 'user' | 'assistant'
+  content: string
+  created_at: string
+  is_demo: boolean
+  event_id: string
+  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown> } | null
+}
+export type TutorPendingEvent = { client_event_id: string; status: string; replayed: boolean; accepted_state_version: number }
+export type LessonTutorState = { step: string; hint_level: number; last_hint_message_id: string | null; navigation_intent: { kind: 'start_practice'; lesson_id: string } | null }
+export type PracticeTutorState = { phase: 'not_started' | 'in_progress' | 'completed'; current_sequence_no: number | null; current_session_exercise_id: string | null; question_phase: string | null; current_question: TutorQuestion | null; attempt_no: number; last_attempt: { id: string; attempt_no: number; is_correct: boolean; student_answer: TutorAnswer } | null; hint_level: number; can_explain_solution: boolean; show_answer: boolean; reveal_eligible: boolean; permissions_reason: string; last_hint_message_id: string | null; solution_display: { answer_text: string; explanation: string; answer_view: TutorAnswer | null } | null; completed_count: number; practice_completion: boolean; summary: { correct_eventually_count: number; correct_first_attempt_count: number; revealed_count: number; total_attempts: number } }
+type TutorSessionCommon = {
+  contract_version: 'week6.v1'
+  session_id: string
+  state_version: number
+  session_status: 'active' | 'completed' | 'abandoned'
+  context: { grade_level: number | null; series_code: string | null; lesson_id: string | null }
+  context_ready: boolean
+  can_send: boolean
+  pending_event: TutorPendingEvent | null
+  allowed_actions: TutorAction[]
+}
+export type TutorSessionState =
+  | (TutorSessionCommon & { mode: 'lesson'; learning: LessonTutorState })
+  | (TutorSessionCommon & { mode: 'practice'; learning: PracticeTutorState })
+  | (TutorSessionCommon & { mode: 'free_chat'; learning: { context_revision: number; last_context_message_id: string | null } })
+export type TutorEventBody = {
+  contract_version: 'week6.v1'
+  client_event_id: string
+  expected_state_version: number
+  action: TutorAction
+  content?: string
+  session_exercise_id?: string
+  student_answer?: TutorAnswer
+  source_message_id?: string
+  context?: { grade_level: number; series_code?: string | null }
+}
+export type TutorEventResponse =
+  | { event: TutorSessionState['pending_event']; messages: TutorMessage[]; reply_mode: string; state_after: TutorSessionState }
+  | { event: TutorSessionState['pending_event']; messages: TutorMessage[]; reply_mode: 'none'; state_version: number; can_send: false }
+
+export type TutorSessionCreateBody = {
+  mode: TutorMode
+  current_lesson_id?: string
+  title?: string
+  tutor_config: { contract_version: 'week6.v1'; client_session_id: string; context?: { grade_level: number; series_code?: 'CD' | 'CTST' | 'KNTT' | null } }
+}
 type LoginResult = { access_token: string; token_type: 'bearer'; expires_in: number; student: Student }
 
 const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
@@ -270,4 +358,12 @@ export const api = {
   ),
   streamMessage: streamRequest,
   closeSession: (id: string) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) }),
+  lessons: (gradeLevel: number, seriesCode?: string, signal?: AbortSignal) => {
+    const query = new URLSearchParams({ grade_level: String(gradeLevel) })
+    if (seriesCode) query.set('series_code', seriesCode)
+    return request<LessonCatalogItem[]>(`/lessons?${query}`, { signal })
+  },
+  createTutorSession: (body: TutorSessionCreateBody) => request<TutorSessionState>('/week6/sessions', { method: 'POST', body: JSON.stringify(body) }),
+  getTutorState: (id: string, signal?: AbortSignal) => request<TutorSessionState>(`/week6/sessions/${encodeURIComponent(id)}`, { signal }),
+  sendTutorEvent: (id: string, body: TutorEventBody) => request<TutorEventResponse>(`/week6/sessions/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }),
 }

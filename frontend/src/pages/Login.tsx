@@ -4,7 +4,7 @@ import { useAuth } from '../auth/useAuth'
 import { errorMessage, type Student } from '../lib/api'
 
 function loginDestination(from: unknown, student: Student | null) {
-  if (typeof from === 'string' && /^\/(ai-tutor|profile)(\?|$)/.test(from)) return from
+  if (typeof from === 'string' && /^\/(ai-tutor|profile|lessons\/computer-parts(?:\/exercises(?:\/[^/?]+(?:\/result)?)?)?)(\?|$)/.test(from)) return from
   if (student?.role === 'admin') {
     return typeof from === 'string' && /^\/(admin(?:\/(questions|lessons))?|students)(\?|$)/.test(from) ? from : '/admin'
   }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import MarkdownMessage from '../components/ai/MarkdownMessage'
 import { useTutor } from '../lib/useTutor'
+import FreeChat from './FreeChat'
 
 const suggestions = [
   'Máy tính gồm những bộ phận nào?',
@@ -16,7 +17,7 @@ const createdAtFormatter = new Intl.DateTimeFormat('vi-VN', {
 
 const createdAt = (value: string) => createdAtFormatter.format(new Date(value))
 
-export default function AITutor() {
+function Week4AITutor({ onOpenFreeChat }: { onOpenFreeChat: () => void }) {
   const {
     sessions, sessionCursor, active, messages, messageCursor, input, setInput, busy, error,
     notice, canSend, historyReady, createSession, selectSession, refreshHistory, moreSessions,
@@ -44,6 +45,7 @@ export default function AITutor() {
         <p className="mt-2 text-[#5A7192]">
           Bản thử nghiệm Tuần 4: phản hồi demo từ máy chủ, chưa có AI thật.
         </p>
+        <button type="button" onClick={onOpenFreeChat} className="mt-3 rounded-xl border border-[#D8E5F7] px-4 py-2 text-sm font-bold text-[#2465DE]">Mở giao diện chat</button>
       </header>
 
       <div className="mx-auto mb-4 flex max-w-5xl flex-wrap items-center gap-3">
@@ -154,4 +156,11 @@ export default function AITutor() {
       </section>
     </main>
   )
+}
+
+export default function AITutor() {
+  const [isFreeChatOpen, setIsFreeChatOpen] = useState(false)
+  return isFreeChatOpen
+    ? <FreeChat onBack={() => setIsFreeChatOpen(false)} />
+    : <Week4AITutor onOpenFreeChat={() => setIsFreeChatOpen(true)} />
 }

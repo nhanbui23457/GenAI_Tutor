@@ -1,79 +1,148 @@
-import { useMemo, useState } from 'react';
-import ExerciseQuestionRenderer from '../components/exercises/ExerciseQuestionRenderer';
-import type { ExerciseAnswer, ExerciseQuestion } from '../components/exercises/types';
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import ExerciseQuestionRenderer from '../components/exercises/ExerciseQuestionRenderer'
+import type { ExerciseAnswer, ExerciseQuestion } from '../components/exercises/types'
+import type { TutorAnswer, TutorQuestion } from '../lib/api'
+import { useTutorSession } from '../lib/useTutorSession'
 
-const questions: ExerciseQuestion[] = [
-  { id: 'q1', type: 'multiple-choice', title: 'Thiết bị nào là thiết bị ra?', instruction: 'Chọn một đáp án', options: ['Chuột', 'Bàn phím', 'Màn hình', 'Máy quét'], answer: 'Màn hình', explanation: 'Màn hình hiển thị chữ và hình ảnh từ máy tính để em nhìn thấy.' },
-  { id: 'q2', type: 'drag-and-drop', title: 'Sắp xếp các bước mở thư mục.', instruction: 'Kéo thả để sắp xếp', items: ['Tìm thư mục Bài học.', 'Đưa con trỏ vào thư mục.', 'Nháy đúp chuột để mở.'], answer: ['Tìm thư mục Bài học.', 'Đưa con trỏ vào thư mục.', 'Nháy đúp chuột để mở.'], explanation: 'Tìm thư mục trước, đưa con trỏ vào thư mục rồi nháy đúp chuột để mở.' },
-  { id: 'q3', type: 'true-false', title: 'Bàn phím dùng để nhập chữ và số vào máy tính.', answer: 'Đúng', explanation: 'Đúng rồi! Bàn phím là thiết bị nhập.' },
-  { id: 'q4', type: 'image-selection', title: 'Chọn bộ phận dùng để nhập chữ vào máy tính.', imageOptions: [{ id: 'screen', label: 'Màn hình', emoji: '🖥️' }, { id: 'case', label: 'Thân máy', emoji: '🗄️' }, { id: 'keyboard', label: 'Bàn phím', emoji: '⌨️' }, { id: 'mouse', label: 'Chuột', emoji: '🖱️' }], answer: 'keyboard', explanation: 'Bàn phím giúp em nhập chữ và số.' },
-  { id: 'q5', type: 'matching', title: 'Ghép mỗi bộ phận với chức năng phù hợp.', pairs: [{ left: 'Màn hình', right: 'Hiển thị thông tin' }, { left: 'Bàn phím', right: 'Nhập chữ và số' }, { left: 'Chuột', right: 'Điều khiển con trỏ' }], answer: ['Hiển thị thông tin', 'Nhập chữ và số', 'Điều khiển con trỏ'], explanation: 'Mỗi bộ phận có chức năng riêng.' },
-  { id: 'q6', type: 'fill-answer', title: 'Bộ phận nào giúp em nhập chữ và số vào máy tính?', answer: 'bàn phím', explanation: 'Đáp án là bàn phím.' },
-  { id: 'q7', type: 'sequence-order', title: 'Sắp xếp các thao tác sử dụng máy tính đúng trình tự.', items: ['Tắt máy đúng cách khi sử dụng xong', 'Ngồi ngay ngắn trước máy tính', 'Bật máy tính'], answer: ['Ngồi ngay ngắn trước máy tính', 'Bật máy tính', 'Tắt máy đúng cách khi sử dụng xong'], explanation: 'Chuẩn bị tư thế, bật máy, rồi tắt máy đúng cách.' },
-  { id: 'q8', type: 'scenario', title: 'Em cần gõ tên mình vào máy tính. Em sẽ làm gì?', scenario: 'Minh muốn gõ tên của mình vào một trang soạn thảo nhưng chưa biết dùng bộ phận nào.', options: ['Dùng bàn phím để gõ tên', 'Dùng màn hình để gõ tên', 'Rút dây nguồn máy tính'], answer: 'Dùng bàn phím để gõ tên', explanation: 'Bàn phím là thiết bị dùng để nhập chữ và số.' },
-];
-
-const labels: Record<ExerciseQuestion['type'], string> = {
-  'multiple-choice': 'Chọn một đáp án', 'true-false': 'Đúng hay sai?', 'image-selection': 'Chọn trên hình', matching: 'Nối / ghép cặp', 'drag-and-drop': 'Kéo thả để sắp xếp', 'fill-answer': 'Điền đáp án', 'sequence-order': 'Sắp xếp trình tự', scenario: 'Câu hỏi tình huống',
-};
-function isCorrect(q: ExerciseQuestion, a: ExerciseAnswer | undefined) {
-  if (a === undefined) return false;
-  if (Array.isArray(q.answer)) return Array.isArray(a) && q.answer.length === a.length && q.answer.every((v, i) => v === a[i]);
-  if (q.type === 'fill-answer') return typeof a === 'string' && a.trim().toLocaleLowerCase('vi') === String(q.answer).trim().toLocaleLowerCase('vi');
-  return a === q.answer;
+function toQuestion(source: TutorQuestion): ExerciseQuestion {
+  const payload = source.question_payload
+  const base = { id: source.session_exercise_id, title: source.prompt_text, instruction: source.instruction ?? undefined, answer: '' }
+  switch (source.question_type) {
+    case 'multiple_choice':
+    case 'scenario': {
+      const options = 'options' in payload ? payload.options : []
+      return { ...base, type: source.question_type === 'scenario' ? 'scenario' : 'multiple-choice', options: options.map((item) => item.text), optionIds: options.map((item) => item.id), scenario: source.question_type === 'scenario' ? source.prompt_text : undefined }
+    }
+    case 'true_false':
+      return { ...base, type: 'true-false', backendBoolean: true }
+    case 'image': {
+      const images = 'image_options' in payload ? payload.image_options : []
+      return { ...base, type: 'image-selection', imageOptions: images.map((item) => ({ id: item.id, label: item.label, emoji: item.media_ref })) }
+    }
+    case 'matching': {
+      const leftItems = 'left_items' in payload ? payload.left_items : []
+      const rightItems = 'right_items' in payload ? payload.right_items : []
+      return { ...base, type: 'matching', matchItems: { leftItems, rightItems } }
+    }
+    case 'drag_drop':
+    case 'ordering': {
+      const items = 'items' in payload ? payload.items : []
+      return { ...base, type: source.question_type === 'drag_drop' ? 'drag-and-drop' : 'sequence-order', items: items.map((item) => item.text), itemIds: items.map((item) => item.id) }
+    }
+    case 'fill_answer':
+      return { ...base, type: 'fill-answer' }
+  }
 }
-function DeviceStrip() {
-  return <div className="mb-4 grid grid-cols-4 items-end gap-3 rounded-[22px] bg-[#EAF2FF] px-4 py-3 sm:px-6">
-    <div className="flex flex-col items-center"><span className="text-[48px] leading-none">🖱️</span><span className="mt-2 h-1.5 w-16 rounded-full bg-[#D0DFF4]" /></div>
-    <div className="flex flex-col items-center"><span className="text-[48px] leading-none">⌨️</span><span className="mt-2 h-1.5 w-16 rounded-full bg-[#D0DFF4]" /></div>
-    <div className="flex flex-col items-center"><span className="text-[48px] leading-none">🖥️</span><span className="mt-2 h-1.5 w-16 rounded-full bg-[#D0DFF4]" /></div>
-    <div className="flex flex-col items-center"><span className="text-[48px] leading-none">🖨️</span><span className="mt-2 h-1.5 w-16 rounded-full bg-[#D0DFF4]" /></div>
-  </div>;
+
+function toBackendAnswer(question: TutorQuestion, answer: ExerciseAnswer): TutorAnswer | null {
+  switch (question.response_mode) {
+    case 'single_choice':
+      return typeof answer === 'string' && answer ? { kind: 'single_choice', option_id: answer } : null
+    case 'boolean':
+      return answer === 'true' || answer === 'false' ? { kind: 'boolean', value: answer === 'true' } : null
+    case 'matching': {
+      if (!Array.isArray(answer)) return null
+      const left = 'left_items' in question.question_payload ? question.question_payload.left_items : []
+      const rightIds = 'right_items' in question.question_payload ? new Set(question.question_payload.right_items.map((item) => item.id)) : new Set<string>()
+      if (answer.length !== left.length || answer.some((id) => !rightIds.has(id)) || new Set(answer).size !== left.length) return null
+      return { kind: 'matching', pairs: left.map((item, index) => ({ left_id: item.id, right_id: answer[index] })) }
+    }
+    case 'ordering':
+      return Array.isArray(answer) && answer.length > 0 ? { kind: 'ordering', item_ids: answer } : null
+    case 'short_text':
+      return typeof answer === 'string' && answer.trim() ? { kind: 'short_text', text: answer } : null
+  }
 }
 
 export default function LessonExercise() {
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, ExerciseAnswer>>({});
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [attempts, setAttempts] = useState<Record<string, number>>({});
-  const [hintLevel, setHintLevel] = useState(0);
-  const [showExplanation, setShowExplanation] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const question = questions[index];
-  const correct = checked[question.id] && isCorrect(question, answers[question.id]);
-  const wrong = checked[question.id] && !isCorrect(question, answers[question.id]);
-  const score = useMemo(() => questions.filter(q => isCorrect(q, answers[q.id])).length, [answers]);
-  const updateAnswer = (answer: ExerciseAnswer) => { setAnswers(prev => ({ ...prev, [question.id]: answer })); setChecked(prev => ({ ...prev, [question.id]: false })); };
-  const checkAnswer = () => { if (answers[question.id] === undefined || String(answers[question.id]).trim() === '') return; setChecked(prev => ({ ...prev, [question.id]: true })); setAttempts(prev => ({ ...prev, [question.id]: (prev[question.id] || 0) + 1 })); };
-  const next = () => { if (index === questions.length - 1) setFinished(true); else setIndex(i => i + 1); setHintLevel(0); setShowExplanation(false); };
-  const goBack = () => { window.location.href = '/lessons/computer-parts'; };
-  const hintText = hintLevel === 0 ? 'Hãy quan sát cả bốn thiết bị. Tí Bot sẽ gợi ý từng chút nếu em cần.' : hintLevel === 1 ? 'Em hãy nghĩ xem bộ phận nào giúp em nhìn thấy chữ và hình ảnh nhé.' : 'Thiết bị ra đưa thông tin từ máy tính đến người dùng. Em hãy chọn thiết bị hiển thị thông tin.';
+  const { exerciseId } = useParams()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const lessonId = searchParams.get('lesson_id') ?? ''
+  const tutor = useTutorSession('practice', lessonId, 'Luyện tập: Các bộ phận máy tính', searchParams.get('session_id') ?? undefined)
+  const { act } = tutor
+  const [answerState, setAnswerState] = useState<{ exerciseId: string | null; value: ExerciseAnswer }>({ exerciseId: null, value: '' })
+  const started = useRef(false)
+  const resultOpened = useRef(false)
+  const learning = tutor.state?.mode === 'practice' ? tutor.state.learning : null
+  const question = learning?.current_question ? toQuestion(learning.current_question) : null
+  const currentExerciseId = learning?.current_session_exercise_id ?? null
+  const answer = answerState.exerciseId === currentExerciseId ? answerState.value : undefined
+  const setAnswer = (value: ExerciseAnswer) => setAnswerState({ exerciseId: currentExerciseId, value })
+  const allowed = (action: Parameters<typeof act>[0]) => !!tutor.state?.can_send && tutor.state.allowed_actions.includes(action) && !tutor.busy
+  const canStart = allowed('practice_start')
+  const assistantMessage = [...tutor.messages].reverse().find((message) => message.role === 'assistant')?.content
 
-  if (finished) return <main className="min-h-screen bg-[#F3F7FE] px-4 py-10 text-[#193456]"><div className="mx-auto max-w-2xl rounded-[28px] border border-[#D8E5FA] bg-white p-8 text-center shadow-sm sm:p-12"><div className="text-6xl">🏆</div><h1 className="mt-4 text-3xl font-extrabold">Em đã hoàn thành!</h1><p className="mt-2 text-[#5A7192]">Tí Bot rất vui vì em đã cố gắng làm bài.</p><div className="my-7 rounded-2xl bg-[#EAF2FF] p-6"><p className="font-bold text-blue-700">KẾT QUẢ CỦA EM</p><p className="mt-2 text-5xl font-extrabold">{score}/{questions.length}</p><p className="mt-1 text-[#5A7192]">Số câu trả lời đúng</p></div><div className="flex flex-col justify-center gap-3 sm:flex-row"><button onClick={() => { setIndex(0); setAnswers({}); setChecked({}); setAttempts({}); setFinished(false); }} className="rounded-2xl bg-[#2463E9] px-6 py-3 font-bold text-white">Làm lại bài</button><button onClick={goBack} className="rounded-2xl border border-[#D8E5FA] px-6 py-3 font-bold text-[#2463E9]">Về bài học</button></div></div></main>;
+  useEffect(() => {
+    if (!tutor.state?.session_id || searchParams.get('session_id') === tutor.state.session_id) return
+    const next = new URLSearchParams(searchParams)
+    next.set('session_id', tutor.state.session_id)
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams, tutor.state?.session_id])
 
-  return <div className="min-h-screen bg-[#F3F7FE] text-[#193456]">
-    <main className="mx-auto max-w-[1440px] px-4 pb-6 pt-6 sm:px-8 lg:px-12">
-      <div className="mb-5 flex flex-wrap items-center gap-5"><button onClick={goBack} className="rounded-2xl border border-[#D8E5FA] bg-white px-5 py-4 font-bold text-[#2463E9]">← &nbsp; Quay lại</button><div className="min-w-0 flex-1"><h1 className="text-[25px] font-extrabold leading-tight sm:text-[28px]">{question.type === 'drag-and-drop' || question.type === 'sequence-order' ? 'Thư mục và tệp' : 'Các bộ phận của máy tính'}</h1><p className="mt-1 font-semibold text-[#5A7192]">Làm bài tập • Cùng Tí Bot khám phá</p></div><div className="w-full sm:ml-auto sm:w-[260px]"><div className="mb-2 flex justify-between font-extrabold text-[#2463E9]"><span>Câu {index + 1}/{questions.length}</span><span className="hidden sm:inline">{Math.round(((index + 1) / questions.length) * 100)}%</span></div><div className="h-[10px] overflow-hidden rounded-full bg-[#E2EAF6]"><div className="h-full rounded-full bg-[#2864E8] transition-all" style={{ width: `${((index + 1) / questions.length) * 100}%` }} /></div></div></div>
-      <div className="grid items-stretch gap-6 lg:grid-cols-[1.55fr_1.05fr]">
-        <section className="flex min-h-[600px] flex-col rounded-[24px] border border-[#D8E5FA] bg-white p-5 shadow-[0_5px_16px_rgba(38,78,130,0.06)] sm:p-6">
-          <div className="mb-3 flex items-center justify-between gap-3"><span className="font-extrabold text-[#2463E9]">{labels[question.type]}</span><button onClick={() => { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(question.title)); } }} className="rounded-2xl border border-[#D8E5FA] px-4 py-3 font-bold text-[#2463E9]">♬ &nbsp; Đọc to</button></div>
-          <h2 className="mb-4 text-[25px] font-extrabold leading-snug sm:text-[29px]">{question.title}</h2>
-          {(question.type === 'multiple-choice' || question.type === 'image-selection') && <DeviceStrip />}
-          {question.type === 'drag-and-drop' && <div className="mb-4 rounded-2xl bg-[#FFF4D9] px-4 py-3 text-sm font-semibold text-[#193456]">☝️ &nbsp; Giữ tay nắm ⋮⋮ và kéo thẻ. Thả vào vị trí em muốn, từ trên xuống dưới.</div>}
-          <div className="flex-1"><ExerciseQuestionRenderer question={question} value={answers[question.id]} onChange={updateAnswer} disabled={!!checked[question.id]} /></div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-transparent pt-1"><div className={`text-sm font-semibold ${correct ? 'text-emerald-700' : wrong ? 'text-[#D9482B]' : 'text-[#5A7192]'}`}>{correct ? '✧ Giỏi quá! Em nhận thêm 1 sao.' : wrong ? `ⓧ Sai lần ${attempts[question.id] || 1} • ${attempts[question.id] >= 3 ? 'Được hướng dẫn, không cộng sao.' : 'Em thử lại nhé.'}` : question.type === 'drag-and-drop' || question.type === 'sequence-order' ? 'Đang sắp xếp • Chưa kiểm tra' : '♧ Chọn một đáp án rồi bấm Kiểm tra.'}</div><div className="flex gap-2">{wrong && attempts[question.id] < 3 && <button onClick={() => { setChecked(prev => ({ ...prev, [question.id]: false })); }} className="rounded-2xl bg-[#2864E8] px-5 py-3 font-bold text-white">↻ &nbsp; Thử lại</button>}{(correct || (wrong && attempts[question.id] >= 3)) ? <button onClick={() => { if (wrong) setShowExplanation(true); next(); }} className="rounded-2xl bg-[#2864E8] px-5 py-3 font-bold text-white">{index === questions.length - 1 ? 'Xem kết quả' : '→  Câu tiếp'}</button> : <button onClick={checkAnswer} disabled={answers[question.id] === undefined || String(answers[question.id]).trim() === ''} className="rounded-2xl bg-[#2864E8] px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">✓ &nbsp; Kiểm tra</button>}</div></div>
-        </section>
-        <aside className="flex min-h-[600px] flex-col rounded-[24px] border border-[#D8E5FA] bg-white p-5 shadow-[0_5px_16px_rgba(38,78,130,0.06)] sm:p-6">
-          <div className="mb-5 flex items-center gap-4"><div className="relative flex h-[72px] w-[72px] items-center justify-center text-[48px]">🤖<span className="absolute -bottom-1 h-2 w-8 rounded-full bg-[#8CCBFF]" /></div><div><h2 className="text-[23px] font-extrabold">Tí Bot đồng hành</h2><p className="font-bold text-[#21875A]">● Cùng em học từng bước</p></div></div>
-          <div className={`rounded-[22px] p-5 ${correct ? 'bg-[#E7F6ED]' : 'bg-[#EAF2FF]'}`}><h3 className={`mb-2 text-[19px] font-extrabold ${correct ? 'text-[#21875A]' : ''}`}>{correct ? 'Giỏi quá!' : wrong ? 'Chưa đúng rồi, mình thử lại nhé!' : hintLevel > 0 ? 'Tí Bot gợi ý cho em nhé!' : question.type === 'drag-and-drop' || question.type === 'sequence-order' ? 'Việc nào cần làm trước nhỉ?' : 'Minh ơi, em thử chọn một đáp án nhé!'}</h3><p className="leading-relaxed text-[#5A7192]">{correct ? question.explanation : wrong ? (attempts[question.id] >= 3 ? `Tí Bot cùng em hiểu từng bước. ${question.explanation}` : 'Em nhớ lại kiến thức đã học nhé. Em cứ thử lại, Tí Bot sẽ ở đây giúp em!') : hintText}</p></div>
-          <div className="mt-4 mb-2 font-extrabold text-[#B96800]">♧ &nbsp; {correct ? 'Tí Bot chúc mừng em' : `Em đang ở mức ${Math.min(hintLevel + 1, 3)}/3`}</div>
-          <div className="grid grid-cols-3 gap-2 text-center text-sm font-extrabold"><div className={`rounded-xl px-2 py-3 ${hintLevel === 0 ? 'bg-[#FFF4D9] text-[#B96800]' : 'bg-[#F1F5FC] text-[#5A7192]'}`}>❶ Quan sát</div><div className={`rounded-xl px-2 py-3 ${hintLevel === 1 ? 'bg-[#FFF4D9] text-[#B96800]' : 'bg-[#F1F5FC] text-[#5A7192]'}`}>❷ Nghĩ thử</div><div className={`rounded-xl px-2 py-3 ${hintLevel >= 2 ? 'bg-[#FFF4D9] text-[#B96800]' : 'bg-[#F1F5FC] text-[#5A7192]'}`}>❸ Hiểu bài</div></div>
-          <div className="mt-4 flex gap-2 text-sm font-semibold text-[#5A7192]"><span className="text-xl text-[#2463E9]">♡</span><span>{correct ? '+1 sao cho câu em tự làm đúng.' : wrong ? 'Mỗi lần thử là một lần học thêm.' : 'Không cần vội. Em cứ thử nhé!'}</span></div>
-          {showExplanation && <p className="mt-3 rounded-xl bg-[#E7F6ED] p-3 text-sm text-[#21875A]">{question.explanation}</p>}
-          <div className="mt-auto grid grid-cols-2 gap-3 pt-8"><button onClick={() => setHintLevel(level => Math.min(level + 1, 2))} className="rounded-2xl border border-[#F1DDAF] bg-[#FFF5DC] px-3 py-4 font-extrabold text-[#B96800]">♧ &nbsp; Gợi ý thêm</button><button onClick={() => { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(hintText)); } }} className="rounded-2xl border border-[#D8E5FA] px-3 py-4 font-extrabold text-[#2463E9]">♬ &nbsp; Nói lại nhé</button></div>
-        </aside>
+  useEffect(() => {
+    if (learning?.phase !== 'not_started' || started.current || !canStart) return
+    started.current = true
+    void act('practice_start')
+  }, [act, canStart, learning?.phase])
+
+  useEffect(() => {
+    if (learning?.phase === 'completed' && tutor.state && !resultOpened.current) {
+      resultOpened.current = true
+      navigate(`/lessons/computer-parts/exercises/${exerciseId ?? 'practice'}/result?session=${encodeURIComponent(tutor.state.session_id)}&lesson_id=${encodeURIComponent(lessonId)}`, {
+        replace: true,
+        state: { backendSummary: learning.summary, completedCount: learning.completed_count },
+      })
+    }
+  }, [exerciseId, learning, lessonId, navigate, tutor.state])
+
+  const retryPending = () => void tutor.retry()
+  const submit = () => {
+    if (!question || !learning?.current_session_exercise_id) return
+    const studentAnswer = toBackendAnswer(learning.current_question!, answer ?? '')
+    if (!studentAnswer) return
+    void tutor.act('submit_answer', { session_exercise_id: learning.current_session_exercise_id, student_answer: studentAnswer })
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F8FF] px-4 py-8">
+      <div className="mx-auto max-w-3xl">
+        <button onClick={() => navigate(`/lessons/computer-parts/exercises${lessonId ? `?lesson_id=${encodeURIComponent(lessonId)}` : ''}`)} className="mb-6 text-sm font-semibold text-[#5A7192] hover:text-[#2465DE]">← Danh sách bài tập</button>
+        {tutor.error && <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">{tutor.error}{' '}<button onClick={retryPending} className="ml-2 underline">Thử lại</button></div>}
+        {tutor.notice && <div role="status" className="mb-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800"><p>{tutor.notice}</p><button onClick={retryPending} className="mt-2 font-bold underline">Tiếp tục</button></div>}
+        {tutor.busy && !tutor.state && <p role="status" className="rounded-2xl bg-white p-6 text-center text-[#5A7192]">Đang tạo phiên luyện tập…</p>}
+        {!lessonId && <p role="alert" className="rounded-2xl bg-amber-50 p-5 text-amber-800">Thiếu lesson UUID từ danh mục Backend. Quay lại bài học và chọn đúng bài trong danh mục.</p>}
+        {learning && (
+          <>
+            <section className="mb-5 rounded-2xl border border-[#D8E5F7] bg-white p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div><p className="font-bold text-[#2465DE]">Luyện tập theo kế hoạch Backend</p><p className="mt-1 text-sm text-[#5A7192]">Câu {learning.current_sequence_no ?? learning.completed_count}/{learning.practice_completion ? learning.completed_count : 8}</p></div>
+                <span className="rounded-full bg-[#EAF2FF] px-3 py-2 text-sm font-bold text-[#2465DE]">{learning.completed_count}/8</span>
+              </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EAF2FF]"><div className="h-full bg-[#2465DE] transition-all" style={{ width: `${Math.min(100, (learning.completed_count / 8) * 100)}%` }} /></div>
+            </section>
+            {question && learning.current_question && (
+              <section className="rounded-2xl border border-[#D8E5F7] bg-white p-6 shadow-sm">
+                <p className="mb-2 text-sm font-semibold text-[#2465DE]">Câu hỏi từ Backend</p>
+                <h1 className="mb-5 text-xl font-bold text-[#193456]">{question.title}</h1>
+                <ExerciseQuestionRenderer question={question} value={answer} onChange={setAnswer} disabled={!allowed('submit_answer')} />
+                {assistantMessage && <p aria-live="polite" className="mt-5 rounded-xl bg-[#EAF2FF] p-4 leading-6 text-[#193456]">{assistantMessage}</p>}
+                {learning.last_attempt && <p className={`mt-4 rounded-xl p-4 text-sm font-bold ${learning.last_attempt.is_correct ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}>{learning.last_attempt.is_correct ? 'Chính xác!' : 'Chưa đúng, em thử suy nghĩ thêm nhé.'}</p>}
+                {learning.solution_display && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p className="font-bold text-emerald-900">{learning.solution_display.answer_text}</p><p className="mt-2 text-sm leading-6 text-emerald-800">{learning.solution_display.explanation}</p></div>}
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {learning.question_phase === 'awaiting_answer' && <button onClick={submit} disabled={!allowed('submit_answer') || !toBackendAnswer(learning.current_question, answer ?? '')} className="rounded-xl bg-[#2465DE] px-5 py-3 font-semibold text-white disabled:opacity-50">Gửi câu trả lời</button>}
+                  {allowed('retry_answer') && <button onClick={() => void tutor.act('retry_answer', { session_exercise_id: learning.current_session_exercise_id! })} className="rounded-xl bg-[#2465DE] px-5 py-3 font-semibold text-white">Thử lại</button>}
+                  {allowed('request_hint') && <button onClick={() => void tutor.act('request_hint', { session_exercise_id: learning.current_session_exercise_id! })} className="rounded-xl border border-[#D8E5F7] px-5 py-3 font-semibold text-[#2465DE]">Gợi ý</button>}
+                  {allowed('rephrase') && learning.last_hint_message_id && <button onClick={() => void tutor.act('rephrase', { session_exercise_id: learning.current_session_exercise_id!, source_message_id: learning.last_hint_message_id! })} className="rounded-xl border border-[#D8E5F7] px-5 py-3 font-semibold text-[#2465DE]">Giải thích cách khác</button>}
+                  {allowed('reveal_answer') && <button onClick={() => void tutor.act('reveal_answer', { session_exercise_id: learning.current_session_exercise_id! })} className="rounded-xl border border-amber-300 px-5 py-3 font-semibold text-amber-800">Xem đáp án</button>}
+                  {allowed('next') && <button onClick={() => void tutor.act('next', { session_exercise_id: learning.current_session_exercise_id! })} className="rounded-xl bg-[#2465DE] px-5 py-3 font-semibold text-white">Câu tiếp theo</button>}
+                </div>
+              </section>
+            )}
+          </>
+        )}
       </div>
-      <footer className="py-4 text-center font-semibold text-[#5A7192]"><span className="text-2xl text-[#2463E9]">♡</span> &nbsp; Mỗi lần thử là một lần học thêm. Tí Bot luôn ở đây cùng em.</footer>
-    </main>
-  </div>;
+    </div>
+  )
 }

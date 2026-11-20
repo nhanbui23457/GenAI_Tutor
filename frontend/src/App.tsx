@@ -18,6 +18,7 @@ import Register from './pages/Register'
 import AITutor from './pages/AITutor'
 import StudentManager from './pages/StudentManager'
 import AdminDashboard from './pages/AdminDashboard'
+import ExerciseList from './pages/ExerciseList'
 
 function App() {
   return (
@@ -46,19 +47,29 @@ function App() {
           {/* Nội dung bài học */}
           <Route
             path="/lessons/computer-parts"
-            element={<LessonKnowledge />}
+            element={<RequireAuth><LessonKnowledge /></RequireAuth>}
           />
 
           {/* Bài tập */}
           <Route
-            path="/lessons/computer-parts/exercise"
-            element={<LessonExercise />}
+            path="/lessons/computer-parts/exercises"
+            element={<RequireAuth><ExerciseList /></RequireAuth>}
+          />
+
+          <Route
+            path="/lessons/computer-parts/exercises/:exerciseId"
+            element={<RequireAuth><LessonExercise /></RequireAuth>}
+          />
+
+          <Route
+            path="/lessons/computer-parts/exercises/:exerciseId/result"
+            element={<RequireAuth><ExerciseResult /></RequireAuth>}
           />
 
           {/* Kết quả bài tập */}
           <Route
             path="/lessons/computer-parts/result"
-            element={<ExerciseResult />}
+            element={<RequireAuth><ExerciseResult /></RequireAuth>}
           />
 
           {/* Tiến độ học tập */}
