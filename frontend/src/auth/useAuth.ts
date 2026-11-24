@@ -9,6 +9,7 @@ type AuthState = {
   login: (email: string, password: string) => Promise<Student>
   logout: () => void
   retry: () => void
+  refreshStudent: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

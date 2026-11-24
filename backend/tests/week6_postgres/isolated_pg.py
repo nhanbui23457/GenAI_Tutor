@@ -50,7 +50,8 @@ def postgres():
 
         sql('CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;')
         migrations = ['001_initial_schema.sql', '003_session_history.sql',
-                      '004_account_roles.sql', '005_week6_tutor_state_events.sql']
+                      '004_account_roles.sql', '005_week6_tutor_state_events.sql', '006_workbook_practice.sql',
+                      '007_student_profile.sql']
         for filename in migrations:
             sql((ROOT / 'backend/db/migrations' / filename).read_text(encoding='utf-8'))
         sql("""

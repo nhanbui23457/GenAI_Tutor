@@ -176,4 +176,68 @@ Lesson thiếu bằng chứng không tăng bước/hint. `ready_for_practice` ch
 `navigation_intent={kind:"start_practice",lesson_id:...}`, không tự tạo Practice.
 
 Frontend tiếp tục dùng Auth/history Tuần 4, lưu body event chờ xử lý, render
-theo state/allowed_actions và mapping đã có. Không đổi frontend trong đợt chốt này.
+theo state/allowed_actions và mapping đã có.
+
+## Tích hợp SGK/VBT local (16/11/2026)
+
+Phạm vi: lớp 3 CD/CTST/KNTT; lớp 4–5 CD. `GET /api/v1/curriculum`
+trả danh mục; `/{grade}/{series}/{code}` trả bài học, số câu VBT và số câu
+chấm tự động. Đọc SGK qua `/document` hoặc `/pages/{printed_page}`.
+`CURRICULUM_SOURCE_DIR` trỏ tới thư mục tài liệu gốc SGK/VBT được cung cấp; checksum và phạm vi
+trang phải khớp. Không đưa PDF VBT chứa lời giải ra endpoint đọc SGK.
+
+API VBT dưới `/api/v1/workbook`, bật cùng `WEEK6_API_ENABLED`:
+
+| Endpoint | Hành vi |
+|---|---|
+| `GET /lessons/{grade}/{series}/{code}` | Bearer bắt buộc; câu hỏi, hình đề, lựa chọn và tiến độ của tài khoản hiện tại |
+| `POST /questions/{qid}/events` | Bearer bắt buộc; `event_id` UUID, `revision`, `expected_version`, `action: submit/reveal`; submit gửi `selected` hoặc `text` |
+| `GET /questions/{qid}/images/{index}` | Chỉ hình đề công khai đã kiểm tra hash; không nhận ID lời giải hay đường dẫn tệp |
+
+POST trả `{progress,replayed}`. Cùng event/body phát lại kết quả, không thêm
+lượt làm; trùng ID với body khác hoặc sai phiên bản trả 409. Lưu bằng migration
+`006_workbook_practice.sql`; chỉ áp dụng trên DB test local trong đợt này.
+Quyền truy cập theo tài khoản lấy từ token; không nhận student_id từ client.
+
+251 câu có key nguồn xác định; mỗi bộ trong năm bộ sách có ít nhất 50 câu. Câu còn lại lưu dạng viết
+với `is_correct:null`, `status:needs_review`, không gán điểm. Lời giải chỉ gửi
+sau POST reveal: câu tự chấm cần trả lời đúng hoặc đủ 3 lượt thử; câu viết cần
+ít nhất một bài nộp. 92 câu chưa có lời giải đủ điều kiện thì không mở reveal.
+GET ban đầu không có key/lời giải/hình lời giải. Bộ 8 câu A1–B1 và D01/D02
+giữ nguyên API/quyền đã nghiệm thu; không áp quy tắc 8 câu lên VBT.
+
+Khi đề/khóa chấm đổi revision, GET trả tiến độ mới chưa chấm và giữ bài cũ trong
+`progress.previous_submissions` (revision, bài nộp, số lượt, trạng thái cũ; không có
+lời giải). GET không ghi DB. Nộp mới lưu cả lịch sử này và giữ nguyên các event cũ;
+không mang điểm/quyền reveal cũ sang bản mới. Request dùng revision cũ vẫn trả 409.
+
+Danh mục hiện có 662 câu/131 bài: lớp 3 CD/CTST/KNTT, lớp 4–5 CD.
+`source_kind` phân biệt VBT và SGK; `source_note` thông báo vấn đề của nguồn.
+Hai bài CD3 A3-B3/B-B2 dùng 12 hoạt động SGK vì thiếu VBT tương ứng.
+Một câu CTST3 B11B số 3 bị chặn do PDF thiếu đề; 8 lời giải không thống nhất
+không được dùng để chấm hoặc reveal. Không phục vụ nguyên PDF VBT qua API.
+
+RAG chạy trong API `/api/v1/week6/sessions/{id}/events`: Free Chat truy xuất
+theory/summary đã duyệt đúng lớp/bộ; lesson cần binding đã duyệt, hiện chỉ có
+A1-B1/A2-B1 CD3 khi bật `WEEK6_LESSON_RAG_ENABLED` trong test. Không suy ra
+quyền lesson từ điểm vector. Mất nguồn/embedding thì trả fallback có reason_code.
+Khi chọn `onnx_e5`, server nạp và làm nóng bundle local trong startup trước khi
+nhận request; không tính thời gian nạp model vào ngân sách retrieval 5 giây.
+Adapter dùng prompt chung và prompt riêng Free Chat/Lesson/Practice trong
+`data_pipeline/Prompt_Socratic`; chấm và quyền reveal vẫn do Backend quyết định.
+Provider fake không đọc prompt runtime và không gọi Gemini. SDK giả trong
+kiểm thử xác minh nội dung prompt/payload; không chứng minh chất lượng AI thật.
+
+## Bổ sung luồng học sinh local 23/11/2026
+
+- Provider bổ sung `freellmapi`: chỉ bật bằng `TUTOR_PROVIDER=freellmapi`, `APP_ENV=test`, `FREELLM_BASE_URL` là gateway HTTP loopback `/v1`, cùng `FREELLM_API_KEY` và `FREELLM_MODEL` cấu hình ở Backend. Mặc định vẫn fake. Không đặt key trong `VITE_*`. Dùng lại prompt/payload an toàn; model trả JSON văn bản phải qua validator cũ, không tự sửa JSON lỗi. Một HTTP request/event, ngân sách provider 15 giây; 402/429, timeout và JSON sai trả fallback. Chấm bài/reveal vẫn do Backend, không gửi khóa chấm/rubric.
+- Phản hồi thật qua gateway có `generator` và `reply_mode` bằng `freellmapi`, `is_demo=false`; không ghi là Gemini. Fallback vẫn là Backend. Lịch sử `GET /api/v1/learning-sessions/{id}/messages` bổ sung `tutor` nullable chỉ gồm `generator`, `source_refs`; không xuất metadata nội bộ. Giữ nguồn khi F5/đăng nhập lại.
+- VBT chọn nhiều có thể có `options[].group`: mỗi nhóm là một ý nhỏ và phải chọn đúng một phương án/nhóm. `selected` vẫn là danh sách ID, không đổi payload/replay của bài cũ. Thiếu nhóm hoặc chọn nhiều phương án cùng nhóm trả 422, không tăng lượt nộp. Khóa chấm và lời giải vẫn không xuất trước quyền reveal; đổi phiên bản giữ nguyên bài làm cũ để đối chiếu.
+- VBT `response_mode="matching"` dùng `options[].group` làm nhãn hàng ở cột trái; mỗi hàng chọn một ID tương ứng trong `selected`. Thứ tự các cặp trong payload không ảnh hưởng kết quả. Thiếu hàng hoặc chọn hai mục trong một hàng trả 422. Giao diện hiển thị danh sách chọn từng hàng; không gửi khóa chấm cho trình duyệt.
+- VBT `response_mode="fill"` gửi một mục `field_id:giá trị` trong `selected` cho mỗi ô. Backend chuẩn hóa Unicode, chữ hoa/thường và khoảng trắng; đáp án thay thế được duyệt vẫn giữ ở server. Thiếu ô, trùng ô hoặc ô không hợp lệ trả 422. Chỉ mở lời giải theo quyền hiện hành.
+- Chat theo mã bài có nút giải thích/ví dụ/gợi mở/ôn lại và link SGK/VBT. Đây là câu hỏi gửi qua Free Chat có phạm vi bài, không thay thế chế độ Lesson có trạng thái và sáu binding đã duyệt.
+
+- `GET /api/v1/workbook/progress`: cần đăng nhập, trả `totals`, `lessons` và tối đa 20 `practice_sessions` gần đây của chính tài khoản. VBT đếm kết quả mới nhất theo revision hiện tại; `needs_review` không phải đúng. Bài làm revision cũ được giữ và đếm riêng `outdated`. Phiên Practice đếm câu đã giải quyết, đúng và đã reveal riêng; không gộp nhầm với VBT. Không trả đáp án/lời giải.
+- `GET/PATCH /api/v1/profile`: cần đăng nhập. PATCH nhận `{name, grade_level, school}`; chỉ sửa tên, lớp 3–5 và trường của tài khoản hiện tại. Cấm trường role/email/student_id. Cần migration `007_student_profile.sql`. Các phản hồi riêng tư có `Cache-Control: no-store`.
+- Context Free Chat có thêm `lesson_code` tùy chọn, phải tồn tại trong SGK của lớp/bộ sách đã chọn. Nút “Hỏi Tí Bot” truyền mã bài; lọc chunk đúng bài trước khi xếp hạng và kiểm tra lại trước khi gọi provider. Đổi context không kèm mã bài chuyển về chat theo lớp/bộ sách. Không thay đổi sáu binding của chế độ Lesson đã duyệt trước đó.
+- Local `APP_ENV=test` và `WEEK6_API_ENABLED=true` bổ sung 76 tóm tắt SGK đã đối chiếu nguồn vào `LocalStudyCorpus`; cùng 55 bài có văn bản cũ, đủ 131 bài có kiến thức cốt lõi. Tóm tắt không thay thế toàn bộ SGK. File tóm tắt và mục lục có hash pin riêng, nguồn gắn checksum PDF/lớp/bộ/mã bài/trang in; không sửa hồ sơ duyệt 449 chunk hoặc sáu Lesson binding cũ. Fixture E2E tạo embedding E5 và lưu cả tóm tắt vào pgvector trong DB cách ly. Ngoài gate local vẫn dùng corpus cũ. Thiếu vector hoặc không có kết quả phù hợp thì fallback, không lấy bài khác. Provider vẫn fake; chưa nghiệm thu chất lượng trả lời Gemini thật.

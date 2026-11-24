@@ -1,20 +1,51 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { isSupportedGrade, readSavedGrade, SUPPORTED_GRADES } from '../lib/grades'
+import { api, errorMessage, type StudentProfile } from '../lib/api'
 
 export default function Profile() {
-  const { student } = useAuth()
-  const name = student?.name || ''
+  const { student, refreshStudent } = useAuth()
+  const [name, setName] = useState(student?.name || '')
   const [grade, setGrade] = useState<string>(() => readSavedGrade(student?.id))
   const [school, setSchool] = useState('')
   const [editing, setEditing] = useState(!grade)
   const [saved, setSaved] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [persisted, setPersisted] = useState<StudentProfile | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
-  function saveProfile() {
-    if (!isSupportedGrade(grade)) return
-    try { localStorage.setItem(`genai-grade:${student?.id}`, grade) } catch { /* Keep the selection in this view. */ }
-    setEditing(false)
-    setSaved(true)
+  useEffect(() => {
+    const controller = new AbortController()
+    api.profile(controller.signal).then(profile => {
+      if (controller.signal.aborted) return
+      setPersisted(profile)
+      setName(profile.name)
+      setSchool(profile.school)
+      if (profile.grade_level) setGrade(String(profile.grade_level))
+    }).catch(cause => { if (!controller.signal.aborted) setError(errorMessage(cause)) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [attempt])
+
+  async function saveProfile() {
+    if (!isSupportedGrade(grade) || !name.trim() || busy || loading || !persisted) return
+    setBusy(true)
+    setError('')
+    setSaved(false)
+    try {
+      const profile = await api.saveProfile({ name: name.trim(), grade_level: Number(grade), school: school.trim() })
+      setPersisted(profile)
+      setName(profile.name)
+      setSchool(profile.school)
+      try { localStorage.setItem(`genai-grade:${student?.id}`, grade) } catch { /* Server save is authoritative. */ }
+      setEditing(false)
+      setSaved(true)
+      try { await refreshStudent() } catch { setError('Hồ sơ đã lưu. Tên trên thanh tài khoản sẽ cập nhật khi tải lại trang.') }
+    } catch (cause) { setError(errorMessage(cause)) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -26,6 +57,8 @@ export default function Profile() {
         </h1>
         <p className="mt-2 text-[#5A7192]">Quản lý thông tin và xem thành tích của em.</p>
       </header>
+      {loading && <p role="status">Đang tải hồ sơ…</p>}
+      {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}{!persisted && <button className="ml-3 underline" onClick={() => { setError(''); setLoading(true); setAttempt(value => value + 1) }}>Thử tải lại</button>}</div>}
 
       <section className="overflow-hidden rounded-3xl border border-[#D8E5F7] bg-white">
         <div className="h-32 bg-gradient-to-r from-[#DDEAFF] to-[#EFF4FF]" />
@@ -36,9 +69,15 @@ export default function Profile() {
             </div>
             <button
               onClick={() => {
+                if (editing && persisted) {
+                  setName(persisted.name)
+                  setSchool(persisted.school)
+                  setGrade(persisted.grade_level ? String(persisted.grade_level) : readSavedGrade(student?.id))
+                }
                 setEditing(!editing)
                 setSaved(false)
               }}
+              disabled={busy || loading || !persisted}
               className="rounded-xl border border-[#D8E5F7] px-4 py-2.5 font-bold text-[#2465DE] hover:bg-[#EAF2FF]"
             >
               {editing ? 'Hủy chỉnh sửa' : '✏️ Chỉnh sửa hồ sơ'}
@@ -49,11 +88,11 @@ export default function Profile() {
           <p className="mt-1 text-[#5A7192]">Học sinh · {grade ? `Lớp ${grade}` : 'Chưa chọn lớp'}</p>
           {!grade && <p role="status" className="mt-2 text-sm text-[#5A7192]">Vui lòng chọn lại lớp 3, lớp 4 hoặc lớp 5.</p>}
           <p className="mt-1 break-words text-[#5A7192]">{student?.email}</p>
-          <p className="mt-2 text-sm text-[#5A7192]">Tên và email lấy từ tài khoản. Lớp/trường chỉ là lựa chọn trên thiết bị; chưa hỗ trợ sửa hồ sơ trên máy chủ.</p>
+          <p className="mt-2 text-sm text-[#5A7192]">Tên, lớp và trường được lưu theo tài khoản. Email dùng để đăng nhập.</p>
 
           {saved && (
             <p className="mt-3 rounded-xl bg-[#E7F5ED] p-3 font-semibold text-[#24734B]">
-              Thông tin đã được cập nhật trong phiên hiện tại.
+              Hồ sơ đã được lưu trên máy chủ.
             </p>
           )}
 
@@ -62,7 +101,10 @@ export default function Profile() {
               <span className="mb-2 block text-sm font-bold text-[#5A7192]">Họ và tên</span>
               <input
                 value={name}
-                disabled
+                disabled={!editing || busy || loading || !persisted}
+                onChange={event => setName(event.target.value)}
+                maxLength={80}
+                aria-label="Họ và tên"
                 className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 text-[#193456] outline-none focus:border-[#2465DE] disabled:bg-[#F7F9FD]"
               />
             </label>
@@ -71,7 +113,8 @@ export default function Profile() {
               <span className="mb-2 block text-sm font-bold text-[#5A7192]">Lớp</span>
               <select
                 value={grade}
-                disabled={!editing}
+                disabled={!editing || busy || loading || !persisted}
+                aria-label="Lớp của em"
                 onChange={(e) => setGrade(e.target.value)}
                 className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 text-[#193456] outline-none focus:border-[#2465DE] disabled:bg-[#F7F9FD]"
               >
@@ -86,7 +129,9 @@ export default function Profile() {
               <span className="mb-2 block text-sm font-bold text-[#5A7192]">Trường học</span>
               <input
                 value={school}
-                disabled={!editing}
+                disabled={!editing || busy || loading || !persisted}
+                maxLength={160}
+                aria-label="Trường học"
                 onChange={(e) => setSchool(e.target.value)}
                 className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 text-[#193456] outline-none focus:border-[#2465DE] disabled:bg-[#F7F9FD]"
               />
@@ -95,11 +140,11 @@ export default function Profile() {
 
           {editing && (
             <button
-              onClick={saveProfile}
-              disabled={!isSupportedGrade(grade)}
+              onClick={() => void saveProfile()}
+              disabled={!isSupportedGrade(grade) || !name.trim() || busy || loading || !persisted}
               className="mt-5 rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              Lưu thay đổi
+              {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
             </button>
           )}
         </div>
@@ -107,23 +152,7 @@ export default function Profile() {
 
       <section>
         <h2 className="mb-4 text-xl font-black text-[#193456]">Thành tích của em</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            { icon: '⭐', title: 'Ngôi sao', value: '49', color: 'bg-[#FFF5DC]' },
-            { icon: '📚', title: 'Bài đã học', value: '16', color: 'bg-[#EAF2FF]' },
-            { icon: '🏆', title: 'Huy hiệu', value: '4', color: 'bg-[#F0ECFC]' },
-          ].map((item) => (
-            <article key={item.title} className="flex items-center gap-4 rounded-2xl border border-[#D8E5F7] bg-white p-5">
-              <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${item.color}`}>
-                {item.icon}
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#5A7192]">{item.title}</p>
-                <p className="mt-1 text-2xl font-black text-[#193456]">{item.value}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <Link to="/progress" className="inline-block rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white">Xem kết quả bài làm đã lưu</Link>
       </section>
     </main>
   )

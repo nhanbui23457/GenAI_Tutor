@@ -133,6 +133,17 @@ class RetrievalTests(unittest.TestCase):
                 for item in result.items:
                     for key, value in options.items(): self.assertEqual(getattr(item, key), value)
 
+    def test_selected_lesson_filters_before_ranking_even_with_disobedient_repository(self):
+        chunk = self.corpus._chunks[self.mouse]
+        meta = chunk['metadata']
+        repo = FakeRepository([self.row(cid) for cid in self.corpus.approved_ids], unfiltered=True)
+        result = self.service(repo).retrieve(RetrievalQuery(question='Thao tác chuột',
+            grade_level=meta['grade_level'], series_code=meta['series_code'], lesson_code=meta['lesson_code']))
+        self.assertTrue(result.items)
+        self.assertTrue(all(item.metadata['lesson_code'] == meta['lesson_code'] for item in result.items))
+        self.assertTrue(all(self.corpus._chunks[cid]['metadata']['lesson_code'] == meta['lesson_code']
+                            for cid in repo.calls[0]['allowed']))
+
     def test_outside_mvp_combination_returns_no_match_without_db_or_embedding(self):
         repo = FakeRepository()
         result = self.service(repo).retrieve(RetrievalQuery(question='Máy tính', grade_level=4, series_code='CTST'))

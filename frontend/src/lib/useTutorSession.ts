@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAuth } from '../auth/useAuth'
 import {
   ApiError,
   api,
@@ -8,18 +9,18 @@ import {
   type TutorEventBody,
   type TutorMode,
   type TutorSessionState,
-  type TutorMessage,
+  type Message,
 } from './api'
 
 type StoredSession = {
   createBody: TutorSessionCreateBody
   sessionId: string | null
   pendingEvent: TutorEventBody | null
-  messages: TutorMessage[]
+  messages: Message[]
 }
 
-function keyFor(mode: TutorMode, lessonId: string) {
-  return `week6.v1:${mode}:${lessonId}`
+function keyFor(owner: string, mode: TutorMode, lessonId: string) {
+  return `week6.v2:${owner}:${mode}:${lessonId}`
 }
 
 function readStored(key: string): StoredSession | null {
@@ -47,14 +48,15 @@ function saveStored(key: string, value: StoredSession) {
   }
 }
 
-function appendMessages(previous: TutorMessage[], incoming: TutorMessage[]) {
+function appendMessages(previous: Message[], incoming: Message[]) {
   return [...new Map([...previous, ...incoming].map((message) => [message.id, message])).values()]
 }
 
 export function useTutorSession(mode: TutorMode, lessonId: string, title: string, resumeSessionId?: string, enabled = true) {
-  const key = keyFor(mode, lessonId)
+  const { student } = useAuth()
+  const key = keyFor(student?.id ?? '', mode, lessonId)
   const [state, setState] = useState<TutorSessionState | null>(null)
-  const [messages, setMessages] = useState<TutorMessage[]>([])
+  const [messages, setMessages] = useState<Message[]>([])
   const [busy, setBusy] = useState(() => Boolean(lessonId && enabled))
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -69,7 +71,7 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
     if (mounted.current) setState(next)
   }, [])
 
-  const commitMessages = useCallback((incoming: TutorMessage[]) => {
+  const commitMessages = useCallback((incoming: Message[]) => {
     const current = record.current?.messages ?? []
     const next = appendMessages(current, incoming)
     if (record.current) {
@@ -117,15 +119,24 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
     }
   }, [commitMessages, commitState, key])
 
-  const initialize = useCallback(async () => {
+  const initialize = useCallback(async (force = false) => {
     if (activeKey.current !== key) {
       activeKey.current = key
       record.current = null
       stateRef.current = null
+      setState(null)
+      setMessages([])
+      setError('')
+      setNotice('')
     }
     if (!lessonId || !enabled) return
+    // Writing the created session ID into the URL must not start another load
+    // behind enabled buttons or replace the messages from a concurrent action.
+    if (!force && stateRef.current && record.current?.sessionId === stateRef.current.session_id
+      && (!resumeSessionId || resumeSessionId === stateRef.current.session_id)) return
     if (locked.current) return
     locked.current = true
+    setBusy(true)
     try {
       let stored = record.current ?? readStored(key)
       if (!stored) {
@@ -157,8 +168,19 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
       if (current.mode !== mode || (mode !== 'free_chat' && current.context.lesson_id !== lessonId)) {
         throw new Error('Phiên Backend không khớp với bài học đang mở.')
       }
+      // PostgreSQL is authoritative, including after logout, cache loss, and
+      // histories longer than the API's 50-message page. Never trust cached text.
+      let history: Message[] = []
+      let cursor: string | null = null
+      do {
+        const page = await api.messages(current.session_id, cursor)
+        history = [...page.items, ...history]
+        cursor = page.next_cursor
+      } while (cursor)
+      stored.messages = history
+      saveStored(key, stored)
       commitState(current)
-      setMessages(stored.messages)
+      setMessages(history)
 
       if (stored.pendingEvent) {
         await sendExact(stored.pendingEvent)
@@ -231,7 +253,7 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
     }
     setBusy(true)
     setError('')
-    await initialize()
+    await initialize(true)
   }, [commitState, initialize, sendExact])
 
   return { state, messages, busy, error, notice, act, retry }

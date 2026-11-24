@@ -159,6 +159,10 @@ def test_all_eight_wrong_retry_correct_d01_completion_and_historical_replay(api)
     assert view['learning']['summary'] == dict(correct_eventually_count=8,
         correct_first_attempt_count=0, revealed_count=0, total_attempts=16)
     assert view['learning']['practice_completion'] and view['learning']['completed_count'] == 8
+    progress = api['client'].get('/api/v1/workbook/progress', headers=api['headers']).json()
+    practice = next(p for p in progress['practice_sessions'] if p['session_id'] == view['session_id'])
+    assert (practice['total'], practice['completed'], practice['correct'], practice['revealed']) == (8, 8, 8, 0)
+    assert api['client'].get('/api/v1/workbook/progress', headers=api['account']()).json()['practice_sessions'] == []
     before = counts(api, view['session_id'])
     replay = post(api, view, first_event[0])
     assert replay.status_code == 200 and replay.json()['state_after'] == first_event[1]['state_after']

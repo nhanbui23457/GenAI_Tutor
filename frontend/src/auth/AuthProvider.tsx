@@ -73,5 +73,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setAttempt((value) => value + 1)
   }
 
-  return <AuthContext.Provider value={{ student, loading, error, expired, login, logout, retry }}>{children}</AuthContext.Provider>
+  const refreshStudent = useCallback(async () => { setStudent(await api.me()) }, [])
+
+  return <AuthContext.Provider value={{ student, loading, error, expired, login, logout, retry, refreshStudent }}>{children}</AuthContext.Provider>
 }

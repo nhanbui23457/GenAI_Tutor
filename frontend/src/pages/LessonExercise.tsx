@@ -72,7 +72,8 @@ export default function LessonExercise() {
   const setAnswer = (value: ExerciseAnswer) => setAnswerState({ exerciseId: currentExerciseId, value })
   const allowed = (action: Parameters<typeof act>[0]) => !!tutor.state?.can_send && tutor.state.allowed_actions.includes(action) && !tutor.busy
   const canStart = allowed('practice_start')
-  const assistantMessage = [...tutor.messages].reverse().find((message) => message.role === 'assistant')?.content
+  const assistantReply = [...tutor.messages].reverse().find((message) => message.role === 'assistant')
+  const assistantMessage = assistantReply?.content
 
   useEffect(() => {
     if (!tutor.state?.session_id || searchParams.get('session_id') === tutor.state.session_id) return
@@ -127,7 +128,7 @@ export default function LessonExercise() {
                 <p className="mb-2 text-sm font-semibold text-[#2465DE]">Câu hỏi từ Backend</p>
                 <h1 className="mb-5 text-xl font-bold text-[#193456]">{question.title}</h1>
                 <ExerciseQuestionRenderer question={question} value={answer} onChange={setAnswer} disabled={!allowed('submit_answer')} />
-                {assistantMessage && <p aria-live="polite" className="mt-5 rounded-xl bg-[#EAF2FF] p-4 leading-6 text-[#193456]">{assistantMessage}</p>}
+                {assistantMessage && <div className="mt-5 rounded-xl bg-[#EAF2FF] p-4 leading-6 text-[#193456]">{assistantReply?.is_demo && <p className="mb-1 text-xs font-extrabold text-amber-800">Phản hồi thử nghiệm</p>}<p aria-live="polite">{assistantMessage}</p></div>}
                 {learning.last_attempt && <p className={`mt-4 rounded-xl p-4 text-sm font-bold ${learning.last_attempt.is_correct ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}>{learning.last_attempt.is_correct ? 'Chính xác!' : 'Chưa đúng, em thử suy nghĩ thêm nhé.'}</p>}
                 {learning.solution_display && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4"><p className="font-bold text-emerald-900">{learning.solution_display.answer_text}</p><p className="mt-2 text-sm leading-6 text-emerald-800">{learning.solution_display.explanation}</p></div>}
                 <div className="mt-6 flex flex-wrap gap-3">

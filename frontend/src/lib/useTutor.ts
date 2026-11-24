@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { api, ApiError, errorMessage, type LearningSession, type Message } from './api'
+import { api, ApiError, errorMessage, type LearningSession, type Message, type TutorEventBody } from './api'
 
 function unique<T extends { id: string }>(items: T[]) {
   return [...new Map(items.map((item) => [item.id, item])).values()]
 }
 
-export function useTutor() {
+export function useTutor(week6 = false, gradeLevel = 3, seriesCode: 'CD' | 'CTST' | 'KNTT' = 'CD') {
   const [searchParams, setSearchParams] = useSearchParams()
   const initialId = useRef(searchParams.get('session'))
   const [sessions, setSessions] = useState<LearningSession[]>([])
@@ -22,6 +22,40 @@ export function useTutor() {
   const [reviewReason, setReviewReason] = useState<'message' | 'resume' | null>(null)
   const needsReview = reviewReason !== null
   const [historyReady, setHistoryReady] = useState(false)
+  const pendingKey = (id: string) => `week6.history.pending:${id}`
+
+  async function createChat(title?: string) {
+    if (!week6) return api.createSession(title)
+    const state = await api.createTutorSession({
+      mode: 'free_chat', title,
+      tutor_config: { contract_version: 'week6.v1', client_session_id: crypto.randomUUID(), context: { grade_level: gradeLevel, series_code: seriesCode } },
+    })
+    return api.session(state.session_id)
+  }
+
+  async function replayChat(sessionId: string, body: TutorEventBody) {
+    sessionStorage.setItem(pendingKey(sessionId), JSON.stringify(body))
+    try {
+      const response = await api.sendTutorEvent(sessionId, body)
+      setMessages((previous) => unique([...previous, ...response.messages]))
+      if (!('state_after' in response)) {
+        setReviewReason('message')
+        setNotice('Gia sư đang xử lý. Bấm “Tải lại lịch sử” để nhận kết quả.')
+        return null
+      }
+      sessionStorage.removeItem(pendingKey(sessionId))
+      setReviewReason(null)
+      if (body.action === 'chat') setInput('')
+      return response.state_after
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 409) {
+        sessionStorage.removeItem(pendingKey(sessionId))
+      } else {
+        setReviewReason('message')
+      }
+      throw cause
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -102,7 +136,7 @@ export function useTutor() {
   }
 
   const createSession = (title?: string) => run(async () => {
-    const session = await api.createSession(title)
+    const session = await createChat(title)
     setActive(session)
     setMessages([])
     setMessageCursor(null)
@@ -117,6 +151,13 @@ export function useTutor() {
     await refreshSessions()
     if (active) {
       await readHistory(active.id)
+      if (week6) {
+        const saved = sessionStorage.getItem(pendingKey(active.id))
+        if (saved) {
+          await replayChat(active.id, JSON.parse(saved) as TutorEventBody)
+          return
+        }
+      }
       if (reviewReason === 'message') {
         setInput('')
         setNotice('Đã tải lại lịch sử. Em hãy kiểm tra tin đã lưu trước khi nhập và gửi tiếp.')
@@ -168,6 +209,49 @@ export function useTutor() {
     }
     const sessionId = active.id
     await run(async () => {
+      if (week6) {
+        if (active.mode !== 'free_chat') throw new Error('Đây là lịch sử bài học hoặc luyện tập. Hãy bấm “Phiên mới” để trò chuyện.')
+        let session = active
+        let state
+        try {
+          state = await api.getTutorState(session.id)
+        } catch (cause) {
+          if (!(cause instanceof ApiError) || cause.status !== 404) throw cause
+          // Verify ownership before replacing a legacy conversation with a new
+          // Week 6 session. Keep its messages intact in the history selector.
+          await api.session(session.id)
+          session = await createChat(active.title)
+          state = await api.getTutorState(session.id)
+          setActive(session)
+          setSessions((previous) => unique([session, ...previous]))
+          setMessages([])
+          setMessageCursor(null)
+          setSearchParams({ session: session.id }, { replace: true })
+          setNotice('Đã mở phiên chat Tuần 6. Hội thoại cũ vẫn được giữ trong danh sách phiên học.')
+        }
+        const saved = sessionStorage.getItem(pendingKey(session.id))
+        if (saved || state.pending_event) {
+          setReviewReason('message')
+          throw new Error('Có tin nhắn đang chờ xử lý. Bấm “Tải lại lịch sử” trước khi gửi tiếp.')
+        }
+        if (!state.can_send || !state.allowed_actions.includes('chat')) {
+          throw new Error('Phiên này không còn nhận tin nhắn. Hãy bấm “Phiên mới” để tiếp tục.')
+        }
+        if (state.context.grade_level !== gradeLevel || state.context.series_code !== seriesCode) {
+          const updated = await replayChat(session.id, {
+            contract_version: 'week6.v1', client_event_id: crypto.randomUUID(),
+            expected_state_version: state.state_version, action: 'set_context', context: { grade_level: gradeLevel, series_code: seriesCode },
+          })
+          if (!updated) return
+          state = updated
+        }
+        await replayChat(session.id, {
+          contract_version: 'week6.v1', client_event_id: crypto.randomUUID(),
+          expected_state_version: state.state_version, action: 'chat', content: question,
+        })
+        try { await refreshSessions() } catch { setNotice('Tin nhắn đã được gửi. Danh sách phiên chưa đồng bộ, em có thể tải lại sau.') }
+        return
+      }
       // Viewing history stays read-only. Reopen an old session only when the
       // user sends a message, and never send if the reopen result is uncertain.
       if (active.status !== 'active') {

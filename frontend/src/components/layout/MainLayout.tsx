@@ -8,6 +8,7 @@ function MainLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { student, logout } = useAuth()
+  const lessonGrade = location.pathname.match(/^\/lessons\/([345])(?:\/|$)/)?.[1]
 
   return (
     <div className="min-h-screen bg-[#F3F7FE] text-[#193456]">
@@ -22,7 +23,7 @@ function MainLayout() {
             </div>
             <div>
               <div className="text-[25px] font-black leading-tight tracking-tight">AI Tutor</div>
-              <div className="mt-0.5 text-[17px] font-semibold text-[#5A7192]">Tin học lớp 3</div>
+              <div className="mt-0.5 text-[17px] font-semibold text-[#5A7192]">{lessonGrade ? `Tin học lớp ${lessonGrade}` : 'Tin học tiểu học'}</div>
             </div>
           </Link>
 
@@ -39,12 +40,12 @@ function MainLayout() {
               Bài học của em
             </Link>
 
-            <div className="flex items-center gap-2 whitespace-nowrap text-[17px] font-extrabold sm:gap-2.5">
+            <Link to="/progress" className="flex items-center gap-2 whitespace-nowrap text-[17px] font-extrabold sm:gap-2.5">
               <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7 text-[#B96A00]">
                 <path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.08 6.27L12 17.15l-5.63 2.95 1.08-6.27L2.9 9.4l6.3-.9L12 2.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
               </svg>
-              <span>6 sao</span>
-            </div>
+              <span>Tiến độ</span>
+            </Link>
 
             <div className="relative">
               <button
@@ -66,7 +67,7 @@ function MainLayout() {
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-3 w-48 rounded-2xl border border-slate-100 bg-white p-3 shadow-lg">
                   <p className="break-words px-3 py-2 font-extrabold">{student ? `Xin chào, ${student.name}!` : 'Chào em!'}</p>
-                  <Link to="/ai-tutor" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Gia sư AI · Demo</Link>
+                  <Link to="/ai-tutor" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Gia sư AI</Link>
                   {student ? <>
                     {student.role === 'admin' && <Link to="/admin" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Quản trị</Link>}
                     <Link to="/profile" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Hồ sơ cá nhân</Link>

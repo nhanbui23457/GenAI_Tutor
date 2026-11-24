@@ -1,101 +1,61 @@
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api, errorMessage, type LearningProgressData } from '../lib/api'
 
-const subjects = [
-  { name: 'Tin học lớp 3', completed: 3, total: 12, score: 78, stars: 9 },
-]
-
-const activities = [
-  { title: 'Các bộ phận của máy tính', detail: 'Hoàn thành bài học', score: '+3 ⭐', date: 'Hôm nay' },
-]
+const seriesNames = { CD: 'Cánh Diều', CTST: 'Chân trời sáng tạo', KNTT: 'Kết nối tri thức' }
 
 export default function LearningProgress() {
-  const navigate = useNavigate()
-  const totalCompleted = subjects.reduce((sum, item) => sum + item.completed, 0)
-  const totalLessons = subjects.reduce((sum, item) => sum + item.total, 0)
-  const totalStars = subjects.reduce((sum, item) => sum + item.stars, 0)
-  const averageScore = Math.round(subjects.reduce((sum, item) => sum + item.score, 0) / subjects.length)
+  const [data, setData] = useState<LearningProgressData | null>(null)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    api.learningProgress(controller.signal).then(setData).catch(cause => {
+      if (!controller.signal.aborted) setError(errorMessage(cause))
+    })
+    return () => controller.abort()
+  }, [attempt])
 
-  return (
-    <main className="w-full space-y-7 px-4 py-7 sm:px-7 lg:px-10 xl:px-12">
-      <header>
-        <p className="font-bold text-[#2465DE]">HÀNH TRÌNH CỦA EM</p>
-        <h1 className="mt-2 text-3xl font-black text-[#193456] sm:text-4xl">
-          Tiến độ học tập
-        </h1>
-        <p className="mt-2 text-[#5A7192]">
-          Theo dõi những gì em đã học và thành tích đạt được nhé!
-        </p>
-      </header>
-
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  const recent = data?.lessons.filter(lesson => lesson.answered > 0 || lesson.outdated > 0)
+    .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? '')) ?? []
+  return <main className="mx-auto max-w-5xl space-y-6 px-5 py-8">
+    <header>
+      <h1 className="text-3xl font-black">Tiến độ học tập</h1>
+      <p className="mt-2 text-[#5A7192]">Bài làm VBT/SGK của tài khoản em, được lưu trên máy chủ.</p>
+    </header>
+    {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
+      <p>{error}</p><button className="mt-2 font-bold underline" onClick={() => { setError(''); setAttempt(value => value + 1) }}>Thử tải lại</button>
+    </div>}
+    {!data && !error && <p role="status">Đang tải tiến độ…</p>}
+    {data && <>
+      <section className="grid grid-cols-2 gap-4 md:grid-cols-4" aria-label="Kết quả bài làm">
         {[
-          { label: 'Bài đã hoàn thành', value: totalCompleted, icon: '📚' },
-          { label: 'Tổng số bài học', value: totalLessons, icon: '🎯' },
-          { label: 'Tổng số sao', value: totalStars, icon: '⭐' },
-          { label: 'Điểm trung bình', value: `${averageScore}/100`, icon: '🏆' },
-        ].map((item) => (
-          <article key={item.label} className="rounded-3xl border border-[#D8E5F7] bg-white p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-[#5A7192]">{item.label}</span>
-              <span className="text-2xl">{item.icon}</span>
-            </div>
-            <p className="mt-4 text-3xl font-black text-[#193456]">{item.value}</p>
-          </article>
-        ))}
+          ['Câu đã làm', data.totals.answered], ['Đúng', data.totals.correct],
+          ['Cần thử lại', data.totals.incorrect], ['Chờ đối chiếu', data.totals.needs_review],
+        ].map(([label, value]) => <article key={label} className="rounded-2xl border border-[#D8E5F7] bg-white p-5">
+          <p className="text-sm font-bold text-[#5A7192]">{label}</p><p className="mt-3 text-3xl font-black">{value}</p>
+        </article>)}
       </section>
-
-      <section className="rounded-3xl border border-[#D8E5F7] bg-white p-5 sm:p-7">
-        <h2 className="text-xl font-black text-[#193456]">Tiến độ theo lớp</h2>
-        <div className="mt-6 space-y-6">
-          {subjects.map((item) => {
-            const percent = Math.round((item.completed / item.total) * 100)
-            return (
-              <div key={item.name}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-bold text-[#193456]">{item.name}</h3>
-                  <span className="text-sm font-bold text-[#2465DE]">
-                    {item.completed}/{item.total} bài · {percent}%
-                  </span>
-                </div>
-                <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#EAF2FF]">
-                  <div
-                    className="h-full rounded-full bg-[#2465DE] transition-all"
-                    style={{ width: `${percent}%` }}
-                  />
-                </div>
-                <div className="mt-2 flex justify-between text-sm text-[#5A7192]">
-                  <span>Điểm: {item.score}/100</span>
-                  <span>⭐ {item.stars}</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+      <p className="text-sm text-[#5A7192]">Câu tự luận/thực hành đã lưu chưa được tính là đúng. <Link to="/ai-tutor?view=history" className="font-bold text-[#2465DE]">Xem lịch sử trò chuyện</Link></p>
+      {data.totals.outdated > 0 && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">Có {data.totals.outdated} bài làm thuộc phiên bản câu hỏi cũ; vẫn được giữ nhưng chưa tính vào kết quả hiện tại.</p>}
+      <section className="rounded-2xl border border-[#D8E5F7] bg-white p-5">
+        <h2 className="text-xl font-bold">Các bài em đã làm</h2>
+        {recent.length === 0 ? <p className="mt-4 text-[#5A7192]">Em chưa có bài làm được lưu. Chọn một bài học và mở phần VBT/SGK để bắt đầu.</p> :
+          <ul className="mt-4 divide-y divide-[#E7EEF8]">{recent.map(lesson => <li key={`${lesson.grade_level}/${lesson.series_code}/${lesson.lesson_code}`} className="py-4">
+            <Link className="font-bold text-[#2465DE]" to={`/lessons/${lesson.grade_level}/${lesson.series_code}/${lesson.lesson_code}/workbook`}>{lesson.title}</Link>
+            <p className="mt-1 text-sm text-[#5A7192]">Lớp {lesson.grade_level} · {seriesNames[lesson.series_code]} · {lesson.answered}/{lesson.total} câu đã làm</p>
+            <p className="mt-1 text-sm">Đúng: {lesson.correct} · Cần thử lại: {lesson.incorrect} · Chờ đối chiếu: {lesson.needs_review}</p>
+          </li>)}</ul>}
       </section>
-
-      <section className="rounded-3xl border border-[#D8E5F7] bg-white p-5 sm:p-7">
-        <h2 className="text-xl font-black text-[#193456]">Hoạt động gần đây</h2>
-        <div className="mt-4 divide-y divide-[#E7EEF8]">
-          {activities.map((item) => (
-            <div key={item.title} className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <div>
-                <p className="font-bold text-[#193456]">{item.title}</p>
-                <p className="mt-1 text-sm text-[#5A7192]">{item.detail} · {item.date}</p>
-              </div>
-              <span className="rounded-xl bg-[#FFF5DC] px-3 py-2 font-extrabold text-[#9A6B00]">
-                {item.score}
-              </span>
-            </div>
-          ))}
-        </div>
+      <section className="rounded-2xl border border-[#D8E5F7] bg-white p-5">
+        <h2 className="text-xl font-bold">Phiên luyện tập gần đây</h2>
+        {data.practice_sessions.length === 0 ? <p className="mt-4 text-[#5A7192]">Em chưa mở phiên luyện tập A1–B1 riêng.</p> :
+          <ul className="mt-4 divide-y divide-[#E7EEF8]">{data.practice_sessions.map(session => <li key={session.session_id} className="py-4">
+            <Link className="font-bold text-[#2465DE]" to={`/lessons/computer-parts/exercises/practice?session_id=${session.session_id}&lesson_id=${session.lesson_id}`}>{session.title}</Link>
+            <p className="mt-1 text-sm">Đã hoàn thành {session.completed}/{session.total} câu · Đúng: {session.correct} · Đã xem đáp án: {session.revealed}</p>
+          </li>)}</ul>}
       </section>
-
-      <button
-        onClick={() => navigate('/')}
-        className="rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white hover:bg-blue-700"
-      >
-        Tiếp tục học
-      </button>
-    </main>
-  )
+    </>}
+    <Link to="/" className="inline-block rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white">Chọn bài học</Link>
+  </main>
 }

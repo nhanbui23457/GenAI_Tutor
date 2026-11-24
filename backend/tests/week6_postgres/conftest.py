@@ -62,6 +62,10 @@ def api(database, monkeypatch):
     monkeypatch.setattr(httpx.AsyncHTTPTransport, 'handle_async_request', denied)
     monkeypatch.setattr(genai, 'Client', denied)
     monkeypatch.setenv('DATABASE_URL', database)
+    source_dir = ROOT / 'tài liệu gốc sgk, vbt'
+    if not source_dir.is_dir():
+        source_dir = ROOT.parents[1] / 'tài liệu gốc sgk, vbt'
+    monkeypatch.setenv('CURRICULUM_SOURCE_DIR', str(source_dir))
     monkeypatch.setenv('WEEK6_PRACTICE_APPROVED_ENABLED', 'true')
     get_settings.cache_clear()
     with psycopg.connect(database) as conn:

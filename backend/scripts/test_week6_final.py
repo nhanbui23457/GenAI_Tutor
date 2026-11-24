@@ -19,10 +19,18 @@ def git(*args):
 
 def source_hashes():
     paths = set()
-    for directory in ('backend/app', 'backend/tests/week6', 'backend/tests/week6_postgres',
-                      'backend/db/migrations'):
-        paths.update(p for p in (ROOT / directory).rglob('*') if p.suffix in {'.py', '.json', '.sql'})
-    paths.add(Path(__file__).resolve())
+    for directory in ('backend/app', 'backend/scripts', 'backend/tests/week6', 'backend/tests/week6_postgres',
+                      'backend/db/migrations', 'frontend/src', 'frontend/tests', 'data_pipeline/Prompt_Socratic'):
+        paths.update(p for p in (ROOT / directory).rglob('*') if p.is_file()
+                     and '__pycache__' not in p.parts and p.suffix != '.pyc')
+    for name in ('frontend/package.json', 'frontend/package-lock.json', 'frontend/vite.config.ts',
+                 'frontend/index.html', 'backend/requirements.txt', 'backend/requirements-test.txt',
+                 'docs/WEEK6_API_CONTRACT.md', 'docs/WEEK6_HANDOFF.md',
+                 'backend/tests/week5/test_retrieval.py',
+                 'backend/rag/week3/output/Dataset_MVP_Cleaned.json',
+                 'backend/rag/week5/owner_mapping_review_packet.json',
+                 'backend/rag/week5/stage2_mapping_owner_decisions.json'):
+        paths.add(ROOT / name)
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 

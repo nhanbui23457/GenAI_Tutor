@@ -27,6 +27,7 @@ backend/.venv/
 
 # Week 3 local sources and working files (deliverables use an explicit allowlist)
 /Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm/
+/tài liệu gốc sgk, vbt/
 /tmp/
 /backend.zip
 /t3.txt

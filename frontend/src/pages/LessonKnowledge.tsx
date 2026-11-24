@@ -154,7 +154,8 @@ function LessonKnowledge() {
   const tutor = useTutorSession('lesson', selectedLesson?.id ?? '', selectedLesson?.title ?? 'Các bộ phận của máy tính', searchParams.get('session_id') ?? undefined)
   const learning = tutor.state?.mode === 'lesson' ? tutor.state.learning : null
   const hintLevel = learning?.hint_level ?? 0
-  const botMessage = [...tutor.messages].reverse().find((message) => message.role === 'assistant')?.content
+  const botReply = [...tutor.messages].reverse().find((message) => message.role === 'assistant')
+  const botMessage = botReply?.content
     ?? 'Hãy chọn bài học trong danh mục Backend để bắt đầu cùng Tí Bot nhé!'
   const can = (action: Parameters<typeof tutor.act>[0]) => {
     const current = tutor.state
@@ -293,6 +294,7 @@ function LessonKnowledge() {
           </div>
 
           <div className="mt-4 rounded-[22px] bg-[#EAF2FF] p-4">
+            {botReply?.is_demo && <p className="mb-1 text-xs font-extrabold text-amber-800">Phản hồi thử nghiệm</p>}
             <p aria-live="polite" className="text-lg font-extrabold leading-7">{botMessage}</p>
             <p className="mt-2 text-base font-semibold leading-6 text-[#5A7192]">
               Em muốn tìm hiểu điều gì? Bấm một gợi ý bên dưới nào.

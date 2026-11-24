@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import MarkdownMessage from '../components/ai/MarkdownMessage'
 import { useTutor } from '../lib/useTutor'
 import FreeChat from './FreeChat'
@@ -17,12 +18,15 @@ const createdAtFormatter = new Intl.DateTimeFormat('vi-VN', {
 
 const createdAt = (value: string) => createdAtFormatter.format(new Date(value))
 
-function Week4AITutor({ onOpenFreeChat }: { onOpenFreeChat: () => void }) {
+function ChatHistory({ onOpenFreeChat }: { onOpenFreeChat: () => void }) {
+  const [grade, setGrade] = useState(3)
+  const [selectedSeries, setSeries] = useState<'CD' | 'CTST' | 'KNTT'>('CD')
+  const series = grade === 3 ? selectedSeries : 'CD'
   const {
     sessions, sessionCursor, active, messages, messageCursor, input, setInput, busy, error,
     notice, canSend, historyReady, createSession, selectSession, refreshHistory, moreSessions,
     olderMessages, renameSession, sendMessage,
-  } = useTutor()
+  } = useTutor(true, grade, series)
   const [newTitle, setNewTitle] = useState('')
   const [rename, setRename] = useState<{ id: string; title: string } | null>(null)
   const historyRef = useRef<HTMLDivElement>(null)
@@ -43,12 +47,22 @@ function Week4AITutor({ onOpenFreeChat }: { onOpenFreeChat: () => void }) {
         <p className="font-bold text-[#2465DE]">BẠN ĐỒNG HÀNH HỌC TẬP</p>
         <h1 className="mt-2 text-3xl font-black text-[#193456] sm:text-4xl">Gia sư AI</h1>
         <p className="mt-2 text-[#5A7192]">
-          Bản thử nghiệm Tuần 4: phản hồi demo từ máy chủ, chưa có AI thật.
+          Trò chuyện và xem lại lịch sử cùng Tí Bot. Phản hồi thử nghiệm được ghi nhãn riêng.
         </p>
         <button type="button" onClick={onOpenFreeChat} className="mt-3 rounded-xl border border-[#D8E5F7] px-4 py-2 text-sm font-bold text-[#2465DE]">Mở giao diện chat</button>
       </header>
 
       <div className="mx-auto mb-4 flex max-w-5xl flex-wrap items-center gap-3">
+        <label className="text-sm font-bold text-[#193456]">Lớp đang học
+          <select aria-label="Lớp đang học" value={grade} disabled={busy} onChange={(event) => setGrade(Number(event.target.value))} className="mt-1 block rounded-xl border border-[#D8E5F7] bg-white p-3 disabled:opacity-50">
+            {[3, 4, 5].map((value) => <option key={value} value={value}>Lớp {value}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-bold text-[#193456]">Bộ sách
+          <select aria-label="Bộ sách" value={series} disabled={busy} onChange={event => { const value = event.target.value; if (value === 'CD' || value === 'CTST' || value === 'KNTT') setSeries(value) }} className="mt-1 block rounded-xl border border-[#D8E5F7] bg-white p-3 disabled:opacity-50">
+            <option value="CD">Cánh Diều</option>{grade === 3 && <><option value="CTST">Chân trời sáng tạo</option><option value="KNTT">Kết nối tri thức</option></>}
+          </select>
+        </label>
         <label className="w-full min-w-0 text-sm font-bold text-[#193456] sm:w-auto sm:flex-1">
           Phiên học
           <select aria-label="Phiên học" value={active?.id || ''} disabled={busy} onChange={(e) => void selectSession(e.target.value)} className="mt-1 block w-full rounded-xl border border-[#D8E5F7] bg-white p-3 disabled:opacity-50">
@@ -84,7 +98,7 @@ function Week4AITutor({ onOpenFreeChat }: { onOpenFreeChat: () => void }) {
           </div>
           <div>
             <h2 className="font-black text-[#193456]">Tí Bot</h2>
-            <p className="text-sm font-medium text-[#24734B]">Gia sư Tin học · Chế độ demo</p>
+            <p className="text-sm font-medium text-[#24734B]">Gia sư Tin học · Tuần 6</p>
             {active && <p className="text-xs text-[#5A7192]">Tạo lúc <time aria-label="Ngày giờ tạo cuộc trò chuyện" dateTime={active.started_at}>{createdAt(active.started_at)}</time></p>}
           </div>
         </div>
@@ -159,8 +173,24 @@ function Week4AITutor({ onOpenFreeChat }: { onOpenFreeChat: () => void }) {
 }
 
 export default function AITutor() {
-  const [isFreeChatOpen, setIsFreeChatOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const isFreeChatOpen = searchParams.get('view') === 'week6'
+    || searchParams.has('session_id')
+    || (searchParams.get('view') !== 'history' && !searchParams.has('session'))
+  const setIsFreeChatOpen = (open: boolean) => {
+    const next = new URLSearchParams(searchParams)
+    if (open) {
+      next.set('view', 'week6')
+      next.delete('session')
+    }
+    else {
+      next.set('view', 'history')
+      next.delete('session_id')
+      next.delete('chat_key')
+    }
+    setSearchParams(next, { replace: true })
+  }
   return isFreeChatOpen
     ? <FreeChat onBack={() => setIsFreeChatOpen(false)} />
-    : <Week4AITutor onOpenFreeChat={() => setIsFreeChatOpen(true)} />
+    : <ChatHistory onOpenFreeChat={() => setIsFreeChatOpen(true)} />
 }

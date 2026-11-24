@@ -106,7 +106,7 @@ def test_explicit_env_switch_builds_gemini_without_creating_client(monkeypatch):
 
 def test_settings_hide_key_and_reject_unknown_switch():
     assert TEST_KEY not in repr(settings())
-    with pytest.raises(ValueError, match='TUTOR_PROVIDER must be fake or gemini'):
+    with pytest.raises(ValueError, match='TUTOR_PROVIDER must be fake, gemini or freellmapi'):
         settings(tutor_provider='typo')
 
 

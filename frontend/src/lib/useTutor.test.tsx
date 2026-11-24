@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
   resumeSession: vi.fn(),
   renameSession: vi.fn(),
   streamMessage: vi.fn(),
+  createTutorSession: vi.fn(),
+  getTutorState: vi.fn(),
+  sendTutorEvent: vi.fn(),
 }))
 
 vi.mock('./api', async (importOriginal) => {
@@ -30,6 +33,9 @@ vi.mock('./api', async (importOriginal) => {
       resumeSession: mocks.resumeSession,
       renameSession: mocks.renameSession,
       streamMessage: mocks.streamMessage,
+      createTutorSession: mocks.createTutorSession,
+      getTutorState: mocks.getTutorState,
+      sendTutorEvent: mocks.sendTutorEvent,
     },
   }
 })
@@ -70,6 +76,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('useTutor', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    sessionStorage.clear()
 
     mocks.sessions.mockResolvedValue({
       items: [testSession],
@@ -90,6 +97,18 @@ describe('useTutor', () => {
     vi.restoreAllMocks()
   })
 
+  it('updates the selected book before sending a history-screen question', async () => {
+    const state = { session_id: testSession.id, state_version: 0, can_send: true, allowed_actions: ['chat', 'set_context'], pending_event: null, context: { grade_level: 3, series_code: 'CD' } }
+    mocks.getTutorState.mockResolvedValue(state)
+    mocks.sendTutorEvent.mockResolvedValueOnce({ state_after: { ...state, state_version: 1, context: { grade_level: 3, series_code: 'KNTT' } }, messages: [] })
+      .mockResolvedValueOnce({ state_after: { ...state, state_version: 2 }, messages: [makeMessage('reply', 'assistant', 'Thử nghiệm')] })
+    const { result } = renderHook(() => useTutor(true, 3, 'KNTT'), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.sendMessage('Thông tin là gì?') })
+    expect(mocks.sendTutorEvent).toHaveBeenNthCalledWith(1, testSession.id, expect.objectContaining({ action: 'set_context', context: { grade_level: 3, series_code: 'KNTT' }, expected_state_version: 0 }))
+    expect(mocks.sendTutorEvent).toHaveBeenNthCalledWith(2, testSession.id, expect.objectContaining({ action: 'chat', expected_state_version: 1 }))
+  })
+
   it('loads sessions and enables sending when history is ready', async () => {
     const { result } = renderHook(() => useTutor(), { wrapper })
 
@@ -105,6 +124,39 @@ describe('useTutor', () => {
       'session-1',
       expect.any(AbortSignal),
     )
+  })
+
+  it('sends from the history screen through Week 6 while preserving a legacy conversation', async () => {
+    const state = { session_id: 'week6-session', state_version: 0, can_send: true, allowed_actions: ['chat'], pending_event: null, context: { grade_level: 3, series_code: 'CD' } }
+    mocks.getTutorState.mockRejectedValueOnce(new ApiError('Not found', 404)).mockResolvedValue(state)
+    mocks.createTutorSession.mockResolvedValue(state)
+    mocks.session.mockResolvedValueOnce(testSession).mockResolvedValueOnce(testSession)
+      .mockResolvedValue({ ...testSession, id: state.session_id })
+    mocks.sendTutorEvent.mockResolvedValue({ state_after: { ...state, state_version: 1 }, messages: [makeMessage('reply', 'assistant', 'Phản hồi thử nghiệm')] })
+    const { result } = renderHook(() => useTutor(true), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.sendMessage('Máy tính gồm những bộ phận nào?') })
+    expect(mocks.streamMessage).not.toHaveBeenCalled()
+    expect(mocks.createTutorSession).toHaveBeenCalledOnce()
+    expect(mocks.sendTutorEvent).toHaveBeenCalledWith('week6-session', expect.objectContaining({ action: 'chat', expected_state_version: 0 }))
+    expect(result.current.messages.at(-1)?.content).toBe('Phản hồi thử nghiệm')
+    expect(result.current.notice).toContain('Hội thoại cũ vẫn được giữ')
+  })
+
+  it('replays the identical Week 6 event after an uncertain send instead of duplicating it', async () => {
+    const state = { session_id: testSession.id, state_version: 2, can_send: true, allowed_actions: ['chat'], pending_event: null, context: { grade_level: 3, series_code: 'CD' } }
+    mocks.getTutorState.mockResolvedValue(state)
+    mocks.sendTutorEvent.mockRejectedValueOnce(new ApiError('Lost response', 0, true))
+      .mockResolvedValueOnce({ state_after: { ...state, state_version: 3 }, messages: [makeMessage('reply', 'assistant', 'Đã nhận')] })
+    const { result } = renderHook(() => useTutor(true), { wrapper })
+    await waitFor(() => expect(result.current.canSend).toBe(true))
+    await act(async () => { await result.current.sendMessage('Once') })
+    expect(result.current.canSend).toBe(false)
+    await act(async () => { await result.current.refreshHistory() })
+    expect(mocks.sendTutorEvent).toHaveBeenCalledTimes(2)
+    expect(mocks.sendTutorEvent.mock.calls[1]).toEqual(mocks.sendTutorEvent.mock.calls[0])
+    expect(result.current.messages.at(-1)?.content).toBe('Đã nhận')
+    expect(result.current.needsReview).toBe(false)
   })
 
   it('displays the full API response when history synchronization fails', async () => {

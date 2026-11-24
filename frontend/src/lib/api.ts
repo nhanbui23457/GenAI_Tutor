@@ -7,6 +7,30 @@ export type Student = {
   role: 'student' | 'admin'
 }
 
+export type ProgressCounts = {
+  total: number
+  answered: number
+  correct: number
+  incorrect: number
+  needs_review: number
+  outdated: number
+}
+export type StudentProfile = { name: string; grade_level: number | null; school: string }
+export type LearningProgressData = {
+  totals: ProgressCounts
+  practice_sessions: {
+    session_id: string; lesson_id: string; title: string; status: string; updated_at: string
+    total: number; completed: number; correct: number; revealed: number
+  }[]
+  lessons: (ProgressCounts & {
+    grade_level: number
+    series_code: 'CD' | 'CTST' | 'KNTT'
+    lesson_code: string
+    title: string
+    updated_at: string | null
+  })[]
+}
+
 export type LearningSession = {
   id: string
   current_lesson_id: string | null
@@ -25,6 +49,7 @@ export type Message = {
   content: string
   created_at: string
   is_demo: boolean
+  tutor?: Pick<NonNullable<TutorMessage['tutor']>, 'generator' | 'source_refs'> | null
 }
 
 export type Page<T> = { items: T[]; next_cursor: string | null }
@@ -41,6 +66,45 @@ export type LessonCatalogItem = {
 }
 
 export type TutorMode = 'lesson' | 'practice' | 'free_chat'
+export type StudyLesson = {
+  grade_level: number
+  series_code: 'CD' | 'CTST' | 'KNTT'
+  lesson_code: string
+  topic_code: string
+  title: string
+  section_count: number
+  practice_lesson_id: string | null
+  workbook_question_count: number
+  workbook_auto_count: number
+  workbook_source_kind: 'VBT' | 'SGK'
+  page_start: number | null
+  page_end: number | null
+  document_url: string | null
+  tutor_provider: 'fake' | 'gemini' | 'freellmapi'
+}
+export type StudyDetail = StudyLesson & { sections: Array<{
+  id: string; title: string; content: string; content_type: 'theory' | 'summary'
+  source_title: string; page_start: number | null; page_end: number | null
+}> }
+export type WorkbookProgress = {
+  version: number; attempts: number; status: 'not_started' | 'correct' | 'incorrect' | 'needs_review'
+  last_answer: { selected: string[]; text: string } | null; is_correct: boolean | null
+  revealed: boolean; reveal_eligible: boolean; solution: { text: string; images: string[] } | null
+  previous_submissions?: Array<{ revision: string; attempts: number; is_correct: boolean | null
+    last_answer: { selected: string[]; text: string } | null }>
+}
+export type WorkbookQuestion = {
+  id: string; title: string; prompt: string; revision: string
+  context: Array<{ title: string; content: string }>; images: string[]
+  source_title: string; source_locator: string
+  source_kind: 'VBT' | 'SGK'; source_note: string | null
+  response_mode: 'single_choice' | 'multiple_choice' | 'ordering' | 'matching' | 'fill' | 'written'
+  options: Array<{ id: string; text: string; group?: string }>; has_solution: boolean; progress: WorkbookProgress
+}
+export type WorkbookEvent = {
+  event_id: string; revision: string; expected_version: number; action: 'submit' | 'reveal'
+  selected?: string[]; text?: string
+}
 export type TutorAction =
   | 'explain_concept' | 'give_example' | 'observe' | 'reflect' | 'deepen'
   | 'recap' | 'rephrase' | 'ready_for_practice' | 'practice_start'
@@ -75,7 +139,10 @@ export type TutorMessage = {
   created_at: string
   is_demo: boolean
   event_id: string
-  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown> } | null
+  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown>
+    generator?: 'mock' | 'backend' | 'gemini' | 'freellmapi'
+    source_refs?: Array<{ chunk_id: string; title: string | null; series_code: string; page_start: number | null; page_end: number | null }>
+  } | null
 }
 export type TutorPendingEvent = { client_event_id: string; status: string; replayed: boolean; accepted_state_version: number }
 export type LessonTutorState = { step: string; hint_level: number; last_hint_message_id: string | null; navigation_intent: { kind: 'start_practice'; lesson_id: string } | null }
@@ -85,7 +152,7 @@ type TutorSessionCommon = {
   session_id: string
   state_version: number
   session_status: 'active' | 'completed' | 'abandoned'
-  context: { grade_level: number | null; series_code: string | null; lesson_id: string | null }
+  context: { grade_level: number | null; series_code: string | null; lesson_id: string | null; lesson_code?: string | null }
   context_ready: boolean
   can_send: boolean
   pending_event: TutorPendingEvent | null
@@ -104,7 +171,7 @@ export type TutorEventBody = {
   session_exercise_id?: string
   student_answer?: TutorAnswer
   source_message_id?: string
-  context?: { grade_level: number; series_code?: string | null }
+  context?: { grade_level: number; series_code?: string | null; lesson_code?: string | null }
 }
 export type TutorEventResponse =
   | { event: TutorSessionState['pending_event']; messages: TutorMessage[]; reply_mode: string; state_after: TutorSessionState }
@@ -114,7 +181,7 @@ export type TutorSessionCreateBody = {
   mode: TutorMode
   current_lesson_id?: string
   title?: string
-  tutor_config: { contract_version: 'week6.v1'; client_session_id: string; context?: { grade_level: number; series_code?: 'CD' | 'CTST' | 'KNTT' | null } }
+  tutor_config: { contract_version: 'week6.v1'; client_session_id: string; context?: { grade_level: number; series_code?: 'CD' | 'CTST' | 'KNTT' | null; lesson_code?: string | null } }
 }
 type LoginResult = { access_token: string; token_type: 'bearer'; expires_in: number; student: Student }
 
@@ -339,6 +406,16 @@ async function streamRequest(
 }
 
 export const api = {
+  profile: (signal?: AbortSignal) => request<StudentProfile>('/profile', { signal }),
+  saveProfile: (body: StudentProfile) => request<StudentProfile>('/profile', { method: 'PATCH', body: JSON.stringify(body) }),
+  learningProgress: (signal?: AbortSignal) => request<LearningProgressData>('/workbook/progress', { signal }),
+  workbook: (grade: string, series: string, code: string, signal?: AbortSignal) => request<WorkbookQuestion[]>(`/workbook/lessons/${encodeURIComponent(grade)}/${encodeURIComponent(series)}/${encodeURIComponent(code)}`, { signal }),
+  workbookEvent: (id: string, body: WorkbookEvent) => request<{ progress: WorkbookProgress; replayed: boolean }>(`/workbook/questions/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }),
+  workbookImage: (path: string) => `${API_BASE}${path.replace(/^\/api\/v1/, '')}`,
+  studyDocumentUrl: (grade: number, series: string, code: string) => `${API_BASE}/curriculum/${grade}/${encodeURIComponent(series)}/${encodeURIComponent(code)}/document`,
+  studyPageUrl: (grade: number, series: string, code: string, page: number) => `${API_BASE}/curriculum/${grade}/${encodeURIComponent(series)}/${encodeURIComponent(code)}/pages/${page}`,
+  curriculum: (grade: number, series: string, signal?: AbortSignal) => request<StudyLesson[]>(`/curriculum?grade_level=${grade}&series_code=${encodeURIComponent(series)}`, { signal }, false),
+  studyLesson: (grade: string, series: string, code: string, signal?: AbortSignal) => request<StudyDetail>(`/curriculum/${encodeURIComponent(grade)}/${encodeURIComponent(series)}/${encodeURIComponent(code)}`, { signal }, false),
   register: (name: string, email: string, password: string) => request<{ student: Student }>('/auth/register', {
     method: 'POST', body: JSON.stringify({ name, email, password }),
   }, false),

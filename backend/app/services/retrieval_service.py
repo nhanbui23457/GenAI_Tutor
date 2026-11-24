@@ -20,6 +20,10 @@ class RetrievalService:
     def retrieve(self, query: RetrievalQuery) -> RetrievalResult:
         query = RetrievalQuery.model_validate(query)
         allowed = self.corpus.allowed(query.grade_level, query.series_code)
+        if query.lesson_code is not None:
+            # Filter BEFORE ranking so other lessons cannot crowd out this lesson.
+            allowed = {cid: digest for cid, digest in allowed.items()
+                       if self.corpus._chunks[cid]['metadata']['lesson_code'] == query.lesson_code}
         response = dict(query=query.question, grade_level=query.grade_level,
                         series_code=query.series_code, items=[])
         if not allowed:

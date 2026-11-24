@@ -13,6 +13,7 @@ class RetrievalQuery(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     grade_level: int | None = Field(default=None, ge=3, le=5, strict=True)
     series_code: Literal["CD", "CTST", "KNTT"] | None = None
+    lesson_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9-]{1,40}$')
     limit: int = Field(default=5, ge=1, le=20, strict=True)
 
     @field_validator("question")
