@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api, ApiError, errorMessage } from '../lib/api'
+import { homeFor } from '../lib/routes'
 import RequireAuth from './RequireAuth'
 import { useAuth } from './useAuth'
 
-function AdminPermission({ children }: { children: ReactNode }) {
+function AdminPermission({ children, sampleData }: { children: ReactNode; sampleData: boolean }) {
   const { student } = useAuth()
   const { pathname } = useLocation()
   const [attempt, setAttempt] = useState(0)
@@ -27,14 +28,16 @@ function AdminPermission({ children }: { children: ReactNode }) {
   if (!eligible || (result?.key === key && !result.allowed && !result.error)) return (
     <div className="p-8 text-center">
       <p role="alert">Bạn không có quyền truy cập khu vực quản trị.</p>
-      <Link to="/ai-tutor" className="mt-4 inline-block font-bold text-[#2465DE]">Về trang học tập</Link>
+      <Link to={homeFor(student?.role === "admin" ? null : student)} className="mt-4 inline-block font-bold text-[#2465DE]">Về trang học tập</Link>
     </div>
   )
   if (result?.key !== key) return <p role="status" className="p-8 text-center">Đang kiểm tra quyền quản trị…</p>
   if (result.error) return <div className="p-8 text-center"><p role="alert">{result.error}</p><button onClick={() => setAttempt((value) => value + 1)} className="mt-4 font-bold text-[#2465DE]">Thử lại</button></div>
-  return <><p role="note" className="mx-4 mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Các trang quản lý hiện dùng dữ liệu mẫu. Thay đổi tại đây chưa được lưu vào cơ sở dữ liệu.</p>{children}</>
+  if (!sampleData) return children
+  return <><p role="note" className="mx-4 mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Trang này đang dùng dữ liệu mẫu. Thay đổi tại đây chưa được lưu vào cơ sở dữ liệu.</p>{children}</>
 }
 
-export default function RequireAdmin({ children }: { children: ReactNode }) {
-  return <RequireAuth><AdminPermission>{children}</AdminPermission></RequireAuth>
+/** sampleData: trang chưa có API, toàn bộ là dữ liệu mẫu → hiện dòng cảnh báo ở đầu trang. */
+export default function RequireAdmin({ children, sampleData = false }: { children: ReactNode; sampleData?: boolean }) {
+  return <RequireAuth><AdminPermission sampleData={sampleData}>{children}</AdminPermission></RequireAuth>
 }

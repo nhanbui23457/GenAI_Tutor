@@ -1,8 +1,9 @@
-
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { api, errorMessage, type LessonCatalogItem } from '../lib/api'
-import { useTutorSession } from '../lib/useTutorSession'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import LessonTutorChat, { type QuickReply } from '../components/ai/LessonTutorChat'
+import { paths } from '../lib/routes'
+import { lessonLabel, useLesson } from '../lib/useLesson'
+import { hasStoredTutorSession, useTutorSession } from '../lib/useTutorSession'
 
 function ComputerIllustration() {
   return (
@@ -109,63 +110,87 @@ const parts = [
   },
 ]
 
-function RobotIcon() {
-  return (
-    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
-      <span className="absolute left-0 top-5 h-7 w-2 rounded-full bg-[#83C9FF]" />
-      <span className="absolute right-0 top-5 h-7 w-2 rounded-full bg-[#83C9FF]" />
-      <div className="flex h-12 w-14 items-center justify-center rounded-2xl border-[4px] border-[#2465DE] bg-white">
-        <div className="flex h-8 w-10 items-center justify-center gap-2 rounded-xl bg-[#2465DE]">
-          <span className="h-2 w-2 rounded-full bg-white" />
-          <span className="h-2 w-2 rounded-full bg-white" />
-        </div>
-      </div>
-      <span className="absolute top-0 h-2.5 w-2.5 rounded-full bg-[#FFC957]" />
-      <span className="absolute bottom-0 h-2 w-5 rounded-full bg-[#83C9FF]" />
-    </div>
-  )
-}
-
 function LessonKnowledge() {
   const navigate = useNavigate()
+  const { lessonId } = useParams<{ lessonId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [catalog, setCatalog] = useState<LessonCatalogItem[]>([])
-  const [selectedLessonId, setSelectedLessonId] = useState(searchParams.get('lesson_id') ?? '')
-  const [catalogBusy, setCatalogBusy] = useState(true)
-  const [catalogError, setCatalogError] = useState('')
-  const [catalogAttempt, setCatalogAttempt] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    api.lessons(3, undefined, controller.signal).then((items) => {
-      if (controller.signal.aborted) return
-      const matches = items.filter((lesson) => /bộ phận|máy tính/i.test(`${lesson.title} ${lesson.topic_title}`))
-      setCatalog(matches)
-      const requested = searchParams.get('lesson_id')
-      if (requested && matches.some((lesson) => lesson.id === requested)) setSelectedLessonId(requested)
-      else if (matches.length === 1) setSelectedLessonId(matches[0].id)
-    }).catch((cause) => {
-      if (!controller.signal.aborted) setCatalogError(errorMessage(cause))
-    }).finally(() => {
-      if (!controller.signal.aborted) setCatalogBusy(false)
-    })
-    return () => controller.abort()
-  }, [catalogAttempt, searchParams])
-  const selectedLesson = useMemo(() => catalog.find((lesson) => lesson.id === selectedLessonId), [catalog, selectedLessonId])
-  const tutor = useTutorSession('lesson', selectedLesson?.id ?? '', selectedLesson?.title ?? 'Các bộ phận của máy tính', searchParams.get('session_id') ?? undefined)
+  const { lesson: selectedLesson, loading: lessonLoading, error: lessonError, notFound, retry: retryLesson } = useLesson(lessonId)
+  const isComputerParts = !!selectedLesson && /bộ phận|máy tính/i.test(`${selectedLesson.title} ${selectedLesson.topic_title}`)
+  const tutor = useTutorSession('lesson', selectedLesson?.id ?? '', selectedLesson?.title ?? 'Bài học', searchParams.get('session_id') ?? undefined)
   const learning = tutor.state?.mode === 'lesson' ? tutor.state.learning : null
   const hintLevel = learning?.hint_level ?? 0
-  const botMessage = [...tutor.messages].reverse().find((message) => message.role === 'assistant')?.content
-    ?? 'Hãy chọn bài học trong danh mục Backend để bắt đầu cùng Tí Bot nhé!'
+  const greeting = lessonLoading
+    ? 'Tí Bot đang chuẩn bị bài học…'
+    : `Chào em! Hôm nay mình cùng học “${selectedLesson?.title ?? 'bài mới'}” nhé. Em chọn một câu bên dưới để bắt đầu trò chuyện với Tí Bot!`
   const can = (action: Parameters<typeof tutor.act>[0]) => {
     const current = tutor.state
     return !!selectedLesson && !!current && current.context.lesson_id === selectedLesson.id && current.can_send && current.allowed_actions.includes(action) && !tutor.busy
   }
 
+  // Gợi ý theo từng bậc: quan sát → nghĩ thử → gợi mở (Backend chỉ mở bậc kế tiếp).
+  const hintStep = (['observe', 'reflect', 'deepen'] as const)[Math.min(hintLevel, 2)]
+  const quickReplies: QuickReply[] = [
+    { key: 'hint', icon: '👀', label: ['Gợi ý cho em quan sát', 'Cho em nghĩ thử', 'Gợi mở thêm nhé'][Math.min(hintLevel, 2)], disabled: hintLevel >= 3 || !can(hintStep), onSelect: () => tutor.act(hintStep) },
+    { key: 'explain', icon: '💡', label: isComputerParts ? 'Thiết bị ra là gì?' : 'Giải thích cho em', disabled: !can('explain_concept'), onSelect: () => tutor.act('explain_concept') },
+    { key: 'example', icon: '✨', label: 'Cho em ví dụ nhé', disabled: !can('give_example'), onSelect: () => tutor.act('give_example') },
+    ...(learning?.last_hint_message_id
+      ? [{ key: 'rephrase', icon: '🔁', label: 'Nói cách khác giúp em', disabled: !can('rephrase'), onSelect: () => tutor.act('rephrase', { source_message_id: learning.last_hint_message_id! }) }]
+      : []),
+    { key: 'recap', icon: '📝', label: 'Tóm tắt bài học', disabled: !can('recap'), onSelect: () => tutor.act('recap') },
+  ]
+
+  // Câu em tự gõ/nói: chế độ học bài không nhận chữ tự do, nên gửi qua phiên hỏi đáp
+  // (free_chat) riêng của bài này, đặt ngữ cảnh theo lớp. Phiên chỉ được tạo khi em gửi câu đầu.
+  const qaKey = `lesson-qa:${lessonId ?? ''}`
+  const [qaRequested, setQaRequested] = useState(false)
+  // Khung gia sư ẩn mặc định; kiến thức chiếm toàn bộ bề ngang.
+  const [chatOpen, setChatOpen] = useState(false)
+  const [, setQaTick] = useState(0)
+  const qaEnabled = !!selectedLesson && (qaRequested || hasStoredTutorSession('free_chat', qaKey))
+  const qa = useTutorSession('free_chat', qaKey, `Hỏi đáp: ${selectedLesson?.title ?? 'Bài học'}`, undefined, qaEnabled)
+  const pendingQuestion = useRef<{ text: string; resolve: (ok: boolean) => void } | null>(null)
+
+  useEffect(() => {
+    const pending = pendingQuestion.current
+    const state = qa.state
+    if (!pending) return
+    if (qa.error) { pendingQuestion.current = null; pending.resolve(false); return }
+    if (!state || state.mode !== 'free_chat' || !state.can_send || qa.busy || !selectedLesson) return
+    pendingQuestion.current = null
+    void (async () => {
+      if (!state.context_ready && state.allowed_actions.includes('set_context')) {
+        await qa.act('set_context', { context: { grade_level: selectedLesson.grade_level, series_code: selectedLesson.series_code } })
+      }
+      pending.resolve((await qa.act('chat', { content: pending.text })) === true)
+    })()
+  }, [qa, selectedLesson])
+
+  function askTutor(text: string) {
+    return new Promise<boolean>((resolve) => {
+      pendingQuestion.current = { text, resolve }
+      setQaRequested(true)
+      // Kích effect chạy lại khi phiên đã sẵn sàng từ trước.
+      setQaTick((value) => value + 1)
+    })
+  }
+
+  const chatMessages = useMemo(
+    () => [...tutor.messages, ...qa.messages].sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    [tutor.messages, qa.messages],
+  )
+
+  function readAloud(text: string) {
+    if (!('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'vi-VN'
+    window.speechSynthesis.speak(utterance)
+  }
+
   useEffect(() => {
     if (!tutor.state?.session_id || !selectedLesson) return
-    if (searchParams.get('session_id') === tutor.state.session_id && searchParams.get('lesson_id') === selectedLesson.id) return
+    if (searchParams.get('session_id') === tutor.state.session_id) return
     const next = new URLSearchParams(searchParams)
-    next.set('lesson_id', selectedLesson.id)
     next.set('session_id', tutor.state.session_id)
     setSearchParams(next, { replace: true })
   }, [searchParams, selectedLesson, setSearchParams, tutor.state?.session_id])
@@ -173,20 +198,42 @@ function LessonKnowledge() {
   useEffect(() => {
     const intent = learning?.navigation_intent
     if (intent?.kind === 'start_practice') {
-      navigate(`/lessons/computer-parts/exercises?lesson_id=${encodeURIComponent(intent.lesson_id)}`)
+      navigate(paths.practice(intent.lesson_id))
     }
   }, [learning?.navigation_intent, navigate])
+
+  // Xem lý thuyết xong thì sang trang luyện tập. Nếu Tí Bot đang hoạt động thì báo
+  // "sẵn sàng" trước (Backend tự chuyển trang qua navigation_intent); nếu không, vẫn chuyển.
+  async function goToPractice() {
+    if (!selectedLesson) return
+    const lessonPath = window.location.pathname
+    if (can('ready_for_practice')) await tutor.act('ready_for_practice')
+    if (window.location.pathname === lessonPath) navigate(paths.practice(selectedLesson.id))
+  }
+
+  const backTo = selectedLesson ? paths.topic(selectedLesson.grade_level, selectedLesson.topic_code, selectedLesson.series_code) : paths.home
+
+  if (notFound) {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-16 text-center">
+        <p className="text-5xl" aria-hidden="true">🔎</p>
+        <h1 className="mt-4 text-2xl font-black text-[#193456]">Không tìm thấy bài học</h1>
+        <p className="mt-2 text-[#5A7192]">Đường dẫn có thể đã cũ. Em hãy chọn lại bài trong danh sách nhé.</p>
+        <Link to={paths.home} className="mt-6 inline-block rounded-xl bg-[#2465DE] px-5 py-3 font-bold text-white hover:bg-[#1954C5]">Chọn lớp và bài học</Link>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 pb-8 pt-6 sm:px-8 lg:px-12">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => navigate(backTo)}
           className="flex min-h-[56px] items-center gap-3 rounded-2xl border border-[#D8E5F7] bg-white px-5 font-extrabold text-[#2465DE] transition hover:bg-[#EAF2FF]"
         >
           <span className="text-2xl" aria-hidden="true">←</span>
-          Bài học của em
+          Quay lại chủ đề
         </button>
 
         <div className="flex items-center gap-2 text-sm font-extrabold sm:gap-3 sm:text-base">
@@ -198,52 +245,58 @@ function LessonKnowledge() {
         </div>
       </div>
 
-      <header className="mb-5">
-        <h1 className="text-3xl font-black tracking-tight sm:text-[32px]">
-          Các bộ phận của máy tính
-        </h1>
-        <p className="mt-1 text-base font-semibold text-[#5A7192] sm:text-[18px]">
-          Cùng nhận biết 4 bộ phận quen thuộc trước khi làm bài nhé!
-        </p>
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-black tracking-tight sm:text-[32px]">
+            {selectedLesson ? lessonLabel(selectedLesson) : 'Đang tải bài học…'}
+          </h1>
+          <p className="mt-1 text-base font-semibold text-[#5A7192] sm:text-[18px]">
+            {isComputerParts ? 'Cùng nhận biết 4 bộ phận quen thuộc trước khi làm bài nhé!' : 'Cùng Tí Bot tìm hiểu bài học trước khi làm bài nhé!'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setChatOpen((open) => !open)}
+          aria-expanded={chatOpen}
+          className={`inline-flex min-h-[52px] shrink-0 items-center gap-2 rounded-2xl px-5 font-extrabold transition focus:outline-none focus:ring-2 focus:ring-[#2465DE] focus:ring-offset-2 ${
+            chatOpen
+              ? 'border border-[#D8E5F7] bg-white text-[#2465DE] hover:bg-[#EAF2FF]'
+              : 'bg-[#2465DE] text-white hover:bg-[#1954C5]'
+          }`}
+        >
+          <span aria-hidden="true">💬</span>
+          {chatOpen ? 'Ẩn khung gia sư' : 'Tìm hiểu thêm với gia sư'}
+        </button>
       </header>
 
-      <section className="mb-5 rounded-2xl border border-[#D8E5F7] bg-white p-4">
-        <label htmlFor="backend-lesson" className="block text-sm font-bold text-[#193456]">Bài học trong danh mục Backend (lớp 3)</label>
-        <select id="backend-lesson" value={selectedLessonId} onChange={(event) => {
-          const lessonId = event.target.value
-          setSelectedLessonId(lessonId)
-          const next = new URLSearchParams(searchParams)
-          if (lessonId) next.set('lesson_id', lessonId)
-          else next.delete('lesson_id')
-          next.delete('session_id')
-          setSearchParams(next, { replace: true })
-        }} disabled={catalogBusy || tutor.busy}
-          className="mt-2 w-full rounded-xl border border-[#D8E5F7] bg-white px-3 py-3 text-sm font-semibold text-[#193456] disabled:opacity-60">
-          <option value="">{catalogBusy ? 'Đang tải danh mục…' : 'Chọn bài học Tin học tương ứng'}</option>
-          {catalog.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title} · {lesson.series_name}</option>)}
-        </select>
-        <p className="mt-2 text-xs text-[#5A7192]">Backend sẽ kiểm tra UUID, môn Tin học và phạm vi lớp trước khi tạo phiên.</p>
-        {(catalogError || tutor.error) && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{catalogError || tutor.error}</p>}
-        {tutor.notice && <div role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800"><p>{tutor.notice}</p><button type="button" onClick={() => void tutor.retry()} className="mt-2 font-bold underline">Tiếp tục</button></div>}
-        {(catalogError || tutor.error) && <button type="button" onClick={() => catalogError ? setCatalogAttempt((attempt) => attempt + 1) : void tutor.retry()} className="mt-2 font-bold text-[#2465DE]">Thử lại</button>}
-      </section>
+      {(lessonError || tutor.error || qa.error || tutor.notice) && (
+        <section className="mb-5 space-y-2">
+          {(lessonError || tutor.error || qa.error) && (
+            <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+              {lessonError || tutor.error || qa.error}
+              <button type="button" onClick={() => lessonError ? retryLesson() : tutor.error ? void tutor.retry() : void qa.retry()} className="ml-3 underline">Thử lại</button>
+            </div>
+          )}
+          {tutor.notice && <div role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800"><p>{tutor.notice}</p><button type="button" onClick={() => void tutor.retry()} className="mt-2 font-bold underline">Tiếp tục</button></div>}
+        </section>
+      )}
 
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(350px,1fr)]">
-        <section className="rounded-[26px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-black sm:text-2xl">Em cùng khám phá</h2>
-            <button
-              type="button"
-              onClick={() => { if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(botMessage)) }}
-              className="flex min-h-[52px] items-center gap-2 rounded-2xl border border-[#D8E5F7] px-4 font-extrabold text-[#2465DE] transition hover:bg-[#EAF2FF]"
-            >
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
-                <path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Đọc to
-            </button>
-          </div>
+      <div className={`grid grid-cols-1 items-start gap-6 ${chatOpen ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(360px,1fr)]' : ''}`}>
+        {/* Kiến thức của bài học */}
+        <section className="min-w-0 rounded-[26px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:p-6">
+          <p className="mb-4 text-sm font-extrabold uppercase tracking-wider text-[#2465DE]">Kiến thức bài học</p>
 
+          {lessonLoading && <div className="h-[220px] animate-pulse rounded-[22px] bg-[#F1F5FC]" aria-busy="true" aria-label="Đang tải nội dung bài học" />}
+
+          {!lessonLoading && !isComputerParts && (
+            <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[22px] border border-dashed border-[#D8E5F7] bg-[#F7FAFF] px-6 py-10 text-center">
+              <p className="text-5xl" aria-hidden="true">📘</p>
+              <p className="mt-4 text-xl font-black text-[#193456]">Nội dung bài học chưa được cập nhật</p>
+              <p className="mt-2 max-w-md font-semibold text-[#5A7192]">Em có thể bấm “Tìm hiểu thêm với gia sư” để cùng Tí Bot tìm hiểu bài này nhé.</p>
+            </div>
+          )}
+
+          {!lessonLoading && isComputerParts && <>
           <div className="flex flex-col items-center gap-3 rounded-[22px] bg-[#EAF2FF] p-4 sm:flex-row sm:justify-around sm:px-6">
             <div className="flex h-[150px] w-full items-center justify-center sm:h-[165px] sm:w-[52%]">
               <ComputerIllustration />
@@ -258,7 +311,7 @@ function LessonKnowledge() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className={`mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 ${chatOpen ? '' : 'xl:grid-cols-4'}`}>
             {parts.map((part) => (
               <div
                 key={part.name}
@@ -278,89 +331,18 @@ function LessonKnowledge() {
               </div>
             ))}
           </div>
+          </>}
         </section>
 
-        <aside className="flex flex-col rounded-[26px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:p-6">
-          <div className="flex items-center gap-3">
-            <RobotIcon />
-            <div>
-              <h2 className="text-xl font-black sm:text-2xl">Tí Bot đồng hành</h2>
-              <p className="mt-1 flex items-center gap-2 font-bold text-[#218257]">
-                <span className="h-2 w-2 rounded-full bg-[#218257]" />
-                Cùng em học từng bước
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 rounded-[22px] bg-[#EAF2FF] p-4">
-            <p aria-live="polite" className="text-lg font-extrabold leading-7">{botMessage}</p>
-            <p className="mt-2 text-base font-semibold leading-6 text-[#5A7192]">
-              Em muốn tìm hiểu điều gì? Bấm một gợi ý bên dưới nào.
-            </p>
-          </div>
-
-          <div className="mt-4">
-            <h3 className="mb-3 flex items-center gap-2 font-black text-[#B96A00]">
-              <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
-                <path d="M9 18h6m-5 4h4m-2-20a7 7 0 0 0-4 12.7c.6.4 1 1 1 1.8h6c0-.8.4-1.4 1-1.8A7 7 0 0 0 12 2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Tí Bot gợi ý từng bước
-            </h3>
-
-            <div className="grid grid-cols-3 gap-2">
-              {([
-                ['Quan sát', 'observe', 1],
-                ['Nghĩ thử', 'reflect', 2],
-                ['Gợi mở', 'deepen', 3],
-              ] as const).map(([label, action, level]) => {
-                const active = hintLevel >= level
-
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => void tutor.act(action)}
-                    disabled={!can(action)}
-                    className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50 sm:text-base ${
-                      active
-                        ? 'bg-[#FFF3D5] text-[#B96A00]'
-                        : 'bg-[#F1F5FC] text-[#5A7192] hover:bg-[#EAF2FF]'
-                    }`}
-                  >
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${active ? 'bg-[#FFC957] text-[#8A4B00]' : 'bg-[#E1EAF7]'}`}>
-                      {level}
-                    </span>
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-2.5">
-            <button
-              type="button"
-              onClick={() => void tutor.act('explain_concept')}
-              disabled={!can('explain_concept')}
-              className="flex min-h-[58px] items-center justify-center gap-3 rounded-2xl bg-[#FFF5DC] px-3 font-extrabold text-[#B96A00] transition hover:bg-[#FFECC0] disabled:opacity-50"
-            >
-              <span className="text-xl">ⓘ</span>
-              Thiết bị ra là gì?
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void tutor.act('give_example')}
-              disabled={!can('give_example')}
-              className="flex min-h-[58px] items-center justify-center gap-3 rounded-2xl bg-[#FFF5DC] px-3 font-extrabold text-[#B96A00] transition hover:bg-[#FFECC0] disabled:opacity-50"
-            >
-              <span className="text-xl">✧</span>
-              Cho em ví dụ nhé
-            </button>
-            {learning?.last_hint_message_id && can('rephrase') && <button type="button" onClick={() => void tutor.act('rephrase', { source_message_id: learning.last_hint_message_id! })} className="flex min-h-[52px] items-center justify-center rounded-2xl border border-[#D8E5F7] px-3 font-bold text-[#2465DE]">Nói cách khác</button>}
-            {can('recap') && <button type="button" onClick={() => void tutor.act('recap')} className="flex min-h-[52px] items-center justify-center rounded-2xl border border-[#D8E5F7] px-3 font-bold text-[#2465DE]">Tóm tắt bài học</button>}
-          </div>
-        </aside>
+        {chatOpen && <LessonTutorChat
+          messages={chatMessages}
+          busy={tutor.busy || qa.busy}
+          greeting={greeting}
+          quickReplies={quickReplies}
+          onReadAloud={readAloud}
+          onSend={askTutor}
+          canSend={!!selectedLesson}
+        />}
       </div>
 
       <footer className="mt-5 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
@@ -383,8 +365,8 @@ function LessonKnowledge() {
 
           <button
             type="button"
-            onClick={() => void tutor.act('ready_for_practice')}
-            disabled={!can('ready_for_practice')}
+            onClick={() => void goToPractice()}
+            disabled={!selectedLesson || tutor.busy}
             className="flex min-h-[58px] items-center justify-center gap-3 rounded-2xl bg-[#2864E8] px-6 font-extrabold text-white transition hover:bg-[#1D50C4] disabled:opacity-50"
           >
             <span className="text-2xl">→</span>

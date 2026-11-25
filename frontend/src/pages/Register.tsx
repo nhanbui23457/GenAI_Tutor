@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import PasswordInput from '../components/ui/PasswordInput'
 import { api, errorMessage } from '../lib/api'
-import { isSupportedGrade, SUPPORTED_GRADES } from '../lib/grades'
 
 export default function Register() {
   const navigate = useNavigate()
+  const from = useLocation().state?.from
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [grade, setGrade] = useState('3')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
@@ -17,11 +17,6 @@ export default function Register() {
     e.preventDefault()
     if (submitting) return
     setError('')
-
-    if (!isSupportedGrade(grade)) {
-      setError('Vui lòng chọn lớp 3, lớp 4 hoặc lớp 5.')
-      return
-    }
 
     if (password.length < 8) {
       setError('Mật khẩu cần có ít nhất 8 ký tự.')
@@ -40,9 +35,7 @@ export default function Register() {
     setSubmitting(true)
     try {
       const { student } = await api.register(name.trim(), email.trim(), password)
-      // Grade is a device preference, not part of the Week 4 student schema.
-      try { localStorage.setItem(`genai-grade:${student.id}`, grade) } catch { /* Storage may be unavailable. */ }
-      navigate('/login', { replace: true, state: { email: student.email, registered: true } })
+      navigate('/login', { replace: true, state: { email: student.email, registered: true, from } })
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {
@@ -52,7 +45,7 @@ export default function Register() {
 
   return (
     <main className="flex min-h-[75vh] items-center justify-center bg-[#F3F7FE] px-4 py-10">
-      <section className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-[#D8E5F7] bg-white shadow-sm md:grid-cols-2">
+      <section className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-[#D8E5F7] bg-white shadow-sm md:grid-cols-[2fr_3fr]">
         <div className="flex flex-col justify-center bg-[#EAF2FF] p-8 sm:p-10">
           <div className="text-6xl">🚀</div>
           <p className="mt-6 font-extrabold uppercase tracking-wider text-[#2465DE]">Bắt đầu hành trình</p>
@@ -74,7 +67,8 @@ export default function Register() {
             </p>
           )}
 
-          <label className="mt-5 block">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block">
             <span className="mb-2 block text-sm font-bold text-[#193456]">Họ và tên</span>
             <input
               required
@@ -87,7 +81,7 @@ export default function Register() {
             />
           </label>
 
-          <label className="mt-4 block">
+          <label className="block">
             <span className="mb-2 block text-sm font-bold text-[#193456]">Email</span>
             <input
               required
@@ -101,48 +95,31 @@ export default function Register() {
             />
           </label>
 
-          <label className="mt-4 block">
-            <span className="mb-2 block text-sm font-bold text-[#193456]">Lớp</span>
-            <select
-              value={grade}
-              onChange={(e) => setGrade(e.target.value)}
-              className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 outline-none focus:border-[#2465DE]"
-            >
-              {SUPPORTED_GRADES.map((n) => (
-                <option key={n} value={n}>Lớp {n}</option>
-              ))}
-            </select>
-            <span className="mt-1 block text-xs text-[#5A7192]">Lựa chọn trên thiết bị này, chưa lưu vào hồ sơ máy chủ.</span>
-          </label>
-
-          <label className="mt-4 block">
+          <label className="block">
             <span className="mb-2 block text-sm font-bold text-[#193456]">Mật khẩu</span>
-            <input
+            <PasswordInput
               required
-              type="password"
               autoComplete="new-password"
               minLength={8}
               maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Ít nhất 8 ký tự"
-              className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 outline-none focus:border-[#2465DE]"
             />
           </label>
 
-          <label className="mt-4 block">
+          <label className="block">
             <span className="mb-2 block text-sm font-bold text-[#193456]">Xác nhận mật khẩu</span>
-            <input
+            <PasswordInput
               required
-              type="password"
               autoComplete="new-password"
               value={confirmPassword}
               maxLength={128}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu"
-              className="w-full rounded-xl border border-[#D8E5F7] px-4 py-3 outline-none focus:border-[#2465DE]"
             />
           </label>
+          </div>
 
           <button
             type="submit"
@@ -154,7 +131,7 @@ export default function Register() {
 
           <p className="mt-5 text-center text-sm text-[#5A7192]">
             Đã có tài khoản?{' '}
-            <Link to="/login" className="font-extrabold text-[#2465DE] hover:underline">
+            <Link to="/login" state={from ? { from } : undefined} className="font-extrabold text-[#2465DE] hover:underline">
               Đăng nhập
             </Link>
           </p>

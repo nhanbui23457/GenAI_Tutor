@@ -1,277 +1,158 @@
-import { useMemo, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { isSupportedGrade } from '../lib/grades'
-
-type Topic = {
-  id: string
-  title: string
-  description: string
-  icon: string
-  theme: string
-  lessonCount: number
-  route?: string
-}
-
-const topicsByGrade: Record<number, Topic[]> = {
-  3: [
-    {
-      id: 'files-folders',
-      title: 'Thư mục và tệp',
-      description: 'Nhận biết và quản lý tệp, thư mục.',
-      icon: '📁',
-      theme: 'bg-[#FFF5DC]',
-      lessonCount: 4,
-    },
-    {
-      id: 'internet',
-      title: 'Khám phá Internet',
-      description: 'Tìm hiểu Internet và cách tìm kiếm thông tin.',
-      icon: '🌐',
-      theme: 'bg-[#EAF2FF]',
-      lessonCount: 3,
-    },
-    {
-      id: 'text-editing',
-      title: 'Soạn thảo văn bản',
-      description: 'Làm quen với việc tạo và chỉnh sửa văn bản.',
-      icon: '📝',
-      theme: 'bg-[#F0ECFC]',
-      lessonCount: 4,
-    },
-    {
-      id: 'digital-safety',
-      title: 'An toàn trên môi trường số',
-      description: 'Học cách bảo vệ thông tin khi trực tuyến.',
-      icon: '🛡️',
-      theme: 'bg-[#E7F5ED]',
-      lessonCount: 3,
-    },
-  ],
-  4: [
-    {
-      id: 'presentation',
-      title: 'Tạo bài trình chiếu',
-      description: 'Sắp xếp nội dung và hình ảnh trong bài trình chiếu.',
-      icon: '📊',
-      theme: 'bg-[#F0ECFC]',
-      lessonCount: 4,
-    },
-    {
-      id: 'documents',
-      title: 'Soạn thảo văn bản',
-      description: 'Định dạng văn bản rõ ràng, dễ đọc.',
-      icon: '📝',
-      theme: 'bg-[#EAF2FF]',
-      lessonCount: 4,
-    },
-    {
-      id: 'search-information',
-      title: 'Tìm kiếm thông tin',
-      description: 'Tìm thông tin phục vụ học tập.',
-      icon: '🔎',
-      theme: 'bg-[#FFF5DC]',
-      lessonCount: 3,
-    },
-  ],
-  5: [
-    {
-      id: 'algorithm',
-      title: 'Làm quen với lập trình',
-      description: 'Tìm hiểu trình tự và cách giải quyết vấn đề.',
-      icon: '🧑‍💻',
-      theme: 'bg-[#F0ECFC]',
-      lessonCount: 5,
-    },
-    {
-      id: 'digital-project',
-      title: 'Tạo sản phẩm số',
-      description: 'Kết hợp văn bản và hình ảnh để trình bày ý tưởng.',
-      icon: '🎨',
-      theme: 'bg-[#EAF2FF]',
-      lessonCount: 4,
-    },
-    {
-      id: 'online-safety',
-      title: 'Văn hóa và an toàn số',
-      description: 'Sử dụng công nghệ an toàn và có trách nhiệm.',
-      icon: '🛡️',
-      theme: 'bg-[#E7F5ED]',
-      lessonCount: 3,
-    },
-  ],
-}
+import { useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import { isSupportedGrade, saveGrade } from '../lib/grades'
+import { paths } from '../lib/routes'
+import { groupTopics, TOPIC_THEMES, useGradeLessons } from '../lib/useGradeLessons'
 
 export default function LessonList() {
-  const navigate = useNavigate()
   const { grade: gradeParam } = useParams<{ grade: string }>()
-
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { student } = useAuth()
+  const valid = isSupportedGrade(gradeParam)
   const grade = Number(gradeParam)
   const [search, setSearch] = useState('')
+  const { lessons, seriesList, loading, error, retry } = useGradeLessons(grade, valid)
 
-  const topics = topicsByGrade[grade]
+  // Mở một lớp cũng là chọn lớp đó: lần sau "Bài học của em" đưa thẳng về đây.
+  useEffect(() => {
+    if (valid) saveGrade(student?.id, gradeParam)
+  }, [gradeParam, student?.id, valid])
 
-  const filteredTopics = useMemo(() => {
-    if (!topics) return []
+  const requestedSeries = searchParams.get('series')
+  const series = seriesList.find((item) => item.code === requestedSeries)?.code ?? seriesList[0]?.code
 
+  const topics = useMemo(() => {
     const keyword = search.trim().toLocaleLowerCase('vi')
+    return groupTopics(lessons.filter((lesson) => lesson.series_code === series)).filter((topic) => !keyword
+      || topic.title.toLocaleLowerCase('vi').includes(keyword)
+      || topic.lessons.some((lesson) => lesson.title.toLocaleLowerCase('vi').includes(keyword)))
+  }, [lessons, series, search])
 
-    return topics.filter((topic) =>
-      topic.title.toLocaleLowerCase('vi').includes(keyword),
-    )
-  }, [topics, search])
-
-  if (!isSupportedGrade(gradeParam) || !topics) return <Navigate to="/" replace />
+  if (!valid) return <Navigate to={paths.home} replace />
 
   return (
     <div className="w-full px-4 pb-10 pt-7 sm:px-7 lg:px-10 xl:px-12">
-      {/* Quay lại chọn lớp */}
-      <button
-        type="button"
-        onClick={() => navigate('/')}
-        className="mb-5 inline-flex items-center gap-2 rounded-xl px-3 py-2 font-bold text-[#2465DE] transition hover:bg-[#EAF2FF]"
-      >
-        <span aria-hidden="true">←</span>
-        Chọn lớp khác
-      </button>
-
-      {/* Lời chào và tiêu đề */}
       <section className="flex min-h-[130px] items-center justify-between gap-4 rounded-[26px] bg-[#EAF2FF] px-5 py-5 sm:px-7">
         <div>
           <p className="mb-2 text-sm font-extrabold uppercase tracking-wider text-[#2465DE]">
-            GenAI Tutor · Tin học tiểu học
+            Tin học lớp {grade}
           </p>
-
           <h1 className="text-2xl font-black leading-tight tracking-tight text-[#193456] sm:text-[32px]">
-            Chủ đề Tin học lớp {grade}
+            Hôm nay em muốn học gì?
           </h1>
-
           <p className="mt-2 text-base font-semibold text-[#5A7192] sm:text-xl">
-            Cùng Tí Bot khám phá các bài học nhé!
+            Tí Bot sẽ cùng em học từng bước nhé!
           </p>
         </div>
-
         <div className="hidden shrink-0 items-center gap-4 md:flex">
           <div className="rounded-2xl bg-white px-4 py-3 text-[17px] font-extrabold leading-7 text-[#2465DE]">
             Học điều mới,
             <br />
             khám phá mỗi ngày!
           </div>
-
-          <div className="flex h-[88px] w-[88px] items-center justify-center rounded-3xl bg-white text-5xl">
-            🤖
-          </div>
+          <div className="flex h-[88px] w-[88px] items-center justify-center rounded-3xl bg-white text-5xl">🤖</div>
         </div>
       </section>
 
-      {/* Danh sách chủ đề */}
       <section className="mt-7">
-        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="text-[25px] font-black tracking-tight text-[#193456] sm:text-[28px]">
-              Các chủ đề của em
-            </h2>
-
-            <p className="mt-1 font-semibold text-[#5A7192]">
-              Mỗi chủ đề có những bài học thú vị đang chờ em.
-            </p>
+            <h2 className="text-[25px] font-black tracking-tight text-[#193456] sm:text-[28px]">Các chủ đề của em</h2>
+            <p className="mt-1 font-semibold text-[#5A7192]">Mỗi chủ đề có những bài học thú vị đang chờ em.</p>
           </div>
-
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Tìm chủ đề..."
-            aria-label="Tìm chủ đề"
-            className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 font-medium text-[#193456] outline-none transition placeholder:text-[#91A3BD] focus:border-[#2465DE] focus:ring-2 focus:ring-[#2465DE]/20 sm:w-[300px]"
-          />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            {seriesList.length > 1 && (
+              <div role="tablist" aria-label="Bộ sách" className="flex rounded-xl border border-[#D8E5F7] bg-white p-1">
+                {seriesList.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    role="tab"
+                    aria-selected={item.code === series}
+                    onClick={() => setSearchParams({ series: item.code }, { replace: true })}
+                    className={`rounded-lg px-3 py-2 text-sm font-extrabold transition ${item.code === series ? 'bg-[#2465DE] text-white' : 'text-[#5A7192] hover:bg-[#EAF2FF]'}`}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Tìm chủ đề hoặc bài học..."
+              aria-label="Tìm chủ đề hoặc bài học"
+              className="w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 font-medium text-[#193456] outline-none transition placeholder:text-[#91A3BD] focus:border-[#2465DE] focus:ring-2 focus:ring-[#2465DE]/20 sm:w-[280px]"
+            />
+          </div>
         </div>
 
-        {filteredTopics.length === 0 ? (
+        {loading && (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Đang tải chủ đề">
+            {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-[190px] animate-pulse rounded-[24px] bg-white" />)}
+          </div>
+        )}
+
+        {error && (
+          <div role="alert" className="rounded-2xl bg-red-50 p-5 text-sm font-semibold text-red-800">
+            {error}
+            <button type="button" onClick={retry} className="ml-3 underline">Thử lại</button>
+          </div>
+        )}
+
+        {!loading && !error && lessons.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[#D8E5F7] bg-white px-5 py-12 text-center">
-            <div className="text-4xl">🔎</div>
+            <div className="text-4xl" aria-hidden="true">📚</div>
+            <p className="mt-3 font-bold text-[#193456]">Lớp {grade} chưa có bài học trên hệ thống.</p>
+            <p className="mt-1 text-sm text-[#5A7192]">Em hãy chọn lớp khác hoặc quay lại sau nhé.</p>
+          </div>
+        )}
 
-            <p className="mt-3 font-bold text-[#193456]">
-              Không tìm thấy chủ đề phù hợp.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              className="mt-3 rounded-lg px-3 py-2 font-bold text-[#2465DE] transition hover:bg-[#EAF2FF]"
-            >
+        {!loading && lessons.length > 0 && topics.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-[#D8E5F7] bg-white px-5 py-12 text-center">
+            <div className="text-4xl" aria-hidden="true">🔎</div>
+            <p className="mt-3 font-bold text-[#193456]">Không tìm thấy chủ đề hoặc bài học phù hợp.</p>
+            <button type="button" onClick={() => setSearch('')} className="mt-3 rounded-lg px-3 py-2 font-bold text-[#2465DE] transition hover:bg-[#EAF2FF]">
               Xóa từ khóa tìm kiếm
             </button>
           </div>
-        ) : (
+        )}
+
+        {topics.length > 0 && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredTopics.map((topic) => (
-              <button
-                key={topic.id}
-                type="button"
-                onClick={() => {
-                  if (topic.route) {
-                    navigate(topic.route)
-                  } else {
-                    navigate(`/lessons/${grade}/topics/${topic.id}`)
-                  }
-                }}
-                className="group flex min-h-[190px] items-center gap-5 rounded-[24px] border border-[#D8E5F7] bg-white p-5 text-left shadow-[0_5px_15px_rgba(30,65,115,0.05)] transition duration-200 hover:-translate-y-1 hover:border-[#2465DE] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2465DE] focus:ring-offset-2 sm:p-6"
-              >
-                <div
-                  className={`flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl text-5xl ${topic.theme}`}
+            {topics.map((topic, index) => {
+              const look = TOPIC_THEMES[index % TOPIC_THEMES.length]
+              return (
+                <article
+                  key={`${topic.seriesCode}:${topic.code}`}
+                  className="flex flex-col rounded-[24px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_15px_rgba(30,65,115,0.05)] sm:p-6"
                 >
-                  {topic.icon}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-2xl font-black leading-tight text-[#193456]">
-                    {topic.title}
-                  </h3>
-
-                  <p className="mt-2 text-sm font-semibold leading-6 text-[#5A7192] sm:text-base">
-                    {topic.description}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-extrabold text-[#5A7192]">
-                      {topic.lessonCount} bài học
-                    </span>
-
-                    <span className="inline-flex items-center gap-2 text-sm font-extrabold text-[#2465DE]">
-                      Khám phá
-                      <span
-                        aria-hidden="true"
-                        className="transition-transform group-hover:translate-x-1"
-                      >
-                        →
-                      </span>
-                    </span>
+                  <div className="flex flex-1 items-center gap-5">
+                    <div className={`flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl text-5xl ${look.theme}`} aria-hidden="true">
+                      {look.icon}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-2xl font-black leading-tight text-[#193456]">{topic.title}</h3>
+                      <p className="mt-2 text-sm font-extrabold text-[#5A7192]">{topic.lessons.length} bài học</p>
+                    </div>
                   </div>
-                </div>
-              </button>
-            ))}
+                  <Link
+                    to={paths.topic(grade, topic.code, seriesList.length > 1 ? topic.seriesCode : null)}
+                    className="mt-5 block rounded-xl bg-[#2465DE] px-5 py-3 text-center font-extrabold text-white transition hover:bg-[#1954C5] focus:outline-none focus:ring-2 focus:ring-[#2465DE] focus:ring-offset-2"
+                  >
+                    Xem các bài học trong chủ đề
+                  </Link>
+                </article>
+              )
+            })}
           </div>
         )}
       </section>
 
-      {/* Lời nhắn cuối trang */}
       <footer className="mt-7 flex items-center justify-center gap-2.5 text-center text-sm font-bold text-[#5A7192] sm:text-base">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="h-6 w-6 shrink-0 text-[#2465DE]"
-          aria-hidden="true"
-        >
-          <path
-            d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.4 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </svg>
-
-        <span>
-          Không cần vội. Tí Bot luôn ở đây để giúp em từng bước.
-        </span>
+        <span aria-hidden="true">💙</span>
+        <span>Không cần vội. Tí Bot luôn ở đây để giúp em từng bước.</span>
       </footer>
     </div>
   )

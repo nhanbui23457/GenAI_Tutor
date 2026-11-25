@@ -39,6 +39,11 @@ function readStored(key: string): StoredSession | null {
   }
 }
 
+/** Đã có phiên lưu trên trình duyệt cho khóa này chưa (để mở lại mà không tạo phiên mới). */
+export function hasStoredTutorSession(mode: TutorMode, lessonId: string) {
+  return readStored(keyFor(mode, lessonId))?.sessionId != null
+}
+
 function saveStored(key: string, value: StoredSession) {
   try {
     sessionStorage.setItem(key, JSON.stringify(value))

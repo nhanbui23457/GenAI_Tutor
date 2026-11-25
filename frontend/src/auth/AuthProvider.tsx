@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, ApiError, AUTH_EXPIRED_EVENT, errorMessage, expireLogin, tokenStore, type Student } from '../lib/api'
+import { readDisplayName, saveDisplayName } from '../lib/displayName'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
@@ -73,5 +74,18 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setAttempt((value) => value + 1)
   }
 
-  return <AuthContext.Provider value={{ student, loading, error, expired, login, logout, retry }}>{children}</AuthContext.Provider>
+  // Tên em tự đặt (lưu trên thiết bị) thay cho tên trong tài khoản ở mọi nơi hiển thị.
+  const [nameVersion, setNameVersion] = useState(0)
+  const shown = useMemo(() => {
+    if (!student) return null
+    const custom = nameVersion >= 0 ? readDisplayName(student.id) : ''
+    return custom ? { ...student, name: custom } : student
+  }, [student, nameVersion])
+  const setDisplayName = useCallback((name: string) => {
+    if (!student) return
+    saveDisplayName(student.id, name)
+    setNameVersion((value) => value + 1)
+  }, [student])
+
+  return <AuthContext.Provider value={{ student: shown, loading, error, expired, login, logout, retry, setDisplayName, accountName: student?.name ?? '' }}>{children}</AuthContext.Provider>
 }

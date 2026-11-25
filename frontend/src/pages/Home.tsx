@@ -1,32 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { GRADE_OPTIONS, readSavedGrade } from '../lib/grades'
+import { paths } from '../lib/routes'
 
-const grades = [
-  {
-    id: 3,
-    title: 'Lớp 3',
-    description: 'Rèn luyện kỹ năng tin học',
-    icon: '💻',
-    color: 'bg-[#FFF5DC]',
-    accent: 'text-[#B56A00]',
-  },
-  {
-    id: 4,
-    title: 'Lớp 4',
-    description: 'Tư duy và sáng tạo',
-    icon: '🚀',
-    color: 'bg-[#E7F5ED]',
-    accent: 'text-[#218257]',
-  },
-  {
-    id: 5,
-    title: 'Lớp 5',
-    description: 'Sẵn sàng chinh phục thử thách',
-    icon: '🏆',
-    color: 'bg-[#FDECF0]',
-    accent: 'text-[#C23D68]',
-  },
-]
 
 function RobotMascot() {
   return (
@@ -118,6 +94,7 @@ function RobotMascot() {
 export default function Home() {
   const navigate = useNavigate()
   const { student } = useAuth()
+  const savedGrade = readSavedGrade(student?.id)
 
   return (
     <div className="w-full px-4 pb-10 pt-7 sm:px-7 lg:px-10 xl:px-12">
@@ -150,52 +127,62 @@ export default function Home() {
 
       {/* Danh sách lớp */}
       <section className="mt-7">
-        <div className="mb-5">
-          <h2 className="text-[25px] font-black tracking-tight text-[#193456] sm:text-[28px]">
-            Chọn lớp học
-          </h2>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-[25px] font-black tracking-tight text-[#193456] sm:text-[28px]">
+              Chọn lớp học
+            </h2>
 
-          <p className="mt-1 font-semibold text-[#5A7192]">
-            Mỗi lớp có những chủ đề thú vị đang chờ em.
-          </p>
+            <p className="mt-1 font-semibold text-[#5A7192]">
+              Mỗi lớp có những chủ đề thú vị đang chờ em.
+            </p>
+          </div>
+
+          {savedGrade && (
+            <button
+              type="button"
+              onClick={() => navigate(paths.grade(savedGrade))}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2465DE] px-6 py-3.5 font-extrabold text-white transition hover:bg-[#1954C5] focus:outline-none focus:ring-2 focus:ring-[#2465DE] focus:ring-offset-2"
+            >
+              Tiếp tục bài học
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {grades.map((grade) => (
-            <button
+          {GRADE_OPTIONS.map((grade) => (
+            <article
               key={grade.id}
-              type="button"
-              onClick={() => navigate(`/lessons/${grade.id}`)}
-              className="group flex min-h-[190px] items-center gap-5 rounded-[24px] border border-[#D8E5F7] bg-white p-5 text-left shadow-[0_5px_15px_rgba(30,65,115,0.05)] transition duration-200 hover:-translate-y-1 hover:border-[#2465DE] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2465DE] focus:ring-offset-2 sm:p-6"
+              className="flex flex-col rounded-[24px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_15px_rgba(30,65,115,0.05)] sm:p-6"
             >
-              <div
-                className={`flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl text-5xl ${grade.color}`}
-              >
-                {grade.icon}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="text-2xl font-black text-[#193456]">
-                  {grade.title}
-                </h3>
-
-                <p className="mt-2 text-sm font-semibold leading-6 text-[#5A7192] sm:text-base">
-                  {grade.description}
-                </p>
-
-                <span
-                  className={`mt-4 inline-flex items-center gap-2 text-sm font-extrabold ${grade.accent}`}
+              <div className="flex flex-1 items-center gap-5">
+                <div
+                  className={`flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl text-5xl ${grade.color}`}
+                  aria-hidden="true"
                 >
-                  Xem chủ đề
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </span>
+                  {grade.icon}
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="text-2xl font-black text-[#193456]">
+                    {grade.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm font-semibold leading-6 text-[#5A7192] sm:text-base">
+                    {grade.description}
+                  </p>
+                </div>
               </div>
-            </button>
+
+              <button
+                type="button"
+                onClick={() => navigate(paths.grade(grade.id))}
+                className="mt-5 rounded-xl bg-[#2465DE] px-5 py-3 text-center font-extrabold text-white transition hover:bg-[#1954C5] focus:outline-none focus:ring-2 focus:ring-[#2465DE] focus:ring-offset-2"
+              >
+                Xem chủ đề
+              </button>
+            </article>
           ))}
         </div>
       </section>

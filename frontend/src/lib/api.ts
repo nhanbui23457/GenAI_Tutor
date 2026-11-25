@@ -28,6 +28,16 @@ export type Message = {
 }
 
 export type Page<T> = { items: T[]; next_cursor: string | null }
+/** Đơn vị kiến thức gắn với một bài (GET /lessons/{id}/knowledge-units). */
+export type KnowledgeUnit = {
+  id: string
+  code: string
+  title: string
+  learning_objective: string
+  scope: string
+  notes: string | null
+}
+
 export type LessonCatalogItem = {
   id: string
   code: string
@@ -358,11 +368,14 @@ export const api = {
   ),
   streamMessage: streamRequest,
   closeSession: (id: string) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) }),
+  // The lesson catalog is public, so guests can browse topics before logging in.
   lessons: (gradeLevel: number, seriesCode?: string, signal?: AbortSignal) => {
     const query = new URLSearchParams({ grade_level: String(gradeLevel) })
     if (seriesCode) query.set('series_code', seriesCode)
-    return request<LessonCatalogItem[]>(`/lessons?${query}`, { signal })
+    return request<LessonCatalogItem[]>(`/lessons?${query}`, { signal }, false)
   },
+  lesson: (id: string, signal?: AbortSignal) => request<LessonCatalogItem>(`/lessons/${encodeURIComponent(id)}`, { signal }, false),
+  knowledgeUnits: (id: string, signal?: AbortSignal) => request<KnowledgeUnit[]>(`/lessons/${encodeURIComponent(id)}/knowledge-units`, { signal }, false),
   createTutorSession: (body: TutorSessionCreateBody) => request<TutorSessionState>('/week6/sessions', { method: 'POST', body: JSON.stringify(body) }),
   getTutorState: (id: string, signal?: AbortSignal) => request<TutorSessionState>(`/week6/sessions/${encodeURIComponent(id)}`, { signal }),
   sendTutorEvent: (id: string, body: TutorEventBody) => request<TutorEventResponse>(`/week6/sessions/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }),

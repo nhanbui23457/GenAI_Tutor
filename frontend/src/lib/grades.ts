@@ -31,3 +31,15 @@ export function readSavedGrade(studentId: string | undefined) {
   }
   return ''
 }
+
+export function saveGrade(studentId: string | undefined, grade: string) {
+  if (!studentId || !isSupportedGrade(grade)) return
+  try { localStorage.setItem(`${GRADE_KEY_PREFIX}${studentId}`, grade) } catch { /* Keep working without storage. */ }
+}
+
+/** Thẻ lớp học dùng chung cho trang chủ và popup chọn lớp. */
+export const GRADE_OPTIONS = [
+  { id: 3, title: 'Lớp 3', description: 'Rèn luyện kỹ năng tin học', icon: '💻', color: 'bg-[#FFF5DC]' },
+  { id: 4, title: 'Lớp 4', description: 'Tư duy và sáng tạo', icon: '🚀', color: 'bg-[#E7F5ED]' },
+  { id: 5, title: 'Lớp 5', description: 'Sẵn sàng chinh phục thử thách', icon: '🏆', color: 'bg-[#FDECF0]' },
+] as const
