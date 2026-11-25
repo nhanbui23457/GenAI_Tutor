@@ -41,8 +41,13 @@ def create_provider(settings=None, *, client_factory=None, curriculum_modes=Fals
         settings = get_settings()
     if settings.tutor_provider == 'fake':
         return FakeGeminiProvider()
+    if settings.tutor_provider == 'freellmapi':
+        from .freellm_provider import FreeLLMProvider
+        return FreeLLMProvider(base_url=settings.freellm_base_url,
+            api_key=settings.freellm_api_key, model=settings.freellm_model,
+            client_factory=client_factory, curriculum_modes=curriculum_modes)
     if settings.tutor_provider != 'gemini':
-        raise ValueError('TUTOR_PROVIDER must be fake or gemini')
+        raise ValueError('TUTOR_PROVIDER must be fake, gemini or freellmapi')
     return GeminiProvider(api_key=settings.gemini_api_key, model=settings.gemini_model,
                           client_factory=client_factory, curriculum_modes=curriculum_modes)
 

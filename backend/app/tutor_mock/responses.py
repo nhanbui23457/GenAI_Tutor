@@ -39,7 +39,7 @@ class PracticeMetadata(CommonMetadata):
 
 class TutorContent(DTO):
     contract_version: Literal['week6.v1'] = 'week6.v1'
-    generator: Literal['mock', 'gemini', 'backend']
+    generator: Literal['mock', 'gemini', 'freellmapi', 'backend']
     status: Literal['success', 'fallback', 'out_of_scope']
     reason_code: str | None
     mode: Mode
@@ -61,7 +61,7 @@ class MockMessage(DTO):
 
 class TerminalResult(DTO):
     messages: list[MockMessage]
-    reply_mode: Literal['none', 'mock', 'gemini', 'fallback']
+    reply_mode: Literal['none', 'mock', 'gemini', 'freellmapi', 'fallback']
     state_after: TutorStateView
 
 

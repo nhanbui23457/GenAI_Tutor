@@ -69,6 +69,20 @@ class MessageCreate(BaseModel):
     content: Annotated[str, AfterValidator(database_text)] = Field(min_length=1, max_length=4000)
 
 
+class MessageSource(BaseModel):
+    chunk_id: str
+    title: str | None
+    series_code: str
+    page_start: int | None
+    page_end: int | None
+
+
+class MessageAttribution(BaseModel):
+    # A narrow public projection, never the full stored event metadata.
+    generator: Literal['mock', 'backend', 'gemini', 'freellmapi']
+    source_refs: list[MessageSource] = Field(max_length=5)
+
+
 class MessageView(BaseModel):
     id: UUID
     session_id: UUID
@@ -76,6 +90,7 @@ class MessageView(BaseModel):
     content: str
     created_at: datetime
     is_demo: bool
+    tutor: MessageAttribution | None = None
 
 
 class MessageResult(BaseModel):

@@ -173,7 +173,8 @@ class ContextBuilder:
             return ContextResult(base, 'out_of_scope' if scope == 'out_of_scope' else 'insufficient_context', forbidden)
         try:
             result = self.retriever.retrieve(RetrievalQuery(question=query,
-                grade_level=state.context.grade_level, series_code=state.context.series_code, limit=5))
+                grade_level=state.context.grade_level, series_code=state.context.series_code,
+                lesson_code=state.context.lesson_code, limit=5))
             result = RetrievalResult.model_validate(result)
         except Exception as exc:
             code = getattr(exc, 'code', None)

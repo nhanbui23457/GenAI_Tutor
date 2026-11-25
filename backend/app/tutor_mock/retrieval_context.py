@@ -39,6 +39,10 @@ class _ScopedRetrieval:
         service = self.factory()
         corpus = service.corpus
         self.safe_hashes = dict(corpus.allowed(query.grade_level, query.series_code))
+        # RetrievalService filters lesson metadata BEFORE vector ranking. Expand
+        # only the returned candidates below, where canonical identity, lesson and
+        # content type are checked again. Opening every bundle in the book here
+        # needlessly hashes images and expands linked context for unrelated lessons.
         empty = RetrievalResult(status='no_match', query=query.question,
             grade_level=query.grade_level, series_code=query.series_code, items=[])
         if not self.safe_hashes:
@@ -60,6 +64,9 @@ class _ScopedRetrieval:
                 continue
             if any(part.content_type.casefold() not in {'theory', 'summary'}
                    for part in [item, *item.context]):
+                continue
+            if query.lesson_code is not None and any(
+                    part.metadata.get('lesson_code') != query.lesson_code for part in [item, *item.context]):
                 continue
             items.append(item)
         return result.model_copy(update={'status': 'ok' if items else 'no_match', 'items': items})

@@ -83,7 +83,7 @@ def test_valid_source_preserves_exact_scope_and_only_public_evidence(grade, seri
     result = build(service, current)
     assert result.reason is None
     assert service.queries[0].model_dump() == dict(question='Explain this knowledge.',
-        grade_level=grade, series_code=series, limit=5)
+        grade_level=grade, series_code=series, lesson_code=None, limit=5)
     assert result.provider_input.scope == current.context
     assert result.provider_input.scope.lesson_id is None
     assert [e.chunk_id for e in result.provider_input.knowledge] == ['k1']
@@ -92,6 +92,47 @@ def test_valid_source_preserves_exact_scope_and_only_public_evidence(grade, seri
     assert 'PRIVATE_' not in result.provider_input.model_dump_json()
     assert 'PRIVATE_' not in result.source_refs[0].model_dump_json()
     assert 'fixture-ku-101' not in result.provider_input.model_dump_json()
+
+
+def test_selected_textbook_lesson_cannot_receive_other_lessons_or_private_bundles():
+    from app.tutor_mock.schemas import ContextSelection
+    from pydantic import ValidationError
+    selected = theory()
+    selected['metadata']['lesson_code'] = 'A1-B1'
+    other = theory(chunk_id='k2')
+    other['metadata']['lesson_code'] = 'A2-B1'
+    private = theory(chunk_id='k3', content_type='solution')
+    private['metadata']['lesson_code'] = 'A1-B1'
+    service = ServiceDouble([selected, other, private])
+    current = free_state()
+    current.context = current.context.model_copy(update={'lesson_code': 'A1-B1'})
+    result = build(service, current)
+    assert result.reason is None and [e.chunk_id for e in result.provider_input.knowledge] == ['k1']
+    assert service.queries[0].lesson_code == 'A1-B1'
+    current.context = current.context.model_copy(update={'lesson_code': 'A3-B1'})
+    assert build(service, current).reason == 'insufficient_context'
+    for grade, series, code in [(3, 'CD', 'not-a-lesson'), (4, 'KNTT', 'A1-B1')]:
+        with pytest.raises(ValidationError):
+            ContextSelection(grade_level=grade, series_code=series, lesson_code=code)
+
+
+def test_selected_lesson_does_not_open_unreturned_visual_bundles():
+    selected = theory()
+    selected['metadata']['lesson_code'] = 'A1-B1'
+    unrelated = theory(chunk_id='k2', requires_visual_context=True)
+    unrelated['metadata']['lesson_code'] = 'A2-B1'
+    service = ServiceDouble([selected, unrelated], items=[selected])
+    original = service.corpus.bundle
+    def bundle(cid):
+        if cid == 'k2':
+            raise AssertionError('Unreturned visual evidence must not be loaded')
+        return original(cid)
+    service.corpus.bundle = bundle
+    current = free_state()
+    current.context = current.context.model_copy(update={'lesson_code': 'A1-B1'})
+    result = build(service, current)
+    assert result.reason is None
+    assert [e.chunk_id for e in result.provider_input.knowledge] == ['k1']
 
 
 @pytest.mark.parametrize('case', ['no_match', 'unapproved', 'grade', 'series', 'response_scope',

@@ -78,7 +78,7 @@ class ProviderFailure(Exception):
 @dataclass(frozen=True)
 class Generation:
     output: ProviderOutput
-    generator: Literal['mock', 'gemini', 'backend']
+    generator: Literal['mock', 'gemini', 'freellmapi', 'backend']
     reason: str | None
     delivered: bool
 
@@ -160,7 +160,8 @@ def generate(provider: Provider, context: ProviderInput, forbidden_fragments: tu
     try:
         output = validate_output(provider.generate(context), context, forbidden_fragments)
         # Backend provider identity, never a field returned by the model.
-        source = 'gemini' if getattr(provider, 'generator', 'mock') == 'gemini' else 'mock'
+        identity = getattr(provider, 'generator', 'mock')
+        source = identity if identity in {'gemini', 'freellmapi'} else 'mock'
         return Generation(output, source, None, True)
     except ProviderFailure as exc:
         return fallback(context, exc.code)

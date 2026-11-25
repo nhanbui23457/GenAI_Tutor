@@ -1,0 +1,13 @@
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+============================= slowest 5 durations =============================
+2.33s call     backend/tests/week6/test_b5.py::test_all_eight_fixture_types_complete_and_restore_parent_status
+1.64s call     backend/tests/week6/test_approved_practice.py::test_full_approved_eight_question_plan_completes_without_extra_grading
+1.38s call     backend/tests/week6/test_curriculum_api.py::test_eight_types_and_completion_through_persistent_router_contract
+1.37s call     backend/tests/week6/test_b4.py::test_fixture_completion_and_freechat_context_remain_separate
+0.67s call     backend/tests/week6/test_b7.py::test_real_sdk_serializes_through_mock_http_transport_only[200]
+364 passed in 19.43s

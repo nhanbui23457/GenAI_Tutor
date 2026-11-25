@@ -15,7 +15,8 @@ from app.schemas.session import DEFAULT_SESSION_TITLE
 SESSION_COLUMNS = "id, current_lesson_id, mode, status, started_at, ended_at, title, updated_at"
 MESSAGE_COLUMNS = """id, session_id,
     CASE WHEN role = 'student' THEN 'user' ELSE role END AS role,
-    content, created_at, COALESCE(metadata->>'is_demo' = 'true', FALSE) AS is_demo"""
+    content, created_at, COALESCE(metadata->>'is_demo' = 'true', FALSE) AS is_demo,
+    metadata->'tutor' AS tutor"""
 
 
 def _owned_session(cursor, student_id: UUID, session_id: UUID, *, lock: bool = False) -> dict:
