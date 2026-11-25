@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { GRADE_OPTIONS, readSavedGrade } from '../lib/grades'
+import { GRADE_OPTIONS } from '../lib/grades'
+import { useSavedGrade } from '../lib/useSavedGrade'
 import { paths } from '../lib/routes'
 
 
@@ -94,7 +95,7 @@ function RobotMascot() {
 export default function Home() {
   const navigate = useNavigate()
   const { student } = useAuth()
-  const savedGrade = readSavedGrade(student?.id)
+  const savedGrade = useSavedGrade(student?.id)
 
   return (
     <div className="w-full px-4 pb-10 pt-7 sm:px-7 lg:px-10 xl:px-12">

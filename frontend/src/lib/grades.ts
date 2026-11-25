@@ -32,9 +32,19 @@ export function readSavedGrade(studentId: string | undefined) {
   return ''
 }
 
+/** Phát khi lớp đã chọn thay đổi, để mọi chỗ đang hiển thị lớp cập nhật ngay (xem useSavedGrade). */
+export const GRADE_CHANGED_EVENT = 'genai-grade-changed'
+
 export function saveGrade(studentId: string | undefined, grade: string) {
   if (!studentId || !isSupportedGrade(grade)) return
+  if (readSavedGrade(studentId) === grade) return
   try { localStorage.setItem(`${GRADE_KEY_PREFIX}${studentId}`, grade) } catch { /* Keep working without storage. */ }
+  window.dispatchEvent(new Event(GRADE_CHANGED_EVENT))
+}
+
+/** Đổi lớp ở tab khác: localStorage báo qua sự kiện "storage". */
+export function isGradeStorageKey(key: string | null) {
+  return key === null || key.startsWith(GRADE_KEY_PREFIX)
 }
 
 /** Thẻ lớp học dùng chung cho trang chủ và popup chọn lớp. */

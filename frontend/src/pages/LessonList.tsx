@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { isSupportedGrade, saveGrade } from '../lib/grades'
+import { isSupportedGrade } from '../lib/grades'
+import { chooseGrade } from '../lib/profileSync'
 import { paths } from '../lib/routes'
 import { groupTopics, TOPIC_THEMES, useGradeLessons } from '../lib/useGradeLessons'
 
 export default function LessonList() {
   const { grade: gradeParam } = useParams<{ grade: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { student } = useAuth()
+  const { student, accountName } = useAuth()
   const valid = isSupportedGrade(gradeParam)
   const grade = Number(gradeParam)
   const [search, setSearch] = useState('')
@@ -16,8 +17,8 @@ export default function LessonList() {
 
   // Mở một lớp cũng là chọn lớp đó: lần sau "Bài học của em" đưa thẳng về đây.
   useEffect(() => {
-    if (valid) saveGrade(student?.id, gradeParam)
-  }, [gradeParam, student?.id, valid])
+    if (valid) chooseGrade(student?.id, accountName, gradeParam)
+  }, [gradeParam, student?.id, accountName, valid])
 
   const requestedSeries = searchParams.get('series')
   const series = seriesList.find((item) => item.code === requestedSeries)?.code ?? seriesList[0]?.code

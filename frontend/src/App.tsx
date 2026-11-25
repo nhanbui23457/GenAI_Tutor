@@ -14,6 +14,7 @@ import LessonKnowledge from './pages/LessonKnowledge'
 import ExerciseList from './pages/ExerciseList'
 import LessonExercise from './pages/LessonExercise'
 import ExerciseResult from './pages/ExerciseResult'
+import WorkbookPractice from './pages/WorkbookPractice'
 import LegacyLessonRedirect from './pages/LegacyLessonRedirect'
 import LearningProgress from './pages/LearningProgress'
 import Review from './pages/Review'
@@ -49,6 +50,7 @@ function App() {
             <Route path="/learn/:lessonId/practice" element={<RequireAuth><ExerciseList /></RequireAuth>} />
             <Route path="/learn/:lessonId/practice/play" element={<RequireAuth><LessonExercise /></RequireAuth>} />
             <Route path="/learn/:lessonId/practice/result" element={<RequireAuth><ExerciseResult /></RequireAuth>} />
+            <Route path="/learn/:lessonId/workbook" element={<RequireAuth><WorkbookPractice /></RequireAuth>} />
 
             {/* Link cũ /lessons/computer-parts/... chuyển sang URL mới */}
             <Route path="/lessons/computer-parts/*" element={<LegacyLessonRedirect />} />

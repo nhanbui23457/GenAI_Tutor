@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import type { LearningSession } from '../lib/api'
-import { readSavedGrade } from '../lib/grades'
+import { useSavedGrade } from '../lib/useSavedGrade'
 import { paths } from '../lib/routes'
 import { isMastered, useProgressDashboard, type DayActivity, type ProgressSummary } from '../lib/progress'
 
@@ -161,7 +161,7 @@ function PracticeBreakdown({ summary }: { summary: ProgressSummary }) {
 export default function LearningProgress() {
   const navigate = useNavigate()
   const { student } = useAuth()
-  const savedGrade = readSavedGrade(student?.id)
+  const savedGrade = useSavedGrade(student?.id)
   const grade = Number(savedGrade || 3)
   const { summary, loading, error, partial, reload } = useProgressDashboard(grade)
   const firstName = student?.name?.trim().split(/\s+/).pop()

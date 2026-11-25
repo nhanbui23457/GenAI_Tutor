@@ -38,6 +38,46 @@ export type KnowledgeUnit = {
   notes: string | null
 }
 
+/** Hồ sơ trên máy chủ (GET/PATCH /profile). Lớp chỉ nhận 3–5. */
+export type StudentProfile = { name: string; grade_level: number | null; school: string }
+
+/** Vở bài tập (/workbook): câu hỏi, bài làm đã lưu và lời giải sau khi đủ điều kiện. */
+export type WorkbookProgress = {
+  version: number
+  attempts: number
+  status: 'not_started' | 'correct' | 'incorrect' | 'needs_review'
+  last_answer: { selected: string[]; text: string } | null
+  is_correct: boolean | null
+  revealed: boolean
+  reveal_eligible: boolean
+  solution: { text: string; images: string[] } | null
+  previous_submissions?: Array<{ revision: string; attempts: number; is_correct: boolean | null; last_answer: { selected: string[]; text: string } | null }>
+}
+export type WorkbookQuestion = {
+  id: string
+  title: string
+  prompt: string
+  revision: string
+  context: Array<{ title: string; content: string }>
+  images: string[]
+  source_title: string
+  source_locator: string
+  source_kind: 'VBT' | 'SGK'
+  source_note: string | null
+  response_mode: 'single_choice' | 'multiple_choice' | 'ordering' | 'matching' | 'fill' | 'written'
+  options: Array<{ id: string; text: string; group?: string }>
+  has_solution: boolean
+  progress: WorkbookProgress
+}
+export type WorkbookEvent = {
+  event_id: string
+  revision: string
+  expected_version: number
+  action: 'submit' | 'reveal'
+  selected?: string[]
+  text?: string
+}
+
 export type LessonCatalogItem = {
   id: string
   code: string
@@ -376,6 +416,14 @@ export const api = {
   },
   lesson: (id: string, signal?: AbortSignal) => request<LessonCatalogItem>(`/lessons/${encodeURIComponent(id)}`, { signal }, false),
   knowledgeUnits: (id: string, signal?: AbortSignal) => request<KnowledgeUnit[]>(`/lessons/${encodeURIComponent(id)}/knowledge-units`, { signal }, false),
+  profile: (signal?: AbortSignal) => request<StudentProfile>('/profile', { signal }),
+  saveProfile: (body: StudentProfile) => request<StudentProfile>('/profile', { method: 'PATCH', body: JSON.stringify(body) }),
+  workbook: (grade: number | string, series: string, code: string, signal?: AbortSignal) =>
+    request<WorkbookQuestion[]>(`/workbook/lessons/${encodeURIComponent(grade)}/${encodeURIComponent(series)}/${encodeURIComponent(code)}`, { signal }),
+  workbookEvent: (questionId: string, body: WorkbookEvent) =>
+    request<{ progress: WorkbookProgress; replayed: boolean }>(`/workbook/questions/${encodeURIComponent(questionId)}/events`, { method: 'POST', body: JSON.stringify(body) }),
+  /** Backend trả đường dẫn dạng /api/v1/workbook/...; đổi sang địa chỉ API của frontend. */
+  workbookImage: (path: string) => `${API_BASE}${path.replace(/^\/api\/v1/, '')}`,
   createTutorSession: (body: TutorSessionCreateBody) => request<TutorSessionState>('/week6/sessions', { method: 'POST', body: JSON.stringify(body) }),
   getTutorState: (id: string, signal?: AbortSignal) => request<TutorSessionState>(`/week6/sessions/${encodeURIComponent(id)}`, { signal }),
   sendTutorEvent: (id: string, body: TutorEventBody) => request<TutorEventResponse>(`/week6/sessions/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }),

@@ -103,6 +103,19 @@ export default function ExerciseList() {
         </p>
       </section>
 
+      {/* Vở bài tập: luồng luyện riêng (/workbook), không cần Tí Bot. */}
+      <Link
+        to={paths.workbook(lessonId)}
+        className="mt-5 flex items-center gap-4 rounded-[26px] border-2 border-[#CDEBD8] bg-[#E7F5ED] p-5 transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+      >
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-[0_2px_6px_rgba(30,65,115,0.08)]" aria-hidden="true">📒</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-black text-[#193456]">Luyện vở bài tập</span>
+          <span className="block text-sm font-semibold text-[#5A7192]">Làm các bài trong vở bài tập của bài này, bài làm được lưu lại cho em.</span>
+        </span>
+        <span aria-hidden="true" className="text-2xl text-emerald-700">→</span>
+      </Link>
+
       <footer className="mt-5 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
         <p className="flex items-center gap-2.5 font-bold text-[#5A7192]">
           <span className="text-2xl text-[#B96A00]">✧</span>

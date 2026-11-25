@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
 import { MAX_NAME_LENGTH } from '../lib/displayName'
-import { GRADE_OPTIONS, readSavedGrade, saveGrade } from '../lib/grades'
+import { GRADE_OPTIONS } from '../lib/grades'
+import { useSavedGrade } from '../lib/useSavedGrade'
+import { chooseGrade as saveGradeSynced } from '../lib/profileSync'
 import { useProgressDashboard } from '../lib/progress'
 
 const card = 'rounded-[26px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:p-6'
@@ -10,11 +12,11 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-
 export default function Profile() {
 
   const { student, accountName, setDisplayName } = useAuth()
-  const [grade, setGrade] = useState(() => readSavedGrade(student?.id))
+  const grade = useSavedGrade(student?.id)
   const [editingName, setEditingName] = useState(false)
   const [draftName, setDraftName] = useState('')
   const [nameError, setNameError] = useState('')
-  // const [saved, setSaved] = useState('')
+  const [nameNote, setNameNote] = useState('')
   const { summary } = useProgressDashboard(Number(grade || 3))
   const customName = !!student && student.name !== accountName
 
@@ -24,20 +26,19 @@ export default function Profile() {
     setEditingName(true)
   }
 
-  function saveName(event: FormEvent<HTMLFormElement>) {
+  async function saveName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const value = draftName.trim().replace(/\s+/g, ' ')
     if (!value) { setNameError('Em nhập tên nhé.'); return }
     if (value.length > MAX_NAME_LENGTH) { setNameError(`Tên tối đa ${MAX_NAME_LENGTH} ký tự.`); return }
-    setDisplayName(value === accountName ? '' : value)
     setEditingName(false)
-    // setSaved('Đã đổi tên.')
+    if (value === student?.name) return
+    const where = await setDisplayName(value === accountName ? '' : value)
+    setNameNote(where === 'server' ? 'Đã lưu tên mới.' : 'Đã lưu tên trên máy này (chưa lưu được lên máy chủ).')
   }
 
   function chooseGrade(value: string) {
-    saveGrade(student?.id, value)
-    setGrade(value)
-    //  setSaved(`Đã chọn lớp ${value}.`)
+    saveGradeSynced(student?.id, accountName, value)
   }
 
   return (
@@ -80,6 +81,7 @@ export default function Profile() {
                 </div>
               )}
               {nameError && <p role="alert" className="mt-1 text-sm font-semibold text-red-600">{nameError}</p>}
+              {nameNote && !editingName && <p role="status" className="mt-1 text-sm font-semibold text-[#5A7192]">{nameNote}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-bold">
                 <span className="rounded-full bg-white px-3 py-1 text-[#2465DE]">{student?.role === 'admin' ? 'Quản trị viên' : 'Học sinh'}</span>
                 {grade && <span className="rounded-full bg-white px-3 py-1 text-[#9A6B00]">Lớp {grade}</span>}

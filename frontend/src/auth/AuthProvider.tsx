@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, ApiError, AUTH_EXPIRED_EVENT, errorMessage, expireLogin, tokenStore, type Student } from '../lib/api'
 import { readDisplayName, saveDisplayName } from '../lib/displayName'
+import { pullProfile, pushProfile } from '../lib/profileSync'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
@@ -27,6 +28,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       try {
         if (tokenStore.get()) {
           const current = await api.me(controller.signal)
+          // Lấy lớp đã lưu trên máy chủ trước khi vẽ trang, để không hỏi chọn lớp lại khi đổi máy.
+          await pullProfile(current.id)
           if (!controller.signal.aborted) setStudent(current)
         }
       } catch (cause) {
@@ -50,6 +53,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.save(result)
     try {
       const current = await api.me()
+      await pullProfile(current.id)
       setStudent(current)
       setError('')
       setExpired(false)
@@ -81,10 +85,20 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const custom = nameVersion >= 0 ? readDisplayName(student.id) : ''
     return custom ? { ...student, name: custom } : student
   }, [student, nameVersion])
-  const setDisplayName = useCallback((name: string) => {
-    if (!student) return
-    saveDisplayName(student.id, name)
-    setNameVersion((value) => value + 1)
+  // Đổi tên: lưu lên máy chủ (đổi tên tài khoản); không được thì lưu tên tự đặt trên trình duyệt.
+  // Chuỗi rỗng = bỏ tên tự đặt, dùng lại tên trong tài khoản.
+  const setDisplayName = useCallback(async (name: string) => {
+    if (!student) return 'local' as const
+    const value = name.trim()
+    if (value && await pushProfile(student.id, value)) {
+      saveDisplayName(student.id, null)
+      setStudent((current) => (current ? { ...current, name: value } : current))
+      setNameVersion((version) => version + 1)
+      return 'server' as const
+    }
+    saveDisplayName(student.id, value)
+    setNameVersion((version) => version + 1)
+    return 'local' as const
   }, [student])
 
   return <AuthContext.Provider value={{ student: shown, loading, error, expired, login, logout, retry, setDisplayName, accountName: student?.name ?? '' }}>{children}</AuthContext.Provider>

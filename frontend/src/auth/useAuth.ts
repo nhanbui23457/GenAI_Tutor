@@ -9,8 +9,8 @@ type AuthState = {
   login: (email: string, password: string) => Promise<Student>
   logout: () => void
   retry: () => void
-  /** Đổi tên hiển thị (lưu trên thiết bị); truyền chuỗi rỗng để dùng lại tên trong tài khoản. */
-  setDisplayName: (name: string) => void
+  /** Đổi tên: lưu lên máy chủ, lỗi thì lưu trên thiết bị; chuỗi rỗng = dùng lại tên trong tài khoản. */
+  setDisplayName: (name: string) => Promise<'server' | 'local'>
   /** Tên gốc trong tài khoản trên máy chủ. */
   accountName: string
 }

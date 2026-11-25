@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { readSavedGrade } from '../lib/grades'
+import { useSavedGrade } from '../lib/useSavedGrade'
 import { useProgressDashboard } from '../lib/progress'
 import { buildReviewPlan, type LessonReview } from '../lib/review'
 import { paths } from '../lib/routes'
@@ -61,7 +61,7 @@ function ReviewCard({ review, rank }: { review: LessonReview; rank: number }) {
 
 export default function Review() {
   const { student } = useAuth()
-  const grade = Number(readSavedGrade(student?.id) || 3)
+  const grade = Number(useSavedGrade(student?.id) || 3)
   const { summary, loading, error, partial, reload } = useProgressDashboard(grade)
   const catalog = useGradeLessons(grade)
 
