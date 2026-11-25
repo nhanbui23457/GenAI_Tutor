@@ -23,6 +23,7 @@ export const paths = {
   topic: (grade: number | string, topicCode: string, series?: string | null) => withQuery(`/lessons/${grade}/${enc(topicCode)}`, { series }),
   lesson: (lessonId: string, sessionId?: string | null) => withQuery(`/learn/${enc(lessonId)}`, { session_id: sessionId }),
   practice: (lessonId: string) => `/learn/${enc(lessonId)}/practice`,
+  workbook: (lessonId: string) => `/learn/${enc(lessonId)}/workbook`,
   practicePlay: (lessonId: string, sessionId?: string | null) => withQuery(`/learn/${enc(lessonId)}/practice/play`, { session_id: sessionId }),
   practiceResult: (lessonId: string, sessionId?: string | null) => withQuery(`/learn/${enc(lessonId)}/practice/result`, { session: sessionId }),
   admin: '/admin',

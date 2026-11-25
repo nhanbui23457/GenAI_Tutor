@@ -83,6 +83,9 @@ function PartIcon({ type }: { type: 'monitor' | 'tower' | 'keyboard' | 'mouse' }
   )
 }
 
+/** Bài "Các thành phần của máy tính" (lớp 3, Cánh Diều). */
+const COMPUTER_PARTS_LESSONS = new Set(['3:CD:A1-B1'])
+
 const parts = [
   {
     name: 'Màn hình',
@@ -115,7 +118,9 @@ function LessonKnowledge() {
   const { lessonId } = useParams<{ lessonId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   const { lesson: selectedLesson, loading: lessonLoading, error: lessonError, notFound, retry: retryLesson } = useLesson(lessonId)
-  const isComputerParts = !!selectedLesson && /bộ phận|máy tính/i.test(`${selectedLesson.title} ${selectedLesson.topic_title}`)
+  // Giao diện minh họa 4 bộ phận máy tính chỉ dành cho đúng bài này (theo lớp / bộ sách / mã bài),
+  // không đoán theo tên bài để bài khác có chữ "máy tính" không bị hiện nhầm.
+  const isComputerParts = !!selectedLesson && COMPUTER_PARTS_LESSONS.has(`${selectedLesson.grade_level}:${selectedLesson.series_code}:${selectedLesson.code}`)
   const tutor = useTutorSession('lesson', selectedLesson?.id ?? '', selectedLesson?.title ?? 'Bài học', searchParams.get('session_id') ?? undefined)
   const learning = tutor.state?.mode === 'lesson' ? tutor.state.learning : null
   const hintLevel = learning?.hint_level ?? 0

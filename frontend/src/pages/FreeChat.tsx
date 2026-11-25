@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import LessonTutorChat, { type QuickReply } from '../components/ai/LessonTutorChat'
-import { readSavedGrade } from '../lib/grades'
+import { useSavedGrade } from '../lib/useSavedGrade'
 import { useTutorSession } from '../lib/useTutorSession'
 
 const SUGGESTIONS = [
@@ -18,7 +18,7 @@ export default function FreeChat() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [sessionKey] = useState(() => searchParams.get('chat_key') ?? 'active')
   const tutor = useTutorSession('free_chat', sessionKey, 'Gia sư của em', searchParams.get('session_id') ?? undefined)
-  const grade = Number(readSavedGrade(student?.id)) || null
+  const grade = Number(useSavedGrade(student?.id)) || null
   const firstName = student?.name?.trim().split(/\s+/).pop()
 
   // Giữ phiên trên URL để tải lại trang vẫn mở đúng cuộc trò chuyện.

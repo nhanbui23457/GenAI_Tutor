@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
-import { readSavedGrade, saveGrade } from '../../lib/grades'
+import { useSavedGrade } from '../../lib/useSavedGrade'
+import { chooseGrade as saveGradeSynced } from '../../lib/profileSync'
 import GradePickerModal from '../GradePickerModal'
 import { paths } from '../../lib/routes'
 
@@ -9,18 +10,16 @@ function MainLayout() {
   const [profileOpen, setProfileOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const { student, loading, error, logout } = useAuth()
-  // Chỉ dùng để vẽ lại sau khi lưu lớp, vì localStorage không tự báo thay đổi.
-  const [, setGradeVersion] = useState(0)
-  const savedGrade = readSavedGrade(student?.id)
+  const { student, loading, error, logout, accountName } = useAuth()
+  // Tự cập nhật khi đổi lớp ở trang khác (vd. Hồ sơ), để link "Bài học của em" luôn đúng lớp.
+  const savedGrade = useSavedGrade(student?.id)
   const lessonsHome = savedGrade ? paths.grade(savedGrade) : paths.home
   const inLessons = /^\/(lessons|learn)\//.test(location.pathname)
   // Học sinh chưa có lớp thì hỏi ngay; trang /lessons/:grade tự lưu lớp theo URL nên không hỏi.
   const askGrade = !!student && student.role !== 'admin' && !savedGrade && !/^\/lessons\/[345]\/?$/.test(location.pathname)
 
   function chooseGrade(grade: string) {
-    saveGrade(student?.id, grade)
-    setGradeVersion((value) => value + 1)
+    saveGradeSynced(student?.id, accountName, grade)
     if (location.pathname === paths.home) navigate(paths.grade(grade))
   }
 

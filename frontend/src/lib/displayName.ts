@@ -1,5 +1,5 @@
-// Backend chưa có API sửa hồ sơ, nên tên em tự đặt được lưu trên trình duyệt
-// (theo từng tài khoản) và thay cho tên trong tài khoản ở mọi nơi hiển thị.
+// Tên tự đặt lưu trên trình duyệt (theo từng tài khoản): chỉ dùng khi không lưu được
+// lên máy chủ qua PATCH /profile (xem lib/profileSync.ts).
 const PREFIX = 'genai-display-name:'
 export const MAX_NAME_LENGTH = 80
 

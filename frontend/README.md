@@ -51,7 +51,7 @@ Khách ──► /about (Giới thiệu) ──► /register ──► /login
 ### 2.2. Học sinh
 
 **Lần đầu vào**
-1. Chưa chọn lớp thì web hiện hộp **Chọn lớp học** (Lớp 3, 4, 5). Lớp được lưu trên trình duyệt theo tài khoản; đổi lại được ở **Hồ sơ**.
+1. Chưa chọn lớp thì web hiện hộp **Chọn lớp học** (Lớp 3, 4, 5). Lớp được lưu lên máy chủ (`/profile`) và trên trình duyệt; đổi máy vẫn giữ lớp. Đổi lại được ở **Hồ sơ**.
 2. Trang chủ (`/`) hiện 3 thẻ lớp; đã chọn lớp rồi thì có nút **Tiếp tục học lớp N**.
 
 **Học một bài**
@@ -66,6 +66,7 @@ Khách ──► /about (Giới thiệu) ──► /register ──► /login
    - Đúng: *"Chính xác! Em giỏi lắm!"* → **Câu tiếp theo**.
    - Sai: được thử lại; bấm **Gợi ý** để nhận gợi ý tăng dần 3 cấp (Quan sát → Nghĩ thử → Gợi mở). Đủ điều kiện thì được xem **Đáp án**.
 3. Làm hết câu → **Kết quả luyện tập** (`…/practice/result`): số câu đúng ngay lần đầu, đúng sau khi thử lại, đã xem đáp án, tổng số lần trả lời, kèm lời khen theo mức.
+4. **Luyện vở bài tập** (`/learn/:lessonId/workbook`, mở từ thẻ 📒 ở trang giới thiệu luyện tập): làm các câu trong vở bài tập của bài, chọn câu bằng ô số; bài làm lưu theo tài khoản. Câu trắc nghiệm / sắp xếp / điền được chấm ngay, câu tự luận chỉ lưu để đối chiếu; mở **Xem lời giải** khi làm đúng hoặc sau 3 lần thử.
 
 **Các mục trên thanh menu**
 | Mục | Đường dẫn | Dùng để |
@@ -113,6 +114,7 @@ Khu quản trị có khung riêng: menu sáng bên trái (Tổng quan, Lớp h�
 | | Giới thiệu luyện tập | `/learn/:lessonId/practice` | Đã đăng nhập |
 | | Làm bài luyện tập | `/learn/:lessonId/practice/play` | Đã đăng nhập |
 | | Kết quả luyện tập | `/learn/:lessonId/practice/result` | Đã đăng nhập |
+| | Luyện vở bài tập | `/learn/:lessonId/workbook` | Đã đăng nhập |
 | Cá nhân | Tiến độ học tập | `/progress` | Đã đăng nhập |
 | | Ôn luyện (bài học cần luyện tập) | `/review` | Đã đăng nhập |
 | | Hồ sơ cá nhân | `/profile` | Đã đăng nhập |
@@ -143,5 +145,6 @@ Mọi đường dẫn khác hiển thị trang **404**, kèm nút về trang h�
 - Danh sách bài lấy từ API công khai `GET /api/v1/lessons?grade_level=N` (backend chỉ nhận lớp 1–5). Nội dung bài khi admin bấm "Xem" lấy từ `GET /api/v1/lessons/{id}/knowledge-units`.
 - Nội dung bài và đề câu hỏi viết bằng Markdown: soạn bằng `src/components/admin/LessonContentEditor.tsx`, hiển thị bằng `src/components/LessonContent.tsx`.
 - Trang Tiến độ và Ôn luyện tổng hợp từ lịch sử phiên học và trạng thái luyện tập (`src/lib/progress.ts`, `src/lib/review.ts`); chỉ xét 8 phiên luyện tập gần nhất.
-- Lớp em chọn được lưu trên trình duyệt (theo tài khoản), chưa lưu lên máy chủ.
+- Tên và lớp đồng bộ với máy chủ qua `GET/PATCH /api/v1/profile` (`src/lib/profileSync.ts`): đọc khi đăng nhập (chờ tối đa 3 giây), lưu khi đổi. API lỗi thì dùng bản trên trình duyệt (`lib/grades.ts`, `lib/displayName.ts`).
+- Vở bài tập dùng `/api/v1/workbook/*`; trang lấy lớp / bộ sách / mã bài từ bài học (`GET /lessons/{id}`).
 - Phần quản trị: Tổng quan, danh sách lớp/chủ đề/bài học và nội dung bài là dữ liệu thật. Thêm/sửa/xóa lớp, chủ đề, bài học, câu hỏi và toàn bộ trang Quản lý học sinh **chưa lưu vào CSDL** (backend chưa có API ghi), tải lại trang là mất.
