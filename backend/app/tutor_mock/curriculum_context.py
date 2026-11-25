@@ -86,7 +86,7 @@ class Week6ContextBuilder(FreeChatContextBuilder):
             # Core first; B01 can accompany core but cannot replace it or be the sole citation.
             knowledge = sorted(knowledge, key=lambda e: e.chunk_id not in core)
             knowledge = [e if e.chunk_id in core else e.model_copy(update={
-                'title': 'Ki?n th?c b? tr?: ' + (e.title or '')}) for e in knowledge]
+                'title': 'Kiến thức bổ trợ: ' + (e.title or '')}) for e in knowledge]
             result = replace(result, provider_input=result.provider_input.model_copy(update={
                 'knowledge': knowledge,
                 'lesson_core_evidence_ids': [e.chunk_id for e in knowledge if e.chunk_id in core]}))

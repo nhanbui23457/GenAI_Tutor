@@ -140,3 +140,53 @@ def test_missing_mode_prompt_falls_back_without_sdk(monkeypatch, filename):
     factory = Factory()
     result = generate(create_provider(settings(), client_factory=factory, curriculum_modes=True), supplied)
     assert result.reason == 'provider_not_configured' and not factory.calls
+
+
+def test_textbook_scope_and_complete_page_ranges():
+    from app.services.textbook_catalog import textbook
+    for grade, series, count in [(3,'CD',33),(3,'CTST',16),(3,'KNTT',16),(4,'CD',33),(5,'CD',33)]:
+        book = textbook(grade, series)
+        lessons = book['lessons']
+        assert len(lessons) == count == len({item['lesson_code'] for item in lessons})
+        assert len(book['sha256']) == 64 and book['file_name'].startswith('SGK ')
+        for index, item in enumerate(lessons):
+            assert item['page_end'] >= item['page_start'] > 0 and item['title'].strip()
+            if index:
+                assert lessons[index-1]['page_end'] + 1 == item['page_start']
+    assert textbook(4,'KNTT') is None and textbook(5,'CTST') is None
+
+
+def test_textbook_pdf_is_limited_to_lesson_and_validates_source(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from io import BytesIO
+    from types import SimpleNamespace
+    from pypdf import PdfReader, PdfWriter
+    from app.core.errors import APIError
+    from app.services import textbook_catalog as catalog
+    writer = PdfWriter()
+    for index in range(6):
+        writer.add_blank_page(width=100 + index, height=200)
+    target = tmp_path/'SGK test.pdf'
+    with target.open('wb') as stream:
+        writer.write(stream)
+    book = dict(grade_level=3, series_code='CD', file_name=target.name,
+        sha256=sha256(target.read_bytes()).hexdigest(), pdf_page_offset=1,
+        lessons=[dict(lesson_code='A1-B1', title='Test lesson', page_start=2, page_end=3)])
+    monkeypatch.setattr(catalog, 'textbook', lambda grade,series: book if (grade,series)==(3,'CD') else None)
+    monkeypatch.setattr(catalog, 'get_settings', lambda: SimpleNamespace(curriculum_source_dir=str(tmp_path)))
+    result = PdfReader(BytesIO(catalog.lesson_document(3,'CD','A1-B1')))
+    assert [float(page.mediabox.width) for page in result.pages] == [102,103]
+    assert catalog.lesson_page(3,'CD','A1-B1',2).startswith(b'\xff\xd8')
+    for outside in (1,4):
+        with pytest.raises(APIError) as missing_page:
+            catalog.lesson_page(3,'CD','A1-B1',outside)
+        assert missing_page.value.status == 404
+    with pytest.raises(APIError) as missing:
+        catalog.lesson_document(5,'KNTT','A1-B1')
+    assert missing.value.status == 404
+    with pytest.raises(APIError):
+        catalog.lesson_document(3,'CD','../../SGK test.pdf')
+    target.write_bytes(b'changed source')
+    with pytest.raises(APIError) as changed:
+        catalog.lesson_document(3,'CD','A1-B1')
+    assert changed.value.code == 'textbook_source_changed'

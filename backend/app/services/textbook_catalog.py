@@ -1,0 +1,94 @@
+"""Lesson/page index from the five supplied SGKs; never serves VBT answer PDFs."""
+from functools import lru_cache
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+
+from app.core.config import get_settings
+from app.core.errors import APIError
+
+INDEX = Path(__file__).with_name('data') / 'textbook_catalog.json'
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def textbook(grade: int, series: str) -> dict | None:
+    data = json.loads(INDEX.read_text(encoding='utf-8'))
+    return next((book for book in data['books']
+                 if (book['grade_level'], book['series_code']) == (grade, series)), None)
+
+
+def source_path(book: dict) -> Path:
+    root = Path(get_settings().curriculum_source_dir or ROOT / 'tài liệu gốc sgk, vbt').resolve()
+    matches = [p.resolve() for p in root.rglob(book['file_name'])
+               if p.is_file() and p.resolve().is_relative_to(root)]
+    if len(matches) != 1:
+        raise APIError(503, 'textbook_source_unavailable', 'Chưa tìm thấy đúng tệp SGK của bài học.')
+    return matches[0]
+
+
+@lru_cache(maxsize=5)
+def _verified_pdf(path: str, modified: int, size: int, expected: str) -> bytes:
+    blob = Path(path).read_bytes()
+    if len(blob) != size or sha256(blob).hexdigest() != expected:
+        raise APIError(503, 'textbook_source_changed', 'Tệp SGK đã thay đổi, cần đối chiếu lại mục lục.')
+    return blob
+
+
+def source_bytes(book: dict) -> bytes:
+    try:
+        path = source_path(book)
+        stat = path.stat()
+        return _verified_pdf(str(path), stat.st_mtime_ns, stat.st_size, book['sha256'])
+    except OSError as exc:
+        raise APIError(503, 'textbook_source_unavailable', 'Chưa đọc được tệp SGK của bài học.') from exc
+
+
+def source_available(book: dict) -> bool:
+    try:
+        source_bytes(book)
+        return True
+    except APIError:
+        return False
+
+
+def lesson_document(grade: int, series: str, code: str) -> bytes:
+    book = textbook(grade, series)
+    lesson = next((item for item in book['lessons'] if item['lesson_code'] == code), None) if book else None
+    if lesson is None:
+        raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
+    from pypdf import PdfReader, PdfWriter
+    reader = PdfReader(BytesIO(source_bytes(book)))
+    first = lesson['page_start'] + book['pdf_page_offset'] - 1
+    last = lesson['page_end'] + book['pdf_page_offset']
+    if not 0 <= first < last <= len(reader.pages):
+        raise APIError(503, 'textbook_pages_invalid', 'Trang SGK chưa khớp mục lục của bài học.')
+    writer = PdfWriter()
+    for index in range(first, last):
+        page = writer.add_page(reader.pages[index])
+        # Retain only the study page, without external links or PDF actions.
+        for key in ('/Annots', '/AA'):
+            page.pop(key, None)
+    writer.add_metadata({'/Title': lesson['title']})
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+@lru_cache(maxsize=32)
+def _page_image(blob: bytes, index: int) -> bytes:
+    import pymupdf
+    with pymupdf.open(stream=blob, filetype='pdf') as document:
+        if not 0 <= index < len(document):
+            raise APIError(503, 'textbook_pages_invalid', 'Trang SGK chưa khớp mục lục.')
+        page = document[index]
+        scale = 1400 / page.rect.width
+        return page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False).tobytes('jpeg', jpg_quality=85)
+
+
+def lesson_page(grade: int, series: str, code: str, number: int) -> bytes:
+    book = textbook(grade, series)
+    lesson = next((item for item in book['lessons'] if item['lesson_code'] == code), None) if book else None
+    if lesson is None or not lesson['page_start'] <= number <= lesson['page_end']:
+        raise APIError(404, 'lesson_page_not_found', 'Không tìm thấy trang trong bài học.')
+    return _page_image(source_bytes(book), number + book['pdf_page_offset'] - 1)

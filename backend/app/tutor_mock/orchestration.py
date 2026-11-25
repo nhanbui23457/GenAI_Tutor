@@ -297,11 +297,11 @@ class MockOrchestrator:
                 pedagogical_action=action), metadata=metadata,
             source_refs=[s for s in context.source_refs if s.chunk_id in output.used_evidence_ids])
         message = MockMessage(id=event.assistant_id, session_id=record.state.session_id, role='assistant',
-            content=output.text_display, created_at=timestamp(record, self.clock.now), is_demo=generation.generator != 'gemini',
+            content=output.text_display, created_at=timestamp(record, self.clock.now), is_demo=generation.generator not in {'gemini', 'freellmapi'},
             event_id=event.request.client_event_id, tutor=tutor)
         record.messages.append(message)
         messages.append(message)
-        reply_mode = 'fallback' if generation.is_fallback else ('gemini' if generation.generator == 'gemini' else 'mock')
+        reply_mode = 'fallback' if generation.is_fallback else (generation.generator if generation.generator in {'gemini', 'freellmapi'} else 'mock')
         event.result = TerminalResult(messages=messages, reply_mode=reply_mode, state_after=state_view)
         return EventView(event=summary(event), result=event.result)
 

@@ -71,7 +71,12 @@ class FreeChatService:
         if body.mode == 'free_chat':
             FreeChatCreate.model_validate(body.model_dump())
         key = sha256(f'{owner}:{body.tutor_config.client_session_id}'.encode()).hexdigest()
-        digest = sha256(json.dumps(body.model_dump(mode='json'), sort_keys=True,
+        fingerprint_body = body.model_dump(mode='json')
+        selection = fingerprint_body['tutor_config']['context']
+        if selection is not None and selection.get('lesson_code') is None:
+            # Preserve creation fingerprints issued before lesson selection existed.
+            selection.pop('lesson_code', None)
+        digest = sha256(json.dumps(fingerprint_body, sort_keys=True,
             ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
         selected = body.tutor_config.context
         scope = Scope(**selected.model_dump()) if selected else Scope()

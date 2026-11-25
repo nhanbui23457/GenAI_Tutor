@@ -1,5 +1,13 @@
 # GenAI Tutor Backend
 
+## Backend Tuần 6 — ngày 15/11/2026
+
+Practice A1–B1 có catalog đã duyệt 8 bài/24 hint, policy D01/D02 và API
+`week6.v1`. Xem [hợp đồng API](../docs/WEEK6_API_CONTRACT.md),
+[báo cáo nghiệm thu](../docs/WEEK6_HANDOFF.md) và
+[cách chạy regression PostgreSQL cách ly](tests/week6_postgres/README.md).
+Các cờ kích hoạt mặc định tắt; đợt nghiệm thu chỉ dùng provider fake và DB local.
+
 ## Backend Tuần 4 — ngày 22/10/2026
 
 Đã có Auth email/mật khẩu, API phiên học và lịch sử chat; 31 kiểm thử backend đạt trên DB thử riêng. Xem [hợp đồng API và bàn giao](../docs/WEEK4_HANDOFF.md), [tiến độ](../docs/WEEK4_PROGRESS.md) và [cách chạy kiểm thử](tests/README.md).

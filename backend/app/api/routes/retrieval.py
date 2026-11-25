@@ -15,7 +15,12 @@ router = APIRouter(prefix='/api/v1/retrieval', tags=['retrieval'])
 
 def get_retrieval_service() -> RetrievalService:
     settings = get_settings()
-    return RetrievalService(ApprovedCorpus(), PgVectorRepository(), get_query_embedder(settings),
+    if settings.week6_api_enabled and settings.app_env == 'test':
+        from app.services.study_corpus import LocalStudyCorpus
+        corpus = LocalStudyCorpus()
+    else:
+        corpus = ApprovedCorpus()
+    return RetrievalService(corpus, PgVectorRepository(), get_query_embedder(settings),
                             min_score=settings.retrieval_min_score)
 
 

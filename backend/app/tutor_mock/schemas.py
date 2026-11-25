@@ -52,11 +52,22 @@ class Scope(DTO):
     grade_level: Annotated[int, Field(strict=True, ge=3, le=5)] | None = None
     series_code: Literal['CD', 'CTST', 'KNTT'] | None = None
     lesson_id: UUID | None = None
+    lesson_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9-]{1,40}$')
 
 
 class ContextSelection(DTO):
     grade_level: Annotated[int, Field(strict=True, ge=3, le=5)]
     series_code: Literal['CD', 'CTST', 'KNTT'] | None = None
+    lesson_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9-]{1,40}$')
+
+    @model_validator(mode='after')
+    def validate_lesson(self):
+        if self.lesson_code is not None:
+            from app.services.textbook_catalog import textbook
+            book = textbook(self.grade_level, self.series_code)
+            if not book or self.lesson_code not in {row['lesson_code'] for row in book['lessons']}:
+                raise ValueError('Unknown textbook lesson')
+        return self
 
 
 class TutorConfig(DTO):

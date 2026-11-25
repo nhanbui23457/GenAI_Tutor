@@ -17,6 +17,7 @@ class Settings:
     app_env: str = field(default_factory=lambda: os.getenv("APP_ENV", "development"))
     app_host: str = field(default_factory=lambda: os.getenv("APP_HOST", "0.0.0.0"))
     app_port: int = field(default_factory=lambda: int(os.getenv("APP_PORT", "8000")))
+    curriculum_source_dir: str = field(default_factory=lambda: os.getenv("CURRICULUM_SOURCE_DIR", ""))
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""), repr=False)
     jwt_secret: str = field(default_factory=lambda: os.getenv("JWT_SECRET", ""), repr=False)
     access_token_minutes: int = field(default_factory=lambda: int(os.getenv("ACCESS_TOKEN_MINUTES", "30")))
@@ -25,6 +26,9 @@ class Settings:
     week6_practice_approved_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_PRACTICE_APPROVED_ENABLED", "false").strip().lower() == "true")
     week6_lesson_rag_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_LESSON_RAG_ENABLED", "false").strip().lower() == "true")
     tutor_provider: str = field(default_factory=lambda: os.getenv("TUTOR_PROVIDER", "fake").strip().lower())
+    freellm_base_url: str = field(default_factory=lambda: os.getenv("FREELLM_BASE_URL", "http://127.0.0.1:3001/v1").strip())
+    freellm_api_key: str = field(default_factory=lambda: os.getenv("FREELLM_API_KEY", "").strip(), repr=False)
+    freellm_model: str = field(default_factory=lambda: os.getenv("FREELLM_MODEL", "").strip())
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip(), repr=False)
     gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "").strip())
     embedding_model: str = field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "").strip())
@@ -48,8 +52,10 @@ class Settings:
                 raise ValueError("Approved Practice installer requires an explicitly configured local test PostgreSQL URL")
         if self.week6_lesson_rag_enabled and self.app_env != "test":
             raise ValueError("WEEK6_LESSON_RAG_ENABLED is allowed only in test")
-        if self.tutor_provider not in {"fake", "gemini"}:
-            raise ValueError("TUTOR_PROVIDER must be fake or gemini")
+        if self.tutor_provider not in {"fake", "gemini", "freellmapi"}:
+            raise ValueError("TUTOR_PROVIDER must be fake, gemini or freellmapi")
+        if self.tutor_provider == "freellmapi" and self.app_env != "test":
+            raise ValueError("FreeLLMAPI integration currently requires APP_ENV=test")
         if self.embedding_provider not in {"none", "onnx_e5"}:
             raise ValueError("EMBEDDING_PROVIDER must be none or onnx_e5")
         if not 1 <= self.embedding_cpu_threads <= 16:

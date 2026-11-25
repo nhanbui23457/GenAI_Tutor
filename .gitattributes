@@ -42,3 +42,4 @@ docs/WEEK5_SOURCE_EDITION_EVIDENCE.md whitespace=blank-at-eol,-blank-at-eof,spac
 
 # Week 6 Practice approval: preserve LF for SHA-pinned JSON.
 backend/app/tutor_mock/data/approved_practice_a1b1_v1.json text eol=lf
+backend/app/tutor_mock/data/lesson_rag_approval_v1.json text eol=lf

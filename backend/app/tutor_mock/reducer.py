@@ -110,7 +110,7 @@ def reduce(state: LearningState, request: TutorRequest, policy: FixturePolicy, *
             if state.context.lesson_id and (context.grade_level != state.context.grade_level or context.series_code != state.context.series_code):
                 raise TutorError('context_conflicts_with_lesson')
             new.context = Scope(grade_level=context.grade_level, series_code=context.series_code,
-                                lesson_id=state.context.lesson_id)
+                                lesson_id=state.context.lesson_id, lesson_code=context.lesson_code)
             new.context_revision += 1
             new.last_context_message_id = message_id
         return Effect(new, action == 'set_context')
