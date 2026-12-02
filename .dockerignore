@@ -1,0 +1,15 @@
+.git/
+tmp/
+frontend/
+docs/
+tài liệu gốc sgk, vbt/
+backend/.venv/
+backend/tests/
+backend/.env
+backend/__pycache__/
+backend/**/*.pyc
+backend/**/*.pdf
+backend/**/*.zip
+data_pipeline/**
+!data_pipeline/Prompt_Socratic/
+!data_pipeline/Prompt_Socratic/*.md

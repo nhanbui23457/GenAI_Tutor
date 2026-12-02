@@ -172,6 +172,13 @@ class PostgresStore:
                         or source.get('explanation') != exercise.solution.explanation
                         or any(h.get('source') != 'ai' for h in hints)):
                     return False
+            if exercise.provenance == 'db_approved_v1':
+                if (source.get('cognitive_level_source') != 'human_reviewed'
+                        or source.get('is_reusable') is not True
+                        or source.get('auto_gradable') is not True
+                        or source.get('explanation') != exercise.solution.explanation
+                        or len(hints) != 3):
+                    return False
         return True
 
     def initialize(self, state, policy, client_session_id: UUID, *, creation_fingerprint: str | None = None):

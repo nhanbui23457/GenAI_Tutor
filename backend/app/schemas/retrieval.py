@@ -68,4 +68,5 @@ class RetrievalResult(BaseModel):
     grade_level: int | None
     series_code: str | None
     score_kind: Literal["cosine_similarity"] = "cosine_similarity"
+    ranking_kind: Literal["cosine_similarity", "hybrid_rrf"] = "cosine_similarity"
     items: list[RetrievalHit]

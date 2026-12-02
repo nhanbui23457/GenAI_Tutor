@@ -158,6 +158,9 @@ def test_workbook_native_replay_concurrency_and_reveal(api):
     with psycopg.connect(api['dsn']) as conn:
         assert conn.execute('SELECT count(*) FROM workbook_events').fetchone()[0] == 3
         assert conn.execute('SELECT count(*) FROM workbook_progress').fetchone()[0] == 1
+        lesson_progress = conn.execute('SELECT status, completed_exercises, correct_exercises, stars '
+            'FROM student_lesson_progress WHERE student_id=(SELECT student_id FROM workbook_progress LIMIT 1)').fetchone()
+        assert lesson_progress == ('in_progress', 1, 1, 0)
         for table in ('workbook_events', 'workbook_progress'):
             for role in ('anon', 'authenticated'):
                 assert not conn.execute('SELECT has_table_privilege(%s,%s,%s)', (role, 'public.' + table, 'SELECT')).fetchone()[0]

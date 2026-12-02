@@ -22,9 +22,8 @@ def list_lessons(
         conditions.append("bs.code = %s")
         params.append(series_code)
 
-    where_clause = ""
-    if conditions:
-        where_clause = "WHERE " + " AND ".join(conditions)
+    conditions.extend(["l.is_active = TRUE", "ct.is_active = TRUE"])
+    where_clause = "WHERE " + " AND ".join(conditions)
 
     query = f'''
         SELECT
@@ -32,6 +31,8 @@ def list_lessons(
             l.code,
             l.title,
             l.lesson_number,
+            l.content_md,
+            l.cover_image_path,
             te.grade_level,
             bs.code AS series_code,
             bs.name AS series_name,
@@ -62,6 +63,8 @@ def get_lesson(lesson_id: UUID) -> dict | None:
             l.title,
             l.lesson_number,
             l.sort_order,
+            l.content_md,
+            l.cover_image_path,
             te.grade_level,
             bs.code AS series_code,
             bs.name AS series_name,
@@ -74,7 +77,7 @@ def get_lesson(lesson_id: UUID) -> dict | None:
             ON te.id = ct.textbook_edition_id
         JOIN public.book_series AS bs
             ON bs.id = te.book_series_id
-        WHERE l.id = %s
+        WHERE l.id = %s AND l.is_active = TRUE AND ct.is_active = TRUE
     '''
 
     with get_connection() as connection:

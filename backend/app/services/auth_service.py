@@ -40,7 +40,7 @@ def login(email: str, password: str) -> dict:
     student = None
     with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
-            f"SELECT {PUBLIC_STUDENT_COLUMNS}, pin_hash, is_active, failed_login_count, locked_until "
+            f"SELECT {PUBLIC_STUDENT_COLUMNS}, pin_hash, is_active, failed_login_count, locked_until, token_version "
             "FROM public.students WHERE login_code = %s FOR UPDATE",
             (email,),
         )
@@ -65,18 +65,34 @@ def login(email: str, password: str) -> dict:
     if student is None:
         raise APIError(401, "invalid_credentials", "Thông tin đăng nhập không hợp lệ hoặc tài khoản tạm khóa.")
     return {
-        "student": student, "access_token": create_access_token(student["id"]),
+        "student": student, "access_token": create_access_token(student["id"], row['token_version']),
         "token_type": "bearer", "expires_in": get_settings().access_token_minutes * 60,
     }
 
 
-def active_student(student_id: UUID) -> dict:
+def active_student(student_id: UUID, token_version: int) -> dict:
     with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
-            f"SELECT {PUBLIC_STUDENT_COLUMNS} FROM public.students WHERE id = %s AND is_active = TRUE",
-            (student_id,),
+            f"SELECT {PUBLIC_STUDENT_COLUMNS} FROM public.students "
+            "WHERE id = %s AND is_active = TRUE AND token_version = %s",
+            (student_id, token_version),
         )
         row = cursor.fetchone()
     if row is None:
         raise APIError(401, "invalid_token", "Phiên đăng nhập không còn hợp lệ.")
     return row
+
+
+def change_password(student_id: UUID, current_password: str, new_password: str) -> None:
+    auth_secret()
+    if current_password == new_password:
+        raise APIError(422, 'password_unchanged', 'Mật khẩu mới phải khác mật khẩu hiện tại.')
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute('SELECT pin_hash, is_active FROM public.students WHERE id=%s FOR UPDATE',
+                    (student_id,))
+        row = cur.fetchone()
+        if row is None or not row['is_active'] or not verify_secret(current_password, row['pin_hash']):
+            raise APIError(401, 'current_password_invalid', 'Mật khẩu hiện tại không đúng.')
+        cur.execute('UPDATE public.students SET pin_hash=%s, token_version=token_version+1, failed_login_count=0, '
+                    'locked_until=NULL, updated_at=clock_timestamp() WHERE id=%s',
+                    (hash_secret(new_password), student_id))

@@ -161,6 +161,15 @@ def test_missing_or_unsuitable_source_fails_closed(case):
     assert not result.provider_input.knowledge and not result.source_refs
 
 
+def test_free_chat_rejects_weak_semantic_evidence_before_ai_dispatch():
+    weak = theory(score=0.842)
+    result = build(ServiceDouble([weak]))
+    assert result.reason == 'insufficient_context'
+    assert result.provider_input.knowledge == []
+    strong = theory(score=0.85)
+    assert build(ServiceDouble([strong])).reason is None
+
+
 @pytest.mark.parametrize('current', [free_state(None, None), free_state(lesson=LESSON)])
 def test_missing_grade_or_unverified_lesson_never_dispatches_rag(current):
     service = ServiceDouble([theory()])
@@ -189,11 +198,13 @@ def test_service_failure_is_not_misreported_as_missing_context(code):
     assert 'PRIVATE_SERVICE_DETAILS' not in repr(result)
 
 
-@pytest.mark.parametrize('scenario', ['success', 'no_match', 'wrong_scope', 'service_error'])
+@pytest.mark.parametrize('scenario', ['success', 'no_match', 'wrong_scope', 'low_confidence', 'service_error'])
 def test_api_rag_provider_fallback_and_replay(asgi_client, scenario):
     item = theory()
     if scenario == 'wrong_scope':
         item['series_code'] = 'KNTT'
+    if scenario == 'low_confidence':
+        item['score'] = 0.842
     service = ServiceDouble([item], [] if scenario == 'no_match' else [item],
                             error=RuntimeError('PRIVATE_SERVICE_DETAILS') if scenario == 'service_error' else None)
     app = create_mock_app(retrieval_service_factory=service.factory,

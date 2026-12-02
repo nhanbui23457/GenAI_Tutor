@@ -18,6 +18,7 @@ class Settings:
     app_host: str = field(default_factory=lambda: os.getenv("APP_HOST", "0.0.0.0"))
     app_port: int = field(default_factory=lambda: int(os.getenv("APP_PORT", "8000")))
     curriculum_source_dir: str = field(default_factory=lambda: os.getenv("CURRICULUM_SOURCE_DIR", ""))
+    curriculum_media_dir: str = field(default_factory=lambda: os.getenv("CURRICULUM_MEDIA_DIR", ""))
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""), repr=False)
     jwt_secret: str = field(default_factory=lambda: os.getenv("JWT_SECRET", ""), repr=False)
     access_token_minutes: int = field(default_factory=lambda: int(os.getenv("ACCESS_TOKEN_MINUTES", "30")))
