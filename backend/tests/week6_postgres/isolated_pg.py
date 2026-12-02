@@ -26,7 +26,7 @@ def docker(*args, input=None, env=None):
 
 
 @contextmanager
-def postgres():
+def postgres(*, bootstrap=True):
     name = 'genai-week6-final-' + uuid4().hex[:12]
     password = secrets.token_urlsafe(32)
     environment = dict(os.environ, POSTGRES_PASSWORD=password)
@@ -51,10 +51,14 @@ def postgres():
         sql('CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;')
         migrations = ['001_initial_schema.sql', '003_session_history.sql',
                       '004_account_roles.sql', '005_week6_tutor_state_events.sql', '006_workbook_practice.sql',
-                      '007_student_profile.sql']
-        for filename in migrations:
-            sql((ROOT / 'backend/db/migrations' / filename).read_text(encoding='utf-8'))
-        sql("""
+                      '007_student_profile.sql', '008_week8_knowledge_progress.sql',
+                      '009_week8_lesson_rag_bindings.sql', '010_week8_admin_content.sql',
+                      '011_week8_private_data_api.sql', '012_week8_password_token_revocation.sql',
+                      '013_week8_workbook_knowledge_map.sql']
+        if bootstrap:
+            for filename in migrations:
+                sql((ROOT / 'backend/db/migrations' / filename).read_text(encoding='utf-8'))
+            sql("""
             INSERT INTO book_series (id,code,name) VALUES
               ('00000000-0000-0000-0000-000000000001','CD','Cánh Diều — kiểm thử');
             INSERT INTO textbook_editions (id,book_series_id,grade_level,title) VALUES
@@ -63,7 +67,7 @@ def postgres():
               ('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000002','A1','Kiểm thử A1');
             INSERT INTO lessons (id,curriculum_topic_id,code,title) VALUES
               ('91ebfa59-e661-5c7f-90db-696b8e6a781b','00000000-0000-0000-0000-000000000003','A1-B1','Các thành phần của máy tính');
-        """)
+            """)
 
         class Relay(socketserver.BaseRequestHandler):
             def handle(self):

@@ -45,3 +45,9 @@ class LoginResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_in: int
     student: StudentView
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    current_password: SecretStr = Field(min_length=8, max_length=128)
+    new_password: SecretStr = Field(min_length=8, max_length=128)

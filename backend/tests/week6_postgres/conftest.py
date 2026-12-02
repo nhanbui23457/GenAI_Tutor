@@ -35,6 +35,9 @@ def database(record_testsuite_property):
             version = conn.execute('SHOW server_version').fetchone()[0]
             assert version.startswith('17.')
             record_testsuite_property('postgres_version', version)
+            sys.path.insert(0, str(ROOT / 'backend/scripts'))
+            from sync_curriculum_catalog import sync_catalog
+            assert sync_catalog(conn) == 131
         yield dsn
     assert not docker('ps', '--all', '--quiet', '--filter', 'id=' + info['container_id'])
     record_testsuite_property('container_removed_after_tests', 'true')
@@ -71,6 +74,8 @@ def api(database, monkeypatch):
     with psycopg.connect(database) as conn:
         conn.execute('TRUNCATE students, exercises CASCADE')
     from app.main import app
+    from app.core.operations import rate_limiter
+    rate_limiter.clear()
     assert not app.dependency_overrides
     inputs = []
     generate = FakeGeminiProvider.generate
