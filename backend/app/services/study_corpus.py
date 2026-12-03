@@ -14,9 +14,14 @@ from app.services.retrieval_catalog import ApprovedCorpus
 
 DATA = Path(__file__).with_name('data')
 PINS = {
-    'study_notes.json': '92b385540e6f871874e7eb40c97c4f988e8b5a1aeb2e1d6e0fa73dc78e39e44f',
-    'textbook_catalog.json': 'c7f2507bd37acd3dc10247e81aae8f1aa52c59c9d078eaefbc5a7c753004b914',
+    'study_notes.json': 'a0586843fc3db67c7e8d46f21d504a27dd4e4a1135dd63a778e8df57d7f6e3e4',
+    'textbook_catalog.json': '2cff4f45c39870be10b989b9835d1df486a6b0a1fc51f794be06c4296e1400cb',
 }
+
+
+def source_digest(blob: bytes) -> str:
+    """Pin JSON content consistently after Git checks it out on either OS."""
+    return sha256(blob.replace(b'\r\n', b'\n')).hexdigest()
 
 
 class LocalStudyCorpus:
@@ -26,7 +31,7 @@ class LocalStudyCorpus:
             inputs = {}
             for name, digest in PINS.items():
                 blob = (DATA / name).read_bytes()
-                if sha256(blob).hexdigest() != digest:
+                if source_digest(blob) != digest:
                     raise ValueError('Study source requires review')
                 inputs[name] = json.loads(blob)
             document = inputs['study_notes.json']
