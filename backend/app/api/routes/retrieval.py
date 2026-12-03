@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.dependencies import CurrentStudent
 from app.core.config import get_settings
-from app.db.retrieval_repository import PgVectorRepository
+from app.db.retrieval_repository import PgHybridRepository
 from app.schemas.retrieval import RetrievalQuery, RetrievalResult
 from app.services.local_embedding import get_query_embedder
 from app.services.retrieval_catalog import ApprovedCorpus
@@ -20,7 +20,7 @@ def get_retrieval_service() -> RetrievalService:
         corpus = LocalStudyCorpus()
     else:
         corpus = ApprovedCorpus()
-    return RetrievalService(corpus, PgVectorRepository(), get_query_embedder(settings),
+    return RetrievalService(corpus, PgHybridRepository(), get_query_embedder(settings),
                             min_score=settings.retrieval_min_score)
 
 

@@ -161,8 +161,85 @@ def learning_progress(student_id: UUID):
                 for key in ('total', 'answered', 'correct', 'incorrect', 'needs_review', 'outdated')})
 
 
+def update_lesson_progress(cur, student_id: UUID, catalog, qid: str) -> None:
+    """Mirror current workbook answers into the relational lesson summary.
+
+    Only the reviewed workbook revision counts. Written answers are completed
+    work but are never counted as correct without a grading rule.
+    """
+    metadata = catalog.get(qid)['question']['metadata']
+    grade, series, code = (metadata['grade_level'], metadata['series_code'],
+                           metadata['lesson_code'])
+    cur.execute("""SELECT l.id FROM public.lessons l
+        JOIN public.curriculum_topics t ON t.id=l.curriculum_topic_id
+        JOIN public.textbook_editions e ON e.id=t.textbook_edition_id
+        JOIN public.book_series s ON s.id=e.book_series_id
+        WHERE e.grade_level=%s AND e.subject_code='TIN_HOC' AND s.code=%s AND l.code=%s""",
+        (grade, series, code))
+    lesson_ids = [row['id'] for row in cur.fetchall()]
+    if len(lesson_ids) != 1:
+        raise APIError(503, 'curriculum_not_synced', 'Danh mục bài học trong cơ sở dữ liệu chưa đồng bộ.')
+    ids = catalog.lesson(grade, series, code)
+    cur.execute('SELECT question_id, revision, state FROM public.workbook_progress '
+                'WHERE student_id=%s AND question_id=ANY(%s)',
+                (student_id, [UUID(item) for item in ids]))
+    current = {str(row['question_id']): row['state'] for row in cur.fetchall()
+               if row['revision'] == catalog.get(str(row['question_id']))['revision']}
+    answered = sum(current.get(item, {}).get('attempts', 0) > 0 for item in ids)
+    correct = sum(current.get(item, {}).get('attempts', 0) > 0
+                  and current[item].get('is_correct') is True for item in ids)
+    status = 'completed' if ids and answered == len(ids) else 'in_progress'
+    # No star policy has been approved, so stars remain zero.
+    cur.execute("""INSERT INTO public.student_lesson_progress
+        (student_id, lesson_id, status, completed_exercises, correct_exercises,
+         stars, started_at, completed_at)
+        VALUES (%s,%s,%s,%s,%s,0,clock_timestamp(),
+                CASE WHEN %s='completed' THEN clock_timestamp() ELSE NULL END)
+        ON CONFLICT (student_id, lesson_id) DO UPDATE SET
+            status=EXCLUDED.status,
+            completed_exercises=EXCLUDED.completed_exercises,
+            correct_exercises=EXCLUDED.correct_exercises,
+            completed_at=CASE WHEN EXCLUDED.status='completed'
+                THEN COALESCE(student_lesson_progress.completed_at, clock_timestamp())
+                ELSE NULL END,
+            updated_at=clock_timestamp()""",
+        (student_id, lesson_ids[0], status, answered, correct, status))
+
+
+def update_knowledge_progress(cur, student_id: UUID, qid: str, revision: str, is_correct: bool | None):
+    """Count a graded submission only when an editor approved its exact KU map."""
+    if is_correct is None:
+        return
+    cur.execute("""SELECT knowledge_unit_id FROM public.workbook_knowledge_map
+        WHERE question_id=%s AND question_revision=%s AND review_status='approved'
+        FOR SHARE""", (UUID(qid), revision))
+    mapping = cur.fetchone()
+    if not mapping:
+        return
+    cur.execute("""INSERT INTO public.student_knowledge_progress
+        (student_id,knowledge_unit_id,status,mastery_score,attempts_count,
+         correct_count,max_hint_level,first_practiced_at,last_practiced_at)
+        VALUES (%s,%s,'learning',%s,1,%s,0,clock_timestamp(),clock_timestamp())
+        ON CONFLICT (student_id,knowledge_unit_id) DO UPDATE SET
+            attempts_count=student_knowledge_progress.attempts_count+1,
+            correct_count=student_knowledge_progress.correct_count+EXCLUDED.correct_count,
+            mastery_score=round((student_knowledge_progress.correct_count+EXCLUDED.correct_count)::numeric /
+                                (student_knowledge_progress.attempts_count+1),4),
+            status=CASE
+                WHEN student_knowledge_progress.attempts_count+1>=3 AND
+                     (student_knowledge_progress.correct_count+EXCLUDED.correct_count)::numeric /
+                     (student_knowledge_progress.attempts_count+1)>=0.8 THEN 'mastered'
+                WHEN student_knowledge_progress.attempts_count+1>=2 AND
+                     (student_knowledge_progress.correct_count+EXCLUDED.correct_count)::numeric /
+                     (student_knowledge_progress.attempts_count+1)<0.5 THEN 'review'
+                ELSE 'learning' END,
+            last_practiced_at=clock_timestamp(),updated_at=clock_timestamp()""",
+        (student_id, mapping['knowledge_unit_id'], int(is_correct), int(is_correct)))
+
+
 def apply_event(student_id: UUID, qid: str, event: WorkbookEvent):
-    row = workbook_catalog().get(qid)
+    catalog = workbook_catalog()
+    row = catalog.get(qid)
     body = event.model_dump(mode='json')
     lock = int.from_bytes(sha256(f'workbook:{student_id}'.encode()).digest()[:8], 'big', signed=True)
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
@@ -185,4 +262,7 @@ def apply_event(student_id: UUID, qid: str, event: WorkbookEvent):
                     (student_id, UUID(qid), row['revision'], state['version'], Jsonb(state)))
         cur.execute('INSERT INTO public.workbook_events(student_id, event_id, question_id, request, result) VALUES (%s,%s,%s,%s,%s)',
                     (student_id, event.event_id, UUID(qid), Jsonb(body), Jsonb(state)))
+        if event.action == 'submit':
+            update_lesson_progress(cur, student_id, catalog, qid)
+            update_knowledge_progress(cur, student_id, qid, row['revision'], state['is_correct'])
         return dict(progress=view(qid, state), replayed=False)

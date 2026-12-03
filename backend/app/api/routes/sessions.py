@@ -47,11 +47,13 @@ def messages(session_id: UUID, student: CurrentStudent, limit: int = Query(50, g
     return session_service.list_messages(student["id"], session_id, limit, cursor)
 
 
-@router.post("/{session_id}/messages", response_model=MessageResult, status_code=201)
+@router.post("/{session_id}/messages", response_model=MessageResult, status_code=201,
+             deprecated=True, description='Legacy free-chat history; use /api/v1/week6/sessions for the AI tutor.')
 def send(session_id: UUID, body: MessageCreate, student: CurrentStudent) -> dict:
     return session_service.add_message(student["id"], session_id, body.content)
 
-@router.post("/{session_id}/messages/stream")
+@router.post("/{session_id}/messages/stream", deprecated=True,
+             description='Legacy demo stream; use /api/v1/week6/sessions for the AI tutor.')
 def send_stream(
     session_id: UUID,
     body: MessageCreate,

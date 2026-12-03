@@ -8,7 +8,7 @@ from app.core.errors import APIError
 from app.schemas.retrieval import RetrievalQuery
 from app.services.query_embedding import EmbeddingProfile
 from app.services.retrieval_service import RetrievalService
-from app.services.study_corpus import DATA, LocalStudyCorpus
+from app.services.study_corpus import DATA, PINS, LocalStudyCorpus, source_digest
 from app.services.textbook_catalog import textbook
 
 
@@ -44,6 +44,13 @@ def test_changed_study_source_fails_closed(monkeypatch, name):
     with pytest.raises(APIError) as caught:
         LocalStudyCorpus()
     assert caught.value.code == 'study_catalog_unavailable'
+
+
+@pytest.mark.parametrize('name', ['study_notes.json', 'textbook_catalog.json'])
+def test_source_pin_accepts_git_line_endings_but_rejects_changed_content(name):
+    blob = (DATA / name).read_bytes().replace(b'\r\n', b'\n')
+    assert source_digest(blob) == source_digest(blob.replace(b'\n', b'\r\n')) == PINS[name]
+    assert source_digest(blob + b' ') != PINS[name]
 
 
 def test_new_notes_use_real_retrieval_ranking_and_recheck_exact_selected_lesson():

@@ -8,7 +8,7 @@ from dataclasses import replace
 
 from .context import ContextBuilder, ContextResult, FixtureDisclosurePolicy
 from .provider import ProviderInput
-from .lesson_bindings import ApprovedLessonResolver
+from .lesson_bindings import ApprovedLessonResolver, DatabaseLessonResolver
 from .retrieval_context import FreeChatContextBuilder, _ScopedRetrieval
 
 
@@ -46,7 +46,7 @@ class Week6ContextBuilder(FreeChatContextBuilder):
             builder = ContextBuilder(_NoRetrieval(), FixtureDisclosurePolicy(),
                                      scope_guard=lambda *_: 'unknown')
             return builder.build(state, request, effect, history)
-        approved = isinstance(self.lesson_binding_loader, ApprovedLessonResolver)
+        approved = isinstance(self.lesson_binding_loader, (ApprovedLessonResolver, DatabaseLessonResolver))
         bindings = ()
         if approved:
             base = ProviderInput(mode=state.mode, action=request.action, scope=state.context)

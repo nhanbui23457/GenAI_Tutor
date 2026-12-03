@@ -14,6 +14,12 @@ from .provider import ProviderInput
 from .reducer import Effect
 from .schemas import TutorRequest
 
+# Calibrated on the frozen Week 5 semantic cases for free_chat evidence only:
+# the highest eligible theory/summary score among ten unsupported questions
+# was 0.842; 29/30 supported cases have eligible evidence at or above 0.85.
+# A conservative refusal is preferable to dispatching unrelated SGK text.
+FREE_CHAT_EVIDENCE_FLOOR = 0.85
+
 if TYPE_CHECKING:
     from app.services.retrieval_service import RetrievalService
 
@@ -61,6 +67,8 @@ class _ScopedRetrieval:
                 # Includes Week 5 ContextUnavailable (missing/unapproved linked context).
                 continue
             if canonical != item:
+                continue
+            if item.score < FREE_CHAT_EVIDENCE_FLOOR:
                 continue
             if any(part.content_type.casefold() not in {'theory', 'summary'}
                    for part in [item, *item.context]):

@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 from typing import Literal, Protocol
 
 from pydantic import Field, StrictBool, ValidationError, model_validator
 
 from .schemas import (Action, Answer, DTO, Mode, PublicQuestion, Scope, SolutionDisplay, Text)
+
+logger = logging.getLogger('genai.tutor.provider')
 
 
 class Evidence(DTO):
@@ -164,6 +167,8 @@ def generate(provider: Provider, context: ProviderInput, forbidden_fragments: tu
         source = identity if identity in {'gemini', 'freellmapi'} else 'mock'
         return Generation(output, source, None, True)
     except ProviderFailure as exc:
+        logger.warning('provider_fallback code=%s', exc.code)
         return fallback(context, exc.code)
     except (ValidationError, ValueError, TypeError):
+        logger.warning('provider_fallback code=provider_invalid_output')
         return fallback(context, 'provider_invalid_output')
