@@ -4,7 +4,6 @@ Call ``sync_catalog(connection)`` inside an existing transaction. The CLI accept
 only a loopback PostgreSQL DSN so it cannot write to a remote Supabase project.
 """
 import argparse
-from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -16,7 +15,7 @@ import psycopg
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'backend'))
-from app.services.study_corpus import PINS
+from app.services.study_corpus import PINS, source_digest
 from app.services.textbook_catalog import INDEX
 
 SERIES_NAMES = {'CD': 'Cánh Diều', 'CTST': 'Chân Trời Sáng Tạo', 'KNTT': 'Kết Nối Tri Thức'}
@@ -24,7 +23,7 @@ SERIES_NAMES = {'CD': 'Cánh Diều', 'CTST': 'Chân Trời Sáng Tạo', 'KNTT'
 
 def catalog():
     blob = INDEX.read_bytes()
-    if sha256(blob).hexdigest() != PINS['textbook_catalog.json']:
+    if source_digest(blob) != PINS['textbook_catalog.json']:
         raise ValueError('Textbook catalog changed; review required')
     books = json.loads(blob)['books']
     keys = [(book['grade_level'], book['series_code'], lesson['lesson_code'])
