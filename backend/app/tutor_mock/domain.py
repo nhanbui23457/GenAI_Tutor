@@ -22,7 +22,7 @@ class FixturePolicy:
     reveal_after_attempts: int = 3
 
     def __post_init__(self):
-        approved = self.version == 'approved_a1b1_D01_D02_v1'
+        approved = self.version in {'approved_a1b1_D01_D02_v1', 'db_approved_D01_D02_v1'}
         if approved:
             if self.grant_on_correct is not True or self.reveal_after_attempts != 3:
                 raise ValueError('Approved D01/D02 policy cannot be modified')
@@ -110,7 +110,8 @@ APPROVED_A1B1 = UUID('91ebfa59-e661-5c7f-90db-696b8e6a781b')
 
 
 def _approved_practice(exercise: PrivateExercise) -> bool:
-    return (exercise.provenance == 'owner_approved_ai_a1b1_v1'
+    return (exercise.provenance == 'db_approved_v1' and exercise.revision == 'db_approved_v1'
+            or exercise.provenance == 'owner_approved_ai_a1b1_v1'
             and exercise.revision == 'practice_a1b1_v1'
             and exercise.lesson_id == APPROVED_A1B1)
 
@@ -138,8 +139,9 @@ def validate_plan(state: LearningState) -> None:
         if exercise.lesson_id != state.context.lesson_id:
             raise TutorError('practice_catalog_not_ready')
         if exercise.provenance != 'test_fixture_only' and not (
-                _approved_practice(exercise) and state.context.grade_level == 3
-                and state.context.series_code == 'CD'):
+                _approved_practice(exercise) and (
+                    exercise.provenance == 'db_approved_v1' or
+                    state.context.grade_level == 3 and state.context.series_code == 'CD')):
             raise TutorError('practice_catalog_not_ready')
         validate_answer(exercise, exercise.answer_key)
         if len(exercise.hints) > 3 or any(not h.strip() or len(h) > 4000 for h in exercise.hints):

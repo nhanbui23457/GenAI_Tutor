@@ -37,26 +37,29 @@ def verify_secret(value: str, stored_hash: str) -> bool:
         return False
 
 
-def create_access_token(student_id: UUID) -> str:
+def create_access_token(student_id: UUID, token_version: int) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode({
-        "sub": str(student_id), "iat": now,
+        "sub": str(student_id), "ver": token_version, "iat": now,
         "exp": now + timedelta(minutes=get_settings().access_token_minutes),
         "iss": ISSUER, "aud": AUDIENCE, "type": "access",
     }, auth_secret(), algorithm="HS256")
 
 
-def decode_access_token(token: str) -> UUID:
+def decode_access_token(token: str) -> tuple[UUID, int]:
     secret = auth_secret()
     try:
         if len(token) > 4096:
             raise ValueError
         payload = jwt.decode(
             token, secret, algorithms=["HS256"], issuer=ISSUER, audience=AUDIENCE,
-            options={"require": ["sub", "iat", "exp", "iss", "aud", "type"]},
+            options={"require": ["sub", "ver", "iat", "exp", "iss", "aud", "type"]},
         )
         if payload["type"] != "access":
             raise ValueError
-        return UUID(payload["sub"])
+        version = payload['ver']
+        if type(version) is not int or version < 0:
+            raise ValueError
+        return UUID(payload["sub"]), version
     except (jwt.InvalidTokenError, ValueError, TypeError, AttributeError) as exc:
         raise APIError(401, "invalid_token", "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.") from exc

@@ -225,4 +225,7 @@ def configured_practice_catalog():
     settings = get_settings()
     if settings.week6_practice_approved_enabled and settings.app_env == 'test':
         return ApprovedPracticeCatalog()
+    if settings.week6_api_enabled:
+        from .database_practice import DatabasePracticeCatalog
+        return DatabasePracticeCatalog()
     return None

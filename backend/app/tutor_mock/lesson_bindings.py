@@ -1,6 +1,7 @@
 """Six owner-approved lesson bindings; opt-in test use, no inferred KU UUIDs."""
 from hashlib import sha256
 import json
+import logging
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
@@ -11,6 +12,7 @@ from .context import LessonEvidenceBinding
 ROOT = Path(__file__).resolve().parents[3]
 APPROVAL_PATH = Path(__file__).with_name('data') / 'lesson_rag_approval_v1.json'
 APPROVAL_SHA256 = '9e1eaf35a93d1b31c3f2ebfcc866fdd827a8c5ede4b3c1b829ce9817528cec7e'
+logger = logging.getLogger('genai.tutor.lesson_bindings')
 
 
 class RuntimeLessonBinding(LessonEvidenceBinding):
@@ -36,6 +38,7 @@ def current_catalog(lesson_ids):
 
 class ApprovedLessonResolver:
     """Recheck all six pins/approvals/catalog rows on each call; no authority cache."""
+    trusted = True
     def __init__(self, *, artifact_path=APPROVAL_PATH, corpus_factory=None, catalog_loader=None):
         self.artifact_path = artifact_path
         self.corpus_factory = corpus_factory or ApprovedCorpus
@@ -96,10 +99,67 @@ class ApprovedLessonResolver:
             return ()
 
 
+class DatabaseLessonResolver:
+    """Use only admin-approved DB bindings backed by the pinned accepted corpus."""
+    trusted = True
+
+    def __init__(self, *, corpus_factory=None, catalog_loader=None):
+        self.corpus_factory = corpus_factory or ApprovedCorpus
+        self.catalog_loader = catalog_loader or current_catalog
+
+    def __call__(self, lesson_id):
+        from psycopg.rows import dict_row
+        from app.db.client import get_connection
+        try:
+            with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+                cur.execute("""SELECT lesson_id, chunk_id, content_sha256,
+                    knowledge_unit_key, role, usage, review_status
+                    FROM public.lesson_rag_bindings WHERE lesson_id=%s
+                    ORDER BY usage, chunk_id""", (lesson_id,))
+                rows = cur.fetchall()
+            if not rows or any(row['review_status'] != 'approved' for row in rows):
+                return ()
+            lesson = self.catalog_loader((lesson_id,)).get(str(lesson_id))
+            if not lesson or not lesson['is_active'] or lesson['subject_code'] != 'TIN_HOC':
+                return ()
+            corpus = self.corpus_factory()
+            allowed = corpus.allowed(lesson['grade_level'], lesson['series_code'])
+            bindings = []
+            for row in rows:
+                cid = str(row['chunk_id'])
+                if (cid not in allowed or cid in corpus.warning_ids
+                        or allowed[cid] != row['content_sha256']):
+                    return ()
+                part = corpus.bundle(cid)
+                if (part['content_type'] not in {'theory', 'summary'}
+                        or part['metadata']['lesson_code'] != lesson['code']
+                        or part['metadata']['topic_code'] != lesson['topic_code']
+                        or part['grade_level'] != lesson['grade_level']
+                        or part['series_code'] != lesson['series_code']
+                        or part['content_sha256'] != row['content_sha256']
+                        or part['context'] or part['images'] or part['parent_question_id']
+                        or not any(link['proposal_key'] == row['knowledge_unit_key']
+                                   and link['role'] == row['role']
+                                   for link in part['knowledge_units'])
+                        or row['usage'] == 'core' and row['role'] != 'primary'):
+                    return ()
+                bindings.append(RuntimeLessonBinding(lesson_id=lesson_id, chunk_id=cid,
+                    knowledge_unit_key=row['knowledge_unit_key'],
+                    content_sha256=row['content_sha256'], role=row['role'], usage=row['usage']))
+            return tuple(bindings) if any(item.usage == 'core' for item in bindings) else ()
+        except Exception as exc:
+            # A missing migration, changed evidence, or missing source is never
+            # permission to let a lesson request fall back to broad free chat.
+            logger.warning('lesson_binding_unavailable cause=%s', type(exc).__name__)
+            return ()
+
+
 def configured_context():
     from app.core.config import get_settings
     from .curriculum_context import Week6ContextBuilder
     settings = get_settings()
     if settings.week6_lesson_rag_enabled and settings.app_env == 'test':
         return Week6ContextBuilder(lesson_binding_loader=ApprovedLessonResolver())
+    if settings.week6_api_enabled:
+        return Week6ContextBuilder(lesson_binding_loader=DatabaseLessonResolver())
     return Week6ContextBuilder()
