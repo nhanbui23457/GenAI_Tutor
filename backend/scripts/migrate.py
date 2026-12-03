@@ -32,7 +32,9 @@ def files() -> list[Path]:
 
 
 def digest(path: Path) -> str:
-    return sha256(path.read_bytes()).hexdigest()
+    # Git can check out the same SQL with CRLF on Windows and LF on Linux.
+    # Hash canonical LF bytes so migration history survives that checkout change.
+    return sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 
 def sql_body(path: Path) -> str:
