@@ -30,11 +30,11 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-test.txt
       - run: python -m pip install -r backend/requirements-test.txt
-      - run: python -m pytest backend/tests/week6/test_b7_retrieval.py -q --confcutdir=backend/tests/week6
+      - run: python -m pytest backend/tests/tutor/test_b7_retrieval.py -q --confcutdir=backend/tests/tutor
         env:
           PYTHON_DOTENV_DISABLED: '1'
       - run: docker pull pgvector/pgvector:0.8.2-pg17
-      - run: python -m pytest backend/tests/week6_postgres/test_week8_admin.py backend/tests/week6_postgres/test_week8_practice.py backend/tests/week6_postgres/test_week8_knowledge_progress.py backend/tests/week6_postgres/test_week8_lesson_rag.py backend/tests/week6_postgres/test_week8_workbook_knowledge.py backend/tests/week6_postgres/test_week8_migrate_runner.py backend/tests/week6_postgres/test_week8_operations.py -q --confcutdir=backend/tests/week6_postgres
+      - run: python -m pytest backend/tests/tutor_postgres/test_week8_admin.py backend/tests/tutor_postgres/test_week8_practice.py backend/tests/tutor_postgres/test_week8_knowledge_progress.py backend/tests/tutor_postgres/test_week8_lesson_rag.py backend/tests/tutor_postgres/test_week8_workbook_knowledge.py backend/tests/tutor_postgres/test_week8_migrate_runner.py backend/tests/tutor_postgres/test_week8_operations.py -q --confcutdir=backend/tests/tutor_postgres
         env:
           PYTHON_DOTENV_DISABLED: '1'
       - run: docker build -f backend/Dockerfile -t genai-tutor-backend:ci .
