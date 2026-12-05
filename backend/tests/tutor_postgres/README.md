@@ -5,7 +5,7 @@ Chạy từ gốc repository, bằng Python trong môi trường đã cài depen
 `pgvector/pgvector:0.8.2-pg17`; runner dùng `--pull=never`, không tự tải image.
 
 ```powershell
-backend/.venv/Scripts/python.exe -B backend/scripts/test_week6_final.py --output docs/week6/acceptance-20261115
+backend/.venv/Scripts/python.exe -B backend/scripts/test_week6_final.py --output docs/acceptance/week6/acceptance-20261115
 ```
 
 `--suite offline` hoặc `--suite postgres` chạy riêng để điều tra lỗi; khi chốt

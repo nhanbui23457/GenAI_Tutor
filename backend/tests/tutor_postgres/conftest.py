@@ -1,4 +1,4 @@
-"""Native PostgreSQL acceptance; run with --confcutdir=backend/tests/week6_postgres."""
+"""Native PostgreSQL acceptance; run with --confcutdir=backend/tests/tutor_postgres."""
 import os
 from pathlib import Path
 import secrets

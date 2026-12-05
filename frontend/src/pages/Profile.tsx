@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import ChangePasswordForm from '../components/ChangePasswordForm'
 import { useAuth } from '../auth/useAuth'
 import { MAX_NAME_LENGTH } from '../lib/displayName'
 import { GRADE_OPTIONS } from '../lib/grades'
@@ -147,6 +148,7 @@ export default function Profile() {
               <dd className="font-bold text-[#193456]">{student?.created_at ? dateFormat.format(new Date(student.created_at)) : '—'}</dd>
             </div>
           </dl>
+          <ChangePasswordForm />
         </section>
       </div>
 

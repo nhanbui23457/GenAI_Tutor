@@ -57,6 +57,11 @@ export default function Login() {
         <form onSubmit={handleSubmit} className="p-7 sm:p-10">
           <h2 className="text-2xl font-black text-[#193456]">Đăng nhập</h2>
           <p className="mt-2 text-sm text-[#5A7192]">Nhập thông tin tài khoản của em.</p>
+          {location.state?.passwordChanged && (
+            <p role="status" className="mt-4 rounded-xl bg-[#E7F5ED] p-3 text-sm font-semibold text-[#24734B]">
+              Đã đổi mật khẩu. Em đăng nhập lại bằng mật khẩu mới nhé.
+            </p>
+          )}
           {location.state?.registered && (
             <p role="status" className="mt-4 rounded-xl bg-[#E7F5ED] p-3 text-sm font-semibold text-[#24734B]">
               Đăng ký thành công. Em hãy đăng nhập.
