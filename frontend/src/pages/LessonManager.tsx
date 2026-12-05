@@ -144,7 +144,7 @@ function LessonForm({ topic, initial, onSaved, onCancel }: {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [sortOrder, setSortOrder] = useState(String(initial?.sort_order ?? 0))
   const [content, setContent] = useState(initial?.content_md ?? '')
-  const [sourceState, setSourceState] = useState<{ loading: boolean; sections: StudySection[]; error: string; loaded: boolean }>({ loading: false, sections: [], error: '', loaded: false })
+  const [sourceState, setSourceState] = useState<{ code: string; loading: boolean; sections: StudySection[]; error: string; loaded: boolean }>({ code: '', loading: false, sections: [], error: '', loaded: false })
   const [cover, setCover] = useState<{ path: string | null; url: string | null }>({ path: initial?.cover_image_path ?? null, url: coverUrl(initial?.cover_image_path ?? null) })
   const [coverBusy, setCoverBusy] = useState(false)
   const { busy, error, setError, run } = useSaving()
@@ -154,19 +154,15 @@ function LessonForm({ topic, initial, onSaved, onCancel }: {
 
   useEffect(() => {
     const lessonCode = code.trim()
-    if (!CODE_PATTERN.test(lessonCode)) {
-      setSourceState({ loading: false, sections: [], error: '', loaded: false })
-      return
-    }
+    if (!CODE_PATTERN.test(lessonCode)) return
     const controller = new AbortController()
-    setSourceState((state) => ({ ...state, loading: true, error: '' }))
     const timer = window.setTimeout(() => {
       api.studyLesson(topic.grade_level, topic.series_code, lessonCode, controller.signal)
         .then((study) => {
-          if (!controller.signal.aborted) setSourceState({ loading: false, sections: study.sections, error: '', loaded: true })
+          if (!controller.signal.aborted) setSourceState({ code: lessonCode, loading: false, sections: study.sections, error: '', loaded: true })
         })
         .catch((cause) => {
-          if (!controller.signal.aborted) setSourceState({ loading: false, sections: [], error: errorMessage(cause), loaded: true })
+          if (!controller.signal.aborted) setSourceState({ code: lessonCode, loading: false, sections: [], error: errorMessage(cause), loaded: true })
         })
     }, 300)
     return () => { window.clearTimeout(timer); controller.abort() }
@@ -179,6 +175,7 @@ function LessonForm({ topic, initial, onSaved, onCancel }: {
     const block = `## ${section.title || 'Nội dung tham khảo'}\n\n${section.content.trim()}\n\n> Nguồn: ${section.source_title}${pages}`
     setContent((current) => `${current.trimEnd()}${current.trim() ? '\n\n' : ''}${block}\n`)
   }
+  const sourceMatchesCode = sourceState.code === code.trim()
 
   async function chooseCover(file: File | undefined) {
     if (!file) return
@@ -240,7 +237,7 @@ function LessonForm({ topic, initial, onSaved, onCancel }: {
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
                 {!CODE_PATTERN.test(code.trim())
                   ? <p className="rounded-xl bg-white p-4 text-sm text-[#7186A4]">Nhập mã bài hợp lệ để tìm tài liệu cùng lớp và bộ sách.</p>
-                  : sourceState.loading
+                  : !sourceMatchesCode || sourceState.loading
                     ? <div className="animate-pulse rounded-xl bg-white p-4 text-sm font-semibold text-[#7186A4]">Đang tìm đoạn trích của bài…</div>
                     : sourceState.error
                       ? <div role="status" className="rounded-xl bg-amber-50 p-4 text-sm leading-5 text-amber-800">Chưa tải được tài liệu cho mã bài này. Có thể bài chưa có trong danh mục nguồn đã duyệt.</div>
