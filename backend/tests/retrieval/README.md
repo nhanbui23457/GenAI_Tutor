@@ -12,8 +12,8 @@ python -B backend/scripts/test_week5_offline.py
 Hai bộ test importer/runner có thể chạy riêng:
 
 ```powershell
-python -B -m unittest discover -s backend/tests/week5 -p test_development_import.py -v
-python -B -m unittest discover -s backend/tests/week5 -p test_retrieval_e2e_runner.py -v
+python -B -m unittest discover -s backend/tests/retrieval -p test_development_import.py -v
+python -B -m unittest discover -s backend/tests/retrieval -p test_retrieval_e2e_runner.py -v
 ```
 
 `retrieval_unit_fixtures.py` đọc dataset và quyết định đã duyệt trong repository,
@@ -28,7 +28,7 @@ tự tạo thư mục tạm trong workspace, không cần thư mục `tmp` có d
 
 ## Kiểm tra artifact thật theo yêu cầu riêng
 
-`backend/tests/integration/week5/test_local_artifacts.py` nằm ngoài discovery
+`backend/tests/integration/retrieval/test_local_artifacts.py` nằm ngoài discovery
 offline. Chỉ chạy khi đã được phép và nhận đủ artifact riêng:
 
 - Bundle model đã xác minh trong `backend/models/`.
@@ -37,7 +37,7 @@ offline. Chỉ chạy khi đã được phép và nhận đủ artifact riêng:
 
 ```powershell
 $env:WEEK5_REAL_ARTIFACT_TESTS = '1'
-python -B -m unittest discover -s backend/tests/integration/week5 -p test_local_artifacts.py -v
+python -B -m unittest discover -s backend/tests/integration/retrieval -p test_local_artifacts.py -v
 Remove-Item Env:WEEK5_REAL_ARTIFACT_TESTS
 ```
 

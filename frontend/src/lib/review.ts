@@ -1,83 +1,78 @@
-import type { LessonCatalogItem } from './api'
-import { isMastered, type PracticeResult } from './progress'
+import type { LearningProgressData, LessonCatalogItem, PracticeSessionSummary } from './api'
+import { lessonKey, practiceFinished } from './progress'
 
 /*
- * Tìm bài cần ôn từ kết quả luyện tập thật (tổng kết của từng phiên luyện tập).
- * Backend chưa có điểm thành thạo theo kiến thức, nên đánh giá theo bài:
- * chưa làm xong, phải xem đáp án, hoặc tỉ lệ đúng ngay lần đầu thấp.
+ * Tìm bài học cần luyện tập từ GET /workbook/progress:
+ * - Luyện tập cùng Tí Bot (phiên mới nhất của bài): chưa làm xong, phải xem đáp án, hoặc đúng dưới 70%.
+ * - Vở bài tập: còn câu làm sai.
+ * Điểm yếu theo kiến thức (GET /me/weak-points) hiển thị riêng ở trang Ôn luyện.
  */
 
-export const FIRST_TRY_TARGET = 0.7
+export const CORRECT_TARGET = 0.7
 
 export type LessonReview = {
   lesson: LessonCatalogItem
-  /** Phiên luyện tập gần nhất của bài. */
-  sessionId: string
-  finished: boolean
+  /** Lý do cần luyện, mỗi lý do kèm chỗ để luyện lại. */
+  reasons: { text: string; target: 'practice' | 'workbook' }[]
+  /** Câu đúng / câu đã làm (gộp luyện tập + vở bài tập). */
+  correct: number
   answered: number
-  firstTry: number
-  revealed: number
-  /** Tỉ lệ đúng ngay lần đầu, null khi chưa trả lời câu nào. */
-  firstTryRate: number | null
-  practicedAt: string
-  reasons: string[]
+  updatedAt: string | null
 }
 
-export type ReviewPlan = {
-  needsReview: LessonReview[]
-  solid: LessonReview[]
-}
+export type ReviewPlan = { needsReview: LessonReview[]; solid: LessonReview[] }
 
-export function reviewOf(lesson: LessonCatalogItem, result: PracticeResult): LessonReview {
-  const { summary } = result.learning
-  const later = Math.max(0, summary.correct_eventually_count - summary.correct_first_attempt_count)
-  const answered = summary.correct_first_attempt_count + later + summary.revealed_count
-  const firstTryRate = answered ? summary.correct_first_attempt_count / answered : null
-  const finished = isMastered(result.learning)
+const newer = (a: string | null, b: string | null) => (!a ? b : !b ? a : a > b ? a : b)
 
-  const reasons: string[] = []
-  if (!finished) reasons.push('Chưa làm xong bài luyện tập')
-  if (summary.revealed_count > 0) reasons.push(`Phải xem đáp án ${summary.revealed_count} câu`)
-  if (firstTryRate !== null && firstTryRate < FIRST_TRY_TARGET) reasons.push(`Đúng ngay lần đầu ${Math.round(firstTryRate * 100)}%`)
-
-  return {
-    lesson,
-    sessionId: result.session.id,
-    finished,
-    answered,
-    firstTry: summary.correct_first_attempt_count,
-    revealed: summary.revealed_count,
-    firstTryRate,
-    practicedAt: result.session.updated_at,
-    reasons,
-  }
-}
-
-/** Bài yếu hơn lên trước: chưa xong → xem đáp án nhiều → tỉ lệ đúng ngay thấp. */
-function weaker(a: LessonReview, b: LessonReview) {
-  return Number(a.finished) - Number(b.finished)
-    || b.revealed - a.revealed
-    || (a.firstTryRate ?? 0) - (b.firstTryRate ?? 0)
-}
-
-export function buildReviewPlan(
-  practiceResults: PracticeResult[],
-  catalog: LessonCatalogItem[],
-): ReviewPlan {
+export function buildReviewPlan(progress: LearningProgressData | null, catalog: LessonCatalogItem[]): ReviewPlan {
+  if (!progress) return { needsReview: [], solid: [] }
   const byId = new Map(catalog.map((lesson) => [lesson.id, lesson]))
+  const byKey = new Map(catalog.map((lesson) => [lessonKey(lesson.grade_level, lesson.series_code, lesson.code), lesson]))
 
   // Mỗi bài chỉ xét phiên luyện tập mới nhất (lần luyện lại gần đây phản ánh đúng hơn).
-  const latest = new Map<string, PracticeResult>()
-  for (const result of practiceResults) {
-    const id = result.session.current_lesson_id
-    if (!id || !byId.has(id)) continue
-    const seen = latest.get(id)
-    if (!seen || seen.session.updated_at < result.session.updated_at) latest.set(id, result)
+  const latest = new Map<string, PracticeSessionSummary>()
+  for (const session of progress.practice_sessions) {
+    if (!session.lesson_id || !byId.has(session.lesson_id)) continue
+    const seen = latest.get(session.lesson_id)
+    if (!seen || seen.updated_at < session.updated_at) latest.set(session.lesson_id, session)
   }
 
-  const reviews = [...latest.entries()].map(([id, result]) => reviewOf(byId.get(id) as LessonCatalogItem, result))
+  const reviews = new Map<string, LessonReview>()
+  const entry = (lesson: LessonCatalogItem) => {
+    const existing = reviews.get(lesson.id)
+    if (existing) return existing
+    const created: LessonReview = { lesson, reasons: [], correct: 0, answered: 0, updatedAt: null }
+    reviews.set(lesson.id, created)
+    return created
+  }
+
+  for (const [lessonId, session] of latest) {
+    const review = entry(byId.get(lessonId) as LessonCatalogItem)
+    review.correct += session.correct
+    review.answered += session.completed
+    review.updatedAt = newer(review.updatedAt, session.updated_at)
+    if (!practiceFinished(session)) review.reasons.push({ text: 'Chưa làm xong bài luyện tập', target: 'practice' })
+    if (session.revealed > 0) review.reasons.push({ text: `Phải xem đáp án ${session.revealed} câu`, target: 'practice' })
+    if (session.completed > 0 && session.correct / session.completed < CORRECT_TARGET) {
+      review.reasons.push({ text: `Luyện tập đúng ${Math.round((session.correct / session.completed) * 100)}%`, target: 'practice' })
+    }
+  }
+
+  for (const row of progress.lessons) {
+    const lesson = byKey.get(lessonKey(row.grade_level, row.series_code, row.lesson_code))
+    if (!lesson || row.answered === 0) continue
+    const review = entry(lesson)
+    review.correct += row.correct
+    review.answered += row.correct + row.incorrect
+    review.updatedAt = newer(review.updatedAt, row.updated_at)
+    if (row.incorrect > 0) review.reasons.push({ text: `Còn ${row.incorrect} câu vở bài tập làm sai`, target: 'workbook' })
+  }
+
+  const all = [...reviews.values()]
+  const rate = (r: LessonReview) => (r.answered ? r.correct / r.answered : 1)
   return {
-    needsReview: reviews.filter((review) => review.reasons.length > 0).sort(weaker),
-    solid: reviews.filter((review) => review.reasons.length === 0).sort((a, b) => b.practicedAt.localeCompare(a.practicedAt)),
+    // Nhiều lý do hơn, tỉ lệ đúng thấp hơn → yếu hơn → lên trước.
+    needsReview: all.filter((r) => r.reasons.length > 0).sort((a, b) => b.reasons.length - a.reasons.length || rate(a) - rate(b)),
+    solid: all.filter((r) => r.reasons.length === 0).sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '')),
   }
 }

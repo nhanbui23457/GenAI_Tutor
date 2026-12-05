@@ -4,12 +4,12 @@ import { useAuth } from '../auth/useAuth'
 import type { LearningSession } from '../lib/api'
 import { useSavedGrade } from '../lib/useSavedGrade'
 import { paths } from '../lib/routes'
-import { isMastered, useProgressDashboard, type DayActivity, type ProgressSummary } from '../lib/progress'
+import { practiceFinished, useProgressDashboard, type DayActivity, type ProgressSummary } from '../lib/progress'
 
 const card = 'rounded-3xl border border-[#D8E5F7] bg-white p-5 sm:p-7'
 
 // Đã kiểm tra bằng validator của dataviz (CVD, chroma, độ sáng); số liệu luôn hiển thị kèm chữ.
-const PRACTICE_COLORS = { firstTry: '#2465DE', later: '#5FA0F7', revealed: '#D98E04' }
+const PRACTICE_COLORS = { practiceCorrect: '#2465DE', revealed: '#D98E04', workbookCorrect: '#22A06B', workbookIncorrect: '#E5534B', needsReview: '#8DA0BC' }
 
 const MODE_INFO: Record<string, { label: string; icon: string; badge: string }> = {
   lesson: { label: 'Học bài', icon: '📘', badge: 'bg-[#EAF2FF] text-[#2465DE]' },
@@ -111,40 +111,44 @@ function ActivityChart({ days }: { days: DayActivity[] }) {
 }
 
 function PracticeBreakdown({ summary }: { summary: ProgressSummary }) {
-  const { firstTry, later, revealed, attempts } = summary.practice
-  const total = firstTry + later + revealed
+  const { practice, workbook } = summary
   const rows = [
-    { key: 'firstTry', label: 'Đúng ngay lần đầu', value: firstTry, color: PRACTICE_COLORS.firstTry },
-    { key: 'later', label: 'Đúng sau khi thử lại', value: later, color: PRACTICE_COLORS.later },
-    { key: 'revealed', label: 'Đã xem đáp án', value: revealed, color: PRACTICE_COLORS.revealed },
-  ]
+    { key: 'practiceCorrect', label: 'Luyện tập: làm đúng', value: practice.correct },
+    { key: 'revealed', label: 'Luyện tập: xem đáp án', value: practice.revealed },
+    { key: 'workbookCorrect', label: 'Vở bài tập: làm đúng', value: workbook.correct },
+    { key: 'workbookIncorrect', label: 'Vở bài tập: còn sai', value: workbook.incorrect },
+    { key: 'needsReview', label: 'Vở bài tập: chờ thầy cô xem', value: workbook.needsReview },
+  ] as const
+  const total = rows.reduce((sum, row) => sum + row.value, 0)
 
   if (!total) {
     return (
       <div className="mt-6 rounded-2xl bg-[#F5F8FF] p-5 text-center">
         <p className="text-3xl" aria-hidden="true">🎯</p>
         <p className="mt-2 font-bold text-[#193456]">Chưa có câu luyện tập nào</p>
-        <p className="mt-1 text-sm text-[#5A7192]">Học xong một bài rồi bấm “Luyện tập” để bắt đầu nhé!</p>
+        <p className="mt-1 text-sm text-[#5A7192]">Học xong một bài rồi làm luyện tập hoặc vở bài tập để bắt đầu nhé!</p>
       </div>
     )
   }
 
   return (
     <div className="mt-5">
-      <div className="flex items-end gap-2">
-        <span className="text-4xl font-black text-[#193456]">{summary.firstTryRate}%</span>
-        <span className="pb-1.5 text-sm font-semibold text-[#5A7192]">đúng ngay lần đầu</span>
-      </div>
+      {summary.correctRate !== null && (
+        <div className="flex items-end gap-2">
+          <span className="text-4xl font-black text-[#193456]">{summary.correctRate}%</span>
+          <span className="pb-1.5 text-sm font-semibold text-[#5A7192]">câu làm đúng</span>
+        </div>
+      )}
       <div className="mt-4 flex h-4 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={rows.map((r) => `${r.label}: ${r.value} câu`).join(', ')}>
         {rows.filter((r) => r.value).map((r) => (
-          <div key={r.key} title={`${r.label}: ${r.value} câu`} style={{ width: `${(r.value / total) * 100}%`, background: r.color }} />
+          <div key={r.key} title={`${r.label}: ${r.value} câu`} style={{ width: `${(r.value / total) * 100}%`, background: PRACTICE_COLORS[r.key] }} />
         ))}
       </div>
       <ul className="mt-5 space-y-3">
-        {rows.map((r) => (
+        {rows.filter((r) => r.value).map((r) => (
           <li key={r.key} className="flex items-center justify-between gap-3 text-sm">
             <span className="flex items-center gap-2.5 text-[#5A7192]">
-              <span className="h-3 w-3 rounded-[4px]" style={{ background: r.color }} aria-hidden="true" />
+              <span className="h-3 w-3 rounded-[4px]" style={{ background: PRACTICE_COLORS[r.key] }} aria-hidden="true" />
               {r.label}
             </span>
             <span className="font-bold text-[#193456]">{r.value} câu</span>
@@ -152,7 +156,7 @@ function PracticeBreakdown({ summary }: { summary: ProgressSummary }) {
         ))}
       </ul>
       <p className="mt-5 border-t border-[#E7EEF8] pt-4 text-sm text-[#5A7192]">
-        Tổng cộng <b className="text-[#193456]">{attempts}</b> lượt trả lời trong {summary.practiceResults.length} phiên luyện tập gần nhất.
+        Gồm <b className="text-[#193456]">{practice.sessions}</b> phiên luyện tập gần nhất và <b className="text-[#193456]">{workbook.answered}</b> câu vở bài tập đã làm.
       </p>
     </div>
   )
@@ -221,7 +225,7 @@ export default function LearningProgress() {
             label="Câu đã luyện"
             value={summary.questionsDone}
             unit="câu"
-            hint={summary.firstTryRate === null ? 'Câu đã luyện tập' : `Đã luyện · ${summary.firstTryRate}% đúng ngay lần đầu`}
+            hint={summary.correctRate === null ? 'Luyện tập + vở bài tập' : `Đã làm · ${summary.correctRate}% câu đúng`}
             icon="✏️"
             tone="bg-[#FFF5DC]"
           />
@@ -297,7 +301,7 @@ export default function LearningProgress() {
               <ul className="mt-3 divide-y divide-[#E7EEF8]">
                 {summary.recent.map((session) => {
                   const info = MODE_INFO[session.mode] ?? { label: session.mode, icon: '📄', badge: 'bg-[#F5F8FF] text-[#5A7192]' }
-                  const result = summary.practiceResults.find((r) => r.session.id === session.id)
+                  const result = summary.practiceSessions.find((r) => r.session_id === session.id)
                   return (
                     <li key={session.id}>
                       <Link to={sessionLink(session)} className="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-3.5 transition hover:bg-[#F5F8FF]">
@@ -306,7 +310,7 @@ export default function LearningProgress() {
                           <span className="block truncate font-bold text-[#193456]">{session.title || info.label}</span>
                           <span className="mt-0.5 block text-sm text-[#5A7192]">
                             {relativeDay(session.updated_at)}
-                            {result && ` · ${result.learning.completed_count} câu${isMastered(result.learning) ? ' · Hoàn thành' : ''}`}
+                            {result && ` · ${result.completed}/${result.total} câu${practiceFinished(result) ? ' · Hoàn thành' : ''}`}
                           </span>
                         </span>
                         <span className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold ${info.badge}`}>

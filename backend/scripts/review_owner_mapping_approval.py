@@ -19,7 +19,7 @@ JSON_REPORT = FOLDER + 'owner_mapping_approval_review.json'
 MD_REPORT = FOLDER + 'owner_mapping_approval_review.md'
 MANIFEST = FOLDER + 'owner_mapping_approval_manifest.json'
 SCRIPT = 'backend/scripts/review_owner_mapping_approval.py'
-TEST = 'backend/tests/week5/test_review_owner_mapping_approval.py'
+TEST = 'backend/tests/retrieval/test_review_owner_mapping_approval.py'
 PACKET_SHA256 = 'da3c6e8dfaf28bea6f7bf39c21af85a68e5743f9f5bf9668bfa7ed49d39d59e7'
 HELD_SOFTWARE = (
     '3da838d0-8dd8-571a-8095-4c01cc75c767', '75c8e39b-8e49-587a-9ef0-34f53179762a')
