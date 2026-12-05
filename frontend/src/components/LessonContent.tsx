@@ -1,5 +1,10 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { apiUrl } from '../lib/api'
+
+type HastNode = { type?: string; value?: string; children?: HastNode[] }
+const textOf = (node: HastNode | undefined): string => node?.value ?? (node?.children ?? []).map(textOf).join('')
+const isWarning = (node: unknown) => /^\s*(⚠️|⚠|❗|chú ý|lưu ý)/i.test(textOf(node as HastNode))
 
 /*
  * Hiển thị nội dung bài học viết bằng Markdown, kiểu dành cho học sinh tiểu học:
@@ -22,14 +27,15 @@ export default function LessonContent({ content }: { content: string }) {
           ul: ({ children }) => <ul className="mb-4 list-disc space-y-1.5 pl-6 marker:text-[#2465DE]">{children}</ul>,
           ol: ({ children }) => <ol className="mb-4 list-decimal space-y-1.5 pl-6 marker:font-black marker:text-[#2465DE]">{children}</ol>,
           li: ({ children }) => <li className="pl-1">{children}</li>,
-          blockquote: ({ children }) => (
-            <blockquote className="my-5 rounded-2xl border-2 border-amber-200 bg-[#FFF8E6] px-5 py-4 text-[#7A5A00] [&>p]:mb-1">
+          // Khung mẹo (> 💡 …) màu vàng, khung chú ý (> ⚠️ …) màu đỏ nhạt — khớp nút chèn trong trình soạn.
+          blockquote: ({ children, node }) => (
+            <blockquote className={`my-5 rounded-2xl border-2 px-5 py-4 [&>p]:mb-1 ${isWarning(node) ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-amber-200 bg-[#FFF8E6] text-[#7A5A00]'}`}>
               {children}
             </blockquote>
           ),
           img: ({ src, alt }) => (
             <figure className="my-5">
-              <img src={typeof src === 'string' ? src : undefined} alt={alt ?? ''} loading="lazy" className="mx-auto max-h-[420px] rounded-2xl border border-[#E0EAF8] object-contain shadow-sm" />
+              <img src={typeof src === 'string' ? apiUrl(src) : undefined} alt={alt ?? ''} loading="lazy" className="mx-auto max-h-[420px] rounded-2xl border border-[#E0EAF8] object-contain shadow-sm" />
               {alt && <figcaption className="mt-2 text-center text-sm font-semibold text-[#5A7192]">{alt}</figcaption>}
             </figure>
           ),

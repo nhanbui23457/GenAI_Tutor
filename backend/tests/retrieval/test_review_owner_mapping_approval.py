@@ -188,7 +188,7 @@ class OwnerMappingApprovalTests(unittest.TestCase):
     def test_reports_reproducible_and_missing_record_invalidates_only_new_reports(self):
         manifest = approval.scope.read(ROOT, approval.scope.MANIFEST)
         paths = set(manifest['files']) | {approval.scope.MANIFEST, approval.DECISIONS, approval.SCRIPT, approval.TEST}
-        with tempfile.TemporaryDirectory(prefix='.owner-approval-test-', dir=ROOT/'backend/tests/week5') as temp:
+        with tempfile.TemporaryDirectory(prefix='.owner-approval-test-', dir=ROOT/'backend/tests/retrieval') as temp:
             root = Path(temp)
             for path in paths:
                 target = root/path

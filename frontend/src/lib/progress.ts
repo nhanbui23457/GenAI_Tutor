@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, errorMessage, type LearningSession, type LessonCatalogItem, type PracticeTutorState } from './api'
+import { api, errorMessage, type LearningProgressData, type LearningSession, type LessonCatalogItem, type LessonProgressRow, type PracticeSessionSummary } from './api'
 
-// Backend chưa có API tiến độ riêng: dashboard tổng hợp từ phiên học,
-// trạng thái luyện tập và danh mục bài học mà Backend đã trả về.
+/*
+ * Dashboard tiến độ. Số liệu luyện tập và vở bài tập lấy sẵn từ GET /workbook/progress
+ * (máy chủ tổng hợp: 20 phiên luyện tập gần nhất + tiến độ vở bài tập theo bài).
+ * Lịch sử phiên học (/learning-sessions) chỉ còn dùng cho biểu đồ hoạt động và chuỗi ngày học.
+ */
 
 const MAX_SESSION_PAGES = 5
-const MAX_PRACTICE_STATES = 8
 export const ACTIVITY_DAYS = 14
 
-export type PracticeResult = {
-  session: LearningSession
-  learning: PracticeTutorState
-}
-
 export type DayActivity = { key: string; date: Date; count: number }
-
 export type TopicProgress = { topic: string; studied: number; mastered: number; total: number }
 
 export type ProgressSummary = {
@@ -22,16 +18,19 @@ export type ProgressSummary = {
   lessonsStudied: number
   lessonsMastered: number
   totalLessons: number
+  /** Câu đã làm: luyện tập cùng Tí Bot + vở bài tập. */
   questionsDone: number
-  firstTryRate: number | null
-  practice: { firstTry: number; later: number; revealed: number; attempts: number }
+  /** Tỉ lệ câu đúng trên câu đã chấm (luyện tập + vở bài tập), null khi chưa có câu nào. */
+  correctRate: number | null
+  practice: { completed: number; correct: number; revealed: number; sessions: number }
+  workbook: { answered: number; correct: number; incorrect: number; needsReview: number }
   streak: number
   activeDays: number
   days: DayActivity[]
   topics: TopicProgress[]
   seriesName: string | null
   recent: LearningSession[]
-  practiceResults: PracticeResult[]
+  practiceSessions: PracticeSessionSummary[]
 }
 
 export const dayKey = (date: Date) =>
@@ -41,21 +40,40 @@ function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
-export function isMastered(learning: PracticeTutorState) {
-  return learning.practice_completion || learning.phase === 'completed'
+export const lessonKey = (grade: number, series: string, code: string) => `${grade}:${series}:${code}`
+
+/** Phiên luyện tập đã làm hết câu. */
+export const practiceFinished = (session: PracticeSessionSummary) => session.total > 0 && session.completed >= session.total
+
+/** Bài đã luyện xong: có phiên luyện tập làm hết câu, hoặc đã làm hết câu vở bài tập. */
+export function masteredLessonIds(progress: LearningProgressData | null, catalog: LessonCatalogItem[]) {
+  const ids = new Set<string>()
+  if (!progress) return ids
+  for (const session of progress.practice_sessions) if (session.lesson_id && practiceFinished(session)) ids.add(session.lesson_id)
+  const byKey = new Map(catalog.map((lesson) => [lessonKey(lesson.grade_level, lesson.series_code, lesson.code), lesson.id]))
+  for (const row of progress.lessons) {
+    const id = byKey.get(lessonKey(row.grade_level, row.series_code, row.lesson_code))
+    if (id && row.total > 0 && row.answered >= row.total) ids.add(id)
+  }
+  return ids
 }
 
 export function summarizeProgress(
   sessions: LearningSession[],
-  practiceResults: PracticeResult[],
+  progress: LearningProgressData | null,
   catalog: LessonCatalogItem[],
   now = new Date(),
 ): ProgressSummary {
   const curriculum = sessions.filter((s) => s.current_lesson_id && (s.mode === 'lesson' || s.mode === 'practice'))
   const studiedIds = new Set(curriculum.map((s) => s.current_lesson_id as string))
-  const masteredIds = new Set(
-    practiceResults.filter((r) => r.session.current_lesson_id && isMastered(r.learning)).map((r) => r.session.current_lesson_id as string),
-  )
+
+  // Bài có làm vở bài tập cũng tính là đã học.
+  const workbookRows = new Map<string, LessonProgressRow>()
+  for (const row of progress?.lessons ?? []) workbookRows.set(lessonKey(row.grade_level, row.series_code, row.lesson_code), row)
+  for (const lesson of catalog) {
+    if ((workbookRows.get(lessonKey(lesson.grade_level, lesson.series_code, lesson.code))?.answered ?? 0) > 0) studiedIds.add(lesson.id)
+  }
+  const masteredIds = masteredLessonIds(progress, catalog)
 
   // Bộ sách: bộ có nhiều bài em đã học nhất, nếu chưa học thì lấy bộ đầu tiên của danh mục.
   const seriesHits = new Map<string, number>()
@@ -72,16 +90,26 @@ export function summarizeProgress(
     topicMap.set(lesson.topic_title, topic)
   }
 
-  const practice = { firstTry: 0, later: 0, revealed: 0, attempts: 0 }
-  let questionsDone = 0
-  for (const { learning } of practiceResults) {
-    questionsDone += learning.completed_count
-    practice.firstTry += learning.summary.correct_first_attempt_count
-    practice.later += Math.max(0, learning.summary.correct_eventually_count - learning.summary.correct_first_attempt_count)
-    practice.revealed += learning.summary.revealed_count
-    practice.attempts += learning.summary.total_attempts
+  const practiceSessions = progress?.practice_sessions ?? []
+  const practice = { completed: 0, correct: 0, revealed: 0, sessions: practiceSessions.length }
+  for (const session of practiceSessions) {
+    practice.completed += session.completed
+    practice.correct += session.correct
+    practice.revealed += session.revealed
   }
-  const answered = practice.firstTry + practice.later + practice.revealed
+  // Vở bài tập: chỉ tính các bài thuộc lớp đang xem.
+  const workbook = { answered: 0, correct: 0, incorrect: 0, needsReview: 0 }
+  for (const lesson of catalog) {
+    const row = workbookRows.get(lessonKey(lesson.grade_level, lesson.series_code, lesson.code))
+    if (!row) continue
+    workbook.answered += row.answered
+    workbook.correct += row.correct
+    workbook.incorrect += row.incorrect
+    workbook.needsReview += row.needs_review
+  }
+  // Câu tự luận (cần thầy cô xem) không tính vào tỉ lệ đúng.
+  const graded = practice.completed + workbook.correct + workbook.incorrect
+  const correct = practice.correct + workbook.correct
 
   const counts = new Map<string, number>()
   for (const session of sessions) {
@@ -89,6 +117,7 @@ export function summarizeProgress(
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const activeKeys = new Set(sessions.flatMap((s) => [dayKey(new Date(s.started_at)), dayKey(new Date(s.updated_at))]))
+  for (const row of progress?.lessons ?? []) if (row.updated_at) activeKeys.add(dayKey(new Date(row.updated_at)))
   const today = startOfDay(now)
   const days: DayActivity[] = Array.from({ length: ACTIVITY_DAYS }, (_, index) => {
     const date = new Date(today)
@@ -110,21 +139,22 @@ export function summarizeProgress(
     lessonsStudied: studiedIds.size,
     lessonsMastered: masteredIds.size,
     totalLessons: lessons.length,
-    questionsDone,
-    firstTryRate: answered ? Math.round((practice.firstTry / answered) * 100) : null,
+    questionsDone: practice.completed + workbook.answered,
+    correctRate: graded ? Math.round((correct / graded) * 100) : null,
     practice,
+    workbook,
     streak,
     activeDays: days.filter((d) => d.count > 0).length,
     days,
     topics: [...topicMap.values()],
     seriesName: lessons[0]?.series_name ?? null,
     recent: sessions.slice(0, 6),
-    practiceResults,
+    practiceSessions,
   }
 }
 
 export function useProgressDashboard(grade: number) {
-  const [summary, setSummary] = useState<ProgressSummary | null>(null)
+  const [data, setData] = useState<{ summary: ProgressSummary; progress: LearningProgressData | null; catalog: LessonCatalogItem[] } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [partial, setPartial] = useState(false)
@@ -143,27 +173,16 @@ export function useProgressDashboard(grade: number) {
         cursor = result.next_cursor
         if (!cursor) break
       }
-
-      const practiceSessions = sessions.filter((s) => s.mode === 'practice').slice(0, MAX_PRACTICE_STATES)
-      const [catalogResult, ...stateResults] = await Promise.allSettled([
-        api.lessons(grade, undefined, signal),
-        ...practiceSessions.map((s) => api.getTutorState(s.id, signal)),
-      ])
-      const catalog = catalogResult.status === 'fulfilled' ? (catalogResult.value as LessonCatalogItem[]) : []
-      const practiceResults: PracticeResult[] = []
-      let missing = catalogResult.status === 'rejected'
-      stateResults.forEach((result, index) => {
-        if (result.status === 'rejected') { missing = true; return }
-        const state = result.value as Awaited<ReturnType<typeof api.getTutorState>>
-        if (state.mode === 'practice') practiceResults.push({ session: practiceSessions[index], learning: state.learning })
-      })
-      return { sessions, practiceResults, catalog, missing }
+      const [catalogResult, progressResult] = await Promise.allSettled([api.lessons(grade, undefined, signal), api.learningProgress(signal)])
+      const catalog = catalogResult.status === 'fulfilled' ? catalogResult.value : []
+      const progress = progressResult.status === 'fulfilled' ? progressResult.value : null
+      return { sessions, catalog, progress, missing: catalogResult.status === 'rejected' || progressResult.status === 'rejected' }
     }
 
     load()
-      .then(({ sessions, practiceResults, catalog, missing }) => {
+      .then(({ sessions, catalog, progress, missing }) => {
         if (signal.aborted) return
-        setSummary(summarizeProgress(sessions, practiceResults, catalog))
+        setData({ summary: summarizeProgress(sessions, progress, catalog), progress, catalog })
         setPartial(missing)
       })
       .catch((cause) => { if (!signal.aborted) setError(errorMessage(cause)) })
@@ -176,5 +195,5 @@ export function useProgressDashboard(grade: number) {
     setError('')
     setReloadKey((key) => key + 1)
   }, [])
-  return { summary, loading, error, partial, reload }
+  return { summary: data?.summary ?? null, progress: data?.progress ?? null, catalog: data?.catalog ?? [], loading, error, partial, reload }
 }

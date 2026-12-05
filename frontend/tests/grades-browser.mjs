@@ -9,7 +9,7 @@ const require = createRequire(new URL('../../backend/tests/package.json', import
 const { chromium } = require('playwright')
 const origin = new URL(process.env.WEEK4_FRONTEND_URL || 'http://127.0.0.1:5173').origin
 assert.equal(new URL(origin).hostname, '127.0.0.1', 'Local test only')
-const output = fileURLToPath(new URL('../../docs/week4/', import.meta.url))
+const output = fileURLToPath(new URL('../../docs/acceptance/week4/', import.meta.url))
 mkdirSync(output, { recursive: true })
 const browser = await chromium.launch({ headless: true, channel: process.env.WEEK4_BROWSER_CHANNEL || 'chrome' })
 const checks = []

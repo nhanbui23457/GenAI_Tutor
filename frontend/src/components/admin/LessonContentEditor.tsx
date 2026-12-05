@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import LessonContent from '../LessonContent'
+import LessonSections from '../LessonSections'
 
 /*
  * Ô soạn nội dung bài học bằng Markdown: thanh công cụ chèn sẵn cú pháp
@@ -8,7 +8,18 @@ import LessonContent from '../LessonContent'
  * "Chèn ảnh" bằng ô chọn file.
  */
 
-type Props = { value: string; onChange: (value: string) => void; compact?: boolean; placeholder?: string }
+type Props = {
+  value: string
+  onChange: (value: string) => void
+  compact?: boolean
+  fillHeight?: boolean
+  placeholder?: string
+  /** Tải ảnh lên máy chủ, trả về URL để chèn vào nội dung. Không truyền thì chỉ chèn bằng link. */
+  onUploadImage?: (file: File) => Promise<string>
+}
+
+// Link ảnh hợp lệ: https://… hoặc ảnh đã tải lên máy chủ (/api/v1/…).
+const isImageUrl = (url: string) => /^(https?:\/\/|\/api\/v1\/)\S+$/i.test(url.trim())
 
 const TEMPLATE = `## 🎯 Hôm nay em học gì?
 Em sẽ biết được **...**
@@ -40,7 +51,9 @@ type ToolId = (typeof TOOLS)[number]['id']
 
 const btn = 'flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-bold text-[#526987] transition hover:bg-white hover:text-[#2465DE] hover:shadow-sm'
 
-export default function LessonContentEditor({ value, onChange, compact = false, placeholder }: Props) {
+export default function LessonContentEditor({ value, onChange, compact = false, fillHeight = false, placeholder, onUploadImage }: Props) {
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
   const height = compact ? 'min-h-[180px]' : 'min-h-[360px]'
   const ref = useRef<HTMLTextAreaElement>(null)
   const [tab, setTab] = useState<'write' | 'preview'>('write')
@@ -89,7 +102,7 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
   function insertImage(event?: { preventDefault: () => void }) {
     event?.preventDefault()
     const url = imageUrl.trim()
-    if (!/^https?:\/\//i.test(url)) return
+    if (!isImageUrl(url)) return
     insertBlock(`![${imageAlt.trim().replace(/[[\]]/g, '')}](${url.replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/\s/g, '%20')})`)
     setImageUrl('')
     setImageAlt('')
@@ -113,7 +126,7 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#D8E5F7]">
+    <div className={`overflow-hidden rounded-2xl border border-[#D8E5F7] ${fillHeight ? 'flex h-full flex-col' : ''}`}>
       {/* Thanh công cụ */}
       <div className="flex flex-wrap items-center gap-1 border-b border-[#D8E5F7] bg-[#F7F9FE] p-2">
         {TOOLS.map((tool) => (
@@ -144,21 +157,38 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
         <div className="grid gap-2 border-b border-[#D8E5F7] bg-[#FFFCF2] p-3 sm:grid-cols-[1fr_1fr_auto]" onKeyDown={(event) => { if (event.key === 'Enter') insertImage(event) }}>
           <input autoFocus type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="Link ảnh: https://..." aria-label="Link ảnh" className="rounded-lg border border-[#D8E5F7] px-3 py-2 text-sm outline-none focus:border-[#2465DE]" />
           <input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Chú thích ảnh (hiện dưới ảnh)" aria-label="Chú thích ảnh" className="rounded-lg border border-[#D8E5F7] px-3 py-2 text-sm outline-none focus:border-[#2465DE]" />
-          <button type="button" onClick={insertImage} disabled={!/^https?:\/\//i.test(imageUrl.trim())} className="rounded-lg bg-[#2465DE] px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40">Chèn ảnh</button>
+          <button type="button" onClick={insertImage} disabled={!isImageUrl(imageUrl)} className="rounded-lg bg-[#2465DE] px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40">Chèn ảnh</button>
+          {onUploadImage && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#2465DE] sm:col-span-3">
+              <input
+                type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploading}
+                onChange={async (event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (!file) return
+                  setUploading(true)
+                  setUploadError('')
+                  try { setImageUrl(await onUploadImage(file)) } catch (cause) { setUploadError(cause instanceof Error ? cause.message : 'Không tải được ảnh.') } finally { setUploading(false) }
+                }}
+              />
+              <span className="rounded-lg border border-dashed border-[#B9CEED] px-3 py-1.5 hover:bg-white">{uploading ? 'Đang tải ảnh…' : '📁 Hoặc chọn ảnh từ máy (PNG, JPG, WEBP)'}</span>
+              {uploadError && <span role="alert" className="text-red-600">{uploadError}</span>}
+            </label>
+          )}
         </div>
       )}
 
       {/* Soạn + Xem trước */}
-      <div className="grid lg:grid-cols-2">
+      <div className={`grid lg:grid-cols-2 ${fillHeight ? 'min-h-0 flex-1' : ''}`}>
         <textarea
           ref={ref} value={value} onChange={(event) => onChange(event.target.value)}
           aria-label="Nội dung bài (Markdown)" spellCheck={false}
           placeholder={placeholder ?? 'Gõ nội dung bài ở đây, hoặc bấm "✨ Dùng mẫu".\nDùng các nút phía trên để định dạng chữ, chèn ảnh, khung mẹo...'}
-          className={`${height} w-full resize-y border-0 p-4 font-mono text-sm leading-6 text-[#193456] outline-none lg:block lg:border-r lg:border-[#D8E5F7] ${tab === 'write' ? 'block' : 'hidden'}`}
+          className={`${fillHeight ? 'h-full min-h-0 resize-none' : `${height} resize-y`} w-full border-0 p-4 font-mono text-sm leading-6 text-[#193456] outline-none lg:block lg:border-r lg:border-[#D8E5F7] ${tab === 'write' ? 'block' : 'hidden'}`}
         />
-        <div className={`max-h-[520px] ${height} overflow-y-auto bg-white p-5 lg:block ${tab === 'preview' ? 'block' : 'hidden'}`}>
+        <div className={`${fillHeight ? 'h-full min-h-0' : `max-h-[520px] ${height}`} overflow-y-auto bg-white p-5 lg:block ${tab === 'preview' ? 'block' : 'hidden'}`}>
           <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#91A2BA]">Xem trước</p>
-          {value.trim() ? <LessonContent content={value} /> : <p className="text-[#91A2BA]">Nội dung sẽ hiện ở đây khi bắt đầu soạn.</p>}
+          {value.trim() ? <LessonSections content={value} /> : <p className="text-[#91A2BA]">Nội dung sẽ hiện ở đây khi bắt đầu soạn.</p>}
         </div>
       </div>
     </div>

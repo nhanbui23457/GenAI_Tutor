@@ -1,52 +1,27 @@
 import { useEffect, useState } from 'react'
-import { api, type LearningSession } from './api'
-import { isMastered } from './progress'
-
-const MAX_PAGES = 5
-const MAX_STATE_CHECKS = 20
+import { api, type LessonCatalogItem } from './api'
+import { masteredLessonIds } from './progress'
 
 /**
- * Tập UUID các bài đã học trong `lessonIds`: bài có phiên luyện tập đã làm xong.
- * Chỉ tải khi đã đăng nhập; khách nhận `null` (không biết trạng thái).
+ * Bài nào em đã học xong (luyện tập làm hết câu, hoặc làm hết câu vở bài tập),
+ * lấy từ một lần gọi GET /workbook/progress. null khi đang tải; lỗi thì coi như chưa có bài nào.
  */
-export function useStudiedLessons(studentId: string | undefined, lessonIds: string[]) {
+export function useStudiedLessons(studentId: string | undefined, lessons: LessonCatalogItem[]) {
   const [result, setResult] = useState<{ key: string; ids: Set<string> } | null>(null)
-  const idsKey = [...lessonIds].sort().join(',')
+  const idsKey = lessons.map((lesson) => lesson.id).sort().join(',')
   const key = `${studentId}|${idsKey}`
 
   useEffect(() => {
     if (!studentId || !idsKey) return
-    const wanted = new Set(idsKey.split(','))
     const controller = new AbortController()
-    const { signal } = controller
-
-    async function load() {
-      const practice: LearningSession[] = []
-      let cursor: string | null = null
-      for (let page = 0; page < MAX_PAGES; page += 1) {
-        const data: { items: LearningSession[]; next_cursor: string | null } = await api.sessions(cursor, signal)
-        practice.push(...data.items.filter((s) => s.mode === 'practice' && s.current_lesson_id && wanted.has(s.current_lesson_id)))
-        cursor = data.next_cursor
-        if (!cursor) break
-      }
-
-      // Mỗi bài chỉ cần một phiên luyện tập đã xong; kiểm tra phiên mới nhất trước.
-      const done = new Set<string>()
-      const toCheck = practice.slice(0, MAX_STATE_CHECKS)
-      const states = await Promise.allSettled(toCheck.map((s) => api.getTutorState(s.id, signal)))
-      states.forEach((state, index) => {
-        if (state.status === 'fulfilled' && state.value.mode === 'practice' && isMastered(state.value.learning)) {
-          done.add(toCheck[index].current_lesson_id as string)
-        }
-      })
-      return done
-    }
-
-    load()
-      .then((ids) => { if (!signal.aborted) setResult({ key, ids }) })
-      .catch(() => { /* Không đọc được lịch sử thì không hiện trạng thái, trang vẫn dùng được. */ })
+    api.learningProgress(controller.signal)
+      .then((progress) => { if (!controller.signal.aborted) setResult({ key, ids: masteredLessonIds(progress, lessons) }) })
+      .catch(() => { if (!controller.signal.aborted) setResult({ key, ids: new Set() }) })
     return () => controller.abort()
-  }, [studentId, idsKey, key])
+    // lessons đổi khi và chỉ khi idsKey đổi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, studentId, idsKey])
 
-  return studentId && result?.key === key ? result.ids : null
+  if (!studentId || !idsKey) return new Set<string>()
+  return result?.key === key ? result.ids : null
 }

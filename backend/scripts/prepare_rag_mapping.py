@@ -30,11 +30,11 @@ EXTRA_INPUTS = {
 OUTPUTS = ("mapping_plan.json", "catalog_proposals.json", "manual_review.json",
            "stage2_report.md", "manual_review.md")
 HANDOFF_FILES = (
-    "backend/scripts/audit_rag_mapping.py", "backend/tests/week5/test_audit_rag_mapping.py",
+    "backend/scripts/audit_rag_mapping.py", "backend/tests/retrieval/test_audit_rag_mapping.py",
     FOLDER + "README.md", FOLDER + "mapping_audit.json", FOLDER + "mapping_audit.md",
-    EXTRA_INPUTS["preparer"], "backend/tests/week5/test_prepare_rag_mapping.py",
+    EXTRA_INPUTS["preparer"], "backend/tests/retrieval/test_prepare_rag_mapping.py",
     EXTRA_INPUTS["policy"], FOLDER + "HANDOFF.md",
-    EXTRA_INPUTS["evidence_verifier"], "backend/tests/week5/test_verify_rag_evidence.py",
+    EXTRA_INPUTS["evidence_verifier"], "backend/tests/retrieval/test_verify_rag_evidence.py",
     FOLDER + "content_review_findings.json",
 ) + tuple(FOLDER + name for name in OUTPUTS)
 require = stage1.require

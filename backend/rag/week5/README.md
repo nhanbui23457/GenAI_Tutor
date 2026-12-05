@@ -44,7 +44,7 @@ Nếu Python của project không chạy được, runtime có sẵn trên máy 
 Dùng unittest để không nạp `backend/tests/conftest.py` của Tuần 4 và không khởi động fixture Database:
 
 ```powershell
-python -B -m unittest discover -s backend/tests/week5 -p "test_audit_rag_mapping.py" -v
+python -B -m unittest discover -s backend/tests/retrieval -p "test_audit_rag_mapping.py" -v
 ```
 
 Tests chạy logic thuần trong bộ nhớ và dùng bản sao đầu vào tại thư mục tạm khi kiểm tra CLI/báo cáo. Bao phủ inventory, bằng chứng checksum, edition/bài mơ hồ, mã bài trùng lớp, KU không được kế thừa, FK/UUID/ngữ cảnh, schema thay đổi, lỗi checksum và báo cáo cũ. Kiểm tra tính bất biến, tái tạo và chặn socket ở các lượt kiểm tra offline. Không thực thi các tests DB Tuần 4 trong chặng này.
@@ -63,7 +63,7 @@ python -B -X utf8 backend/scripts/prepare_rag_mapping.py
 # Sinh sidecar/báo cáo riêng + manifest bàn giao
 python -B -X utf8 backend/scripts/prepare_rag_mapping.py --write-reports
 # Chạy cả kiểm thử Chặng 1 và 2, không nạp fixture DB
-python -B -X utf8 -m unittest discover -s backend/tests/week5 -p "test_*.py" -v
+python -B -X utf8 -m unittest discover -s backend/tests/retrieval -p "test_*.py" -v
 ```
 
 Exit 0 nghĩa kiểm tra dữ liệu hoàn tất, **không có nghĩa đủ điều kiện import**. Exit 1 nghĩa đầu vào không hợp lệ/lỗi thời; khi ghi báo cáo, tất cả output Chặng 2 chuyển sang trạng thái thất bại để không dùng mapping cũ. Việc thiếu file bàn giao hoặc lỗi quyền ghi sẽ khiến lệnh thất bại; kiểm tra lại manifest trước khi dùng báo cáo.
