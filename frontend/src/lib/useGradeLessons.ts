@@ -3,6 +3,25 @@ import { api, errorMessage, type LessonCatalogItem } from './api'
 
 export type Topic = { code: string; title: string; seriesCode: string; lessons: LessonCatalogItem[] }
 
+// Một lớp chỉ tải một lần cho mọi chỗ đang dùng (Tổng quan, thẻ lớp, danh sách chủ đề…).
+const cache = new Map<number, Promise<LessonCatalogItem[]>>()
+
+function loadGrade(grade: number) {
+  let pending = cache.get(grade)
+  if (!pending) {
+    pending = api.lessons(grade)
+    pending.catch(() => cache.delete(grade))
+    cache.set(grade, pending)
+  }
+  return pending
+}
+
+/** Gọi sau khi admin thêm / sửa / ẩn bài hoặc chủ đề, để lần sau tải danh sách mới. */
+export function invalidateGradeLessons(grade?: number) {
+  if (grade === undefined) cache.clear()
+  else cache.delete(grade)
+}
+
 /** Danh sách bài của một lớp từ Backend, cùng các bộ sách có trong lớp đó. */
 export function useGradeLessons(grade: number, enabled = true) {
   const [result, setResult] = useState<{ grade: number; lessons: LessonCatalogItem[]; error: string } | null>(null)
@@ -11,7 +30,7 @@ export function useGradeLessons(grade: number, enabled = true) {
   useEffect(() => {
     if (!enabled) return
     const controller = new AbortController()
-    api.lessons(grade, undefined, controller.signal)
+    loadGrade(grade)
       .then((lessons) => { if (!controller.signal.aborted) setResult({ grade, lessons, error: '' }) })
       .catch((cause) => { if (!controller.signal.aborted) setResult({ grade, lessons: [], error: errorMessage(cause) }) })
     return () => controller.abort()
@@ -30,7 +49,7 @@ export function useGradeLessons(grade: number, enabled = true) {
     seriesList,
     loading: enabled && !current,
     error: current?.error ?? '',
-    retry: () => { setResult(null); setAttempt((value) => value + 1) },
+    retry: () => { invalidateGradeLessons(grade); setResult(null); setAttempt((value) => value + 1) },
   }
 }
 

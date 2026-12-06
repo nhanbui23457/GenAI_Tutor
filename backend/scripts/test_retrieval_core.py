@@ -30,8 +30,8 @@ from app.services.query_embedding import EmbeddingProfile
 from app.services.local_embedding import LocalE5Embedder, inspect_bundle, document_input_sha
 import preflight_retrieval_import as preflight
 
-FIXTURE = ROOT/'backend/tests/week5/retrieval_pg_fixture.mjs'
-HTTP_FIXTURE = ROOT/'backend/tests/week5/retrieval_http_fixture.py'
+FIXTURE = ROOT/'backend/tests/retrieval/retrieval_pg_fixture.mjs'
+HTTP_FIXTURE = ROOT/'backend/tests/retrieval/retrieval_http_fixture.py'
 PROFILE = EmbeddingProfile('controlled-sql-fixture-not-a-model', 3, 'test-only')
 # Provisional evaluation cases, not new mapping/owner decisions. Report per-case
 # hit@5/MRR; they do not establish production quality for all possible questions.
