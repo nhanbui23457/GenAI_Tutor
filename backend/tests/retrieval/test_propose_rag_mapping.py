@@ -40,7 +40,7 @@ class ProposalTests(unittest.TestCase):
             self.build()
 
     def work(self):
-        return tempfile.TemporaryDirectory(prefix='.proposal-test-',dir=ROOT/'backend/tests/week5')
+        return tempfile.TemporaryDirectory(prefix='.proposal-test-',dir=ROOT/'backend/tests/retrieval')
 
     def test_counts_distinguish_proposals_from_confirmations(self):
         s=self.report['summary']

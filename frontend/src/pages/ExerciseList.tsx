@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { paths } from '../lib/routes'
 import { lessonLabel, useLesson } from '../lib/useLesson'
+import { useStudyLesson } from '../lib/useStudyLesson'
 import { useTutorSession } from '../lib/useTutorSession'
 
 const LEVELS = [
@@ -22,7 +23,10 @@ export default function ExerciseList() {
   const { state, act } = tutor
   const practice = state?.mode === 'practice' ? state.learning : null
   const startLabel = tutor.busy ? 'Đang kết nối…' : starting ? 'Đang bắt đầu…' : practice ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'
-  const startDisabled = !lesson || tutor.busy || starting
+  // Bài chưa đủ câu hỏi đã duyệt thì backend trả 503 khi bắt đầu → không cho bắt đầu phiên mới.
+  const { practiceAvailable } = useStudyLesson(lesson)
+  const practiceLocked = practiceAvailable === false && !practice
+  const startDisabled = !lesson || tutor.busy || starting || practiceLocked
 
   useEffect(() => {
     if (!practice || practice.phase !== 'not_started' || !state?.can_send || !state.allowed_actions.includes('practice_start') || startRequested.current) return
@@ -102,6 +106,12 @@ export default function ExerciseList() {
           💡 Nếu chưa chắc, em có thể bấm <b className="text-[#193456]">Gợi ý</b> để Tí Bot giúp. Trả lời sai cũng không sao, em được thử lại nhé!
         </p>
       </section>
+
+      {practiceLocked && (
+        <p role="status" className="mt-5 rounded-2xl bg-amber-50 p-4 font-semibold text-amber-900">
+          🛠️ Bài này đang được thầy cô chuẩn bị câu hỏi luyện tập cùng Tí Bot. Trong lúc chờ, em làm <b>vở bài tập</b> bên dưới nhé!
+        </p>
+      )}
 
       {/* Vở bài tập: luồng luyện riêng (/workbook), không cần Tí Bot. */}
       <Link

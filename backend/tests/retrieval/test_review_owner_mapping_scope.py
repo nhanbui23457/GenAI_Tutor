@@ -198,7 +198,7 @@ class OwnerScopeTests(unittest.TestCase):
 
     def test_additive_manifest_reproduces_and_failure_invalidates_only_new_reports(self):
         files=set(self.loaded['base_manifest']['files'])|{scope.FOLDER+'proposal_handoff_manifest.json',scope.PACKET,scope.DECISIONS,scope.SCRIPT,scope.TEST}
-        with tempfile.TemporaryDirectory(prefix='.owner-scope-test-',dir=ROOT/'backend/tests/week5') as folder:
+        with tempfile.TemporaryDirectory(prefix='.owner-scope-test-',dir=ROOT/'backend/tests/retrieval') as folder:
             root=Path(folder);self.assertTrue(root.resolve().is_relative_to(ROOT.resolve()))
             for relative in files:
                 target=root/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/relative,target)
