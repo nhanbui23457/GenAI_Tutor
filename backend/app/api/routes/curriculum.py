@@ -39,7 +39,7 @@ class StudyLesson(BaseModel):
     page_end: int | None = None
     document_url: str | None = None
     cover_image_url: str | None = None
-    tutor_provider: Literal['fake', 'gemini', 'freellmapi'] = 'fake'
+    tutor_provider: Literal['fake', 'gemini', 'freellmapi', 'ollama'] = 'fake'
 
 
 class StudyDetail(StudyLesson):
@@ -83,8 +83,8 @@ def study_catalog(grade: int, series: str) -> list[StudyDetail]:
         return []
     has_source = source_available(book)
     source_entries = {item['lesson_code']: item for item in book['lessons']}
-    from app.services.workbook_catalog import workbook_catalog
-    workbook = workbook_catalog() if getattr(settings, 'week6_api_enabled', False) else None
+    from app.services.workbook_catalog import workbook_catalog_with_manual
+    workbook = workbook_catalog_with_manual() if getattr(settings, 'week6_api_enabled', False) else None
     lessons = []
     for db_lesson in list_lessons(grade, series):
         code = db_lesson['code']

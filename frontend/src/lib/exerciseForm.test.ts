@@ -17,6 +17,21 @@ describe('exerciseForm', () => {
     expect(input.response_mode).toBe('single_choice')
   })
 
+  it('ảnh tải lên được lưu thành media_ref và mở lại đúng ảnh', () => {
+    const form = { ...base, type: 'image' as const, options: ['/api/v1/curriculum/images/abc.png', '⌨️'], correct: 0 }
+    const input = toExerciseInput(form, 'l')
+    expect(input.question_payload).toEqual({ image_options: [
+      { id: 'A', label: 'Hình A', media_ref: form.options[0] },
+      { id: 'B', label: '⌨️', media_ref: '⌨️' },
+    ] })
+    expect(fromExercise(asRow(form))?.options).toEqual(form.options)
+  })
+
+  it('đọc lại kiến thức chính đã gắn khi mở form sửa', () => {
+    const form = { ...base, options: ['Đúng', 'Sai'], knowledgeUnitId: 'unit-1' }
+    expect(fromExercise(asRow(form))?.knowledgeUnitId).toBe('unit-1')
+  })
+
   it('sắp xếp: đáp án theo thứ tự nhập, hiển thị bị xáo', () => {
     const input = toExerciseInput({ ...base, type: 'ordering', items: ['B1', 'B2', 'B3', 'B4'] }, 'l')
     expect(input.answer_key).toEqual({ kind: 'ordering', item_ids: ['S1', 'S2', 'S3', 'S4'] })

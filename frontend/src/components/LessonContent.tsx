@@ -5,6 +5,8 @@ import { apiUrl } from '../lib/api'
 type HastNode = { type?: string; value?: string; children?: HastNode[] }
 const textOf = (node: HastNode | undefined): string => node?.value ?? (node?.children ?? []).map(textOf).join('')
 const isWarning = (node: unknown) => /^\s*(⚠️|⚠|❗|chú ý|lưu ý)/i.test(textOf(node as HastNode))
+const isTextbookPage = (src: unknown): src is string =>
+  typeof src === 'string' && /^\/api\/v1\/curriculum\/[3-5]\/(?:CD|CTST|KNTT)\/[A-Za-z0-9-]+\/pages\/\d+$/.test(src)
 
 /*
  * Hiển thị nội dung bài học viết bằng Markdown, kiểu dành cho học sinh tiểu học:
@@ -34,13 +36,20 @@ export default function LessonContent({ content }: { content: string }) {
             </blockquote>
           ),
           img: ({ src, alt }) => (
-            <figure className="my-5">
-              <img src={typeof src === 'string' ? apiUrl(src) : undefined} alt={alt ?? ''} loading="lazy" className="mx-auto max-h-[420px] rounded-2xl border border-[#E0EAF8] object-contain shadow-sm" />
+            <figure className={`my-5 ${isTextbookPage(src) ? 'overflow-x-auto' : ''}`}>
+              <img
+                src={typeof src === 'string' ? apiUrl(src) : undefined}
+                alt={alt ?? ''}
+                loading="lazy"
+                className={isTextbookPage(src)
+                  ? 'min-w-[700px] w-full max-w-none rounded-2xl border border-[#E0EAF8] shadow-sm'
+                  : 'mx-auto max-h-[420px] rounded-2xl border border-[#E0EAF8] object-contain shadow-sm'}
+              />
               {alt && <figcaption className="mt-2 text-center text-sm font-semibold text-[#5A7192]">{alt}</figcaption>}
             </figure>
           ),
           a: ({ children, href }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer" className="font-bold text-[#2465DE] underline underline-offset-2">{children}</a>
+            <a href={typeof href === 'string' ? apiUrl(href) : undefined} target="_blank" rel="noopener noreferrer" className="font-bold text-[#2465DE] underline underline-offset-2">{children}</a>
           ),
           table: ({ children }) => (
             <div className="my-5 overflow-x-auto rounded-2xl border border-[#D8E5F7]">

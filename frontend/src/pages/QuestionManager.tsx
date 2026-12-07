@@ -3,15 +3,16 @@ import { useSearchParams } from 'react-router-dom'
 import AdminGradeCard from '../components/admin/AdminGradeCard'
 import LessonContentEditor from '../components/admin/LessonContentEditor'
 import LessonContent from '../components/LessonContent'
-import { api, errorMessage, type AdminExercise, type AdminKnowledgeUnit, type AdminWorkbookQuestion, type CognitiveLevel, type ExerciseQuestionType, type LessonCatalogItem } from '../lib/api'
-import { REVIEW_LABEL, blankForm, fromExercise, isWorkbookRow, rawChoices, toExerciseInput, usesItems, usesOptions, validateForm, type QuestionForm } from '../lib/exerciseForm'
+import { api, errorMessage, type AdminExercise, type AdminKnowledgeUnit, type AdminWorkbookQuestion, type CognitiveLevel, type ExerciseQuestionType, type LessonCatalogItem, type WorkbookSourceEdit, type WorkbookSourceRule } from '../lib/api'
+import { REVIEW_LABEL, blankForm, fromExercise, isImageChoice, isWorkbookRow, rawChoices, toExerciseInput, usesItems, usesOptions, validateForm, type QuestionForm } from '../lib/exerciseForm'
+import { uploadLessonImage } from '../lib/upload'
 import { GRADE_OPTIONS, isSupportedGrade } from '../lib/grades'
 import { TOPIC_THEMES, groupTopics, useGradeLessons } from '../lib/useGradeLessons'
 
 /*
  * Quản lý câu hỏi: Lớp → Chủ đề → Bài học → Câu hỏi của bài. Dữ liệu và thay đổi qua API quản trị:
  * GET /admin/lessons/:id/exercises, POST/PATCH/DELETE /admin/exercises, PUT /admin/exercises/:id/hints,
- * GET /admin/knowledge-units; gắn kiến thức cho câu vở bài tập: /admin/workbook/questions/:id/knowledge.
+ * POST/PATCH/DELETE /admin/workbook/questions; gắn kiến thức: /admin/workbook/questions/:id/knowledge.
  * Vị trí đang xem nằm trên URL (?grade=3&topic=…&lesson=…).
  */
 
@@ -89,9 +90,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function ListEditor({ values, onChange, placeholder, min = 1, ordered = false, renderLead }: {
+function ListEditor({ values, onChange, placeholder, min = 1, ordered = false, renderLead, renderTail }: {
   values: string[]; onChange: (values: string[]) => void; placeholder: (index: number) => string
-  min?: number; ordered?: boolean; renderLead?: (index: number) => ReactNode
+  min?: number; ordered?: boolean; renderLead?: (index: number) => ReactNode; renderTail?: (index: number) => ReactNode
 }) {
   const set = (index: number, value: string) => onChange(values.map((item, i) => (i === index ? value : item)))
   const move = (index: number, by: number) => {
@@ -105,6 +106,7 @@ function ListEditor({ values, onChange, placeholder, min = 1, ordered = false, r
         <div key={index} className="flex items-center gap-2">
           {renderLead?.(index)}
           <input value={value} onChange={(event) => set(index, event.target.value)} placeholder={placeholder(index)} aria-label={placeholder(index)} className={smallInput} />
+          {renderTail?.(index)}
           {ordered && <>
             <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Lên trên" className={iconBtn}>↑</button>
             <button type="button" onClick={() => move(index, 1)} disabled={index === values.length - 1} aria-label="Xuống dưới" className={iconBtn}>↓</button>
@@ -119,36 +121,55 @@ function ListEditor({ values, onChange, placeholder, min = 1, ordered = false, r
 
 /* ---------- Form câu hỏi ---------- */
 
-function QuestionFormModal({ lesson, initial, units, onSaved, onCancel }: {
+function QuestionFormModal({ lesson, initial, units, onSaved, onCancel, kind = 'practice' }: {
   lesson: LessonCatalogItem; initial: AdminExercise | null; units: AdminKnowledgeUnit[]
-  onSaved: () => Promise<void>; onCancel: () => void
+  onSaved: () => Promise<void>; onCancel: () => void; kind?: 'practice' | 'workbook'
 }) {
   const start = initial ? (fromExercise(initial) ?? blankForm()) : blankForm()
   const [q, setQ] = useState<QuestionForm>(start)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [uploadingOption, setUploadingOption] = useState<number | null>(null)
   const set = <K extends keyof QuestionForm>(key: K, value: QuestionForm[K]) => { setQ((current) => ({ ...current, [key]: value })); setError('') }
   const dirty = JSON.stringify(q) !== JSON.stringify(start)
   const cancel = () => { if (!dirty || window.confirm('Bỏ các thay đổi chưa lưu?')) onCancel() }
+
+  async function uploadOption(index: number, file: File) {
+    setUploadingOption(index)
+    setError('')
+    try {
+      const { url } = await uploadLessonImage(file)
+      setQ((current) => ({ ...current, options: current.options.map((value, i) => i === index ? url : value) }))
+    } catch (cause) { setError(errorMessage(cause)) }
+    finally { setUploadingOption(null) }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     const message = validateForm(q)
     if (message) return setError(message)
+    if (uploadingOption !== null) return setError('Hãy chờ ảnh tải xong trước khi lưu.')
+    if (kind === 'workbook' && !q.explanation.trim()) return setError('Hãy nhập giải thích để học sinh xem sau khi trả lời.')
     setBusy(true)
     setError('')
     try {
       const body = toExerciseInput(q, lesson.id)
       let id = initial?.id
-      if (initial) {
-        await api.admin.updateExercise(initial.id, {
+      if (initial && kind === 'workbook') {
+        await api.admin.updateWorkbookQuestion(initial.id, {
           prompt_text: body.prompt_text, question_payload: body.question_payload, answer_key: body.answer_key,
           explanation: body.explanation, cognitive_level: body.cognitive_level,
         })
+      } else if (initial) {
+        await api.admin.updateExercise(initial.id, {
+          prompt_text: body.prompt_text, question_payload: body.question_payload, answer_key: body.answer_key,
+          explanation: body.explanation, cognitive_level: body.cognitive_level,
+          primary_knowledge_unit_id: body.primary_knowledge_unit_id,
+        })
       } else {
-        id = (await api.admin.createExercise(body)).id
+        id = (await (kind === 'workbook' ? api.admin.createWorkbookQuestion(body) : api.admin.createExercise(body))).id
       }
-      if (id && q.hints.every((h) => h.trim())) await api.admin.replaceHints(id, q.hints.map((h) => h.trim()) as [string, string, string])
+      if (kind === 'practice' && id && q.hints.every((h) => h.trim())) await api.admin.replaceHints(id, q.hints.map((h) => h.trim()) as [string, string, string])
       await onSaved()
     } catch (cause) {
       setError(errorMessage(cause))
@@ -158,7 +179,7 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel }: {
   }
 
   return (
-    <Modal eyebrow={lesson.title} title={initial ? 'Sửa câu hỏi' : 'Thêm câu hỏi'} onClose={cancel} size="max-w-6xl">
+    <Modal eyebrow={`${lesson.title} · ${kind === 'workbook' ? 'Vở bài tập' : 'Luyện tập'}`} title={initial ? 'Sửa câu hỏi' : 'Thêm câu hỏi'} onClose={cancel} size="max-w-6xl">
       <form onSubmit={submit} className="grid gap-5">
         <div>
           <p className="mb-2 text-sm font-bold text-[#526987]">Dạng câu hỏi {initial && <span className="font-semibold text-[#91A2BA]">· không đổi được sau khi tạo</span>}</p>
@@ -179,26 +200,33 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel }: {
               {(Object.keys(LEVELS) as CognitiveLevel[]).map((level) => <option key={level} value={level}>{LEVELS[level]}</option>)}
             </select>
           </label>
-          <label className="grid gap-2 text-sm font-bold text-[#526987]">
-            Kiến thức chính {initial && <span className="font-semibold text-[#91A2BA]">(chỉ chọn được khi tạo câu)</span>}
-            <select value={q.knowledgeUnitId} disabled={!!initial} onChange={(event) => set('knowledgeUnitId', event.target.value)} className={`${input} disabled:bg-[#F1F5FC]`}>
+          {kind === 'practice' && <label className="grid gap-2 text-sm font-bold text-[#526987]">
+            Kiến thức chính
+            <select value={q.knowledgeUnitId} onChange={(event) => set('knowledgeUnitId', event.target.value)} className={input}>
               <option value="">{units.length ? '— Chọn kiến thức —' : 'Lớp này chưa có đơn vị kiến thức'}</option>
               {units.map((unit) => <option key={unit.id} value={unit.id}>{unit.code} · {unit.title}</option>)}
             </select>
-          </label>
+          </label>}
         </div>
 
         <div className="grid gap-2">
           <p className="text-sm font-bold text-[#526987]">{q.type === 'scenario' ? 'Tình huống và câu hỏi' : 'Đề bài'} <span className="font-semibold text-[#91A2BA]">· có thể chèn ảnh, chữ đậm, khung mẹo…</span></p>
-          <LessonContentEditor compact value={q.prompt} onChange={(value) => set('prompt', value)} placeholder={q.type === 'scenario' ? 'Mô tả tình huống, rồi đặt câu hỏi cho học sinh...' : 'Ví dụ: Bộ phận nào dùng để gõ chữ vào máy tính?'} />
+          <LessonContentEditor compact visualImagePreview value={q.prompt} onChange={(value) => set('prompt', value)} onUploadImage={async (file) => (await uploadLessonImage(file)).url} placeholder={q.type === 'scenario' ? 'Mô tả tình huống, rồi đặt câu hỏi cho học sinh...' : 'Ví dụ: Bộ phận nào dùng để gõ chữ vào máy tính?'} />
         </div>
 
         <Section title="Đáp án">
           {usesOptions(q.type) && <>
-            <p className="text-sm text-[#5A7192]">Bấm vòng tròn để đánh dấu <b>đáp án đúng</b>.{q.type === 'image' && ' Mỗi lựa chọn có thể là emoji, chữ hoặc link ảnh.'}</p>
+            <p className="text-sm text-[#5A7192]">Bấm vòng tròn để đánh dấu <b>đáp án đúng</b>.{q.type === 'image' && ' Có thể chọn ảnh từ máy cho từng lựa chọn hoặc nhập emoji, chữ, link ảnh.'}</p>
             <ListEditor values={q.options} min={2}
               onChange={(options) => setQ((current) => ({ ...current, options, correct: Math.min(current.correct, options.length - 1) }))}
               placeholder={(i) => `Lựa chọn ${String.fromCharCode(65 + i)}`}
+              renderTail={q.type === 'image' ? (i) => <>
+                {isImageChoice(q.options[i] ?? '') && <img src={q.options[i]} alt={`Xem trước lựa chọn ${String.fromCharCode(65 + i)}`} className="h-12 w-12 rounded-lg border border-[#D8E5F7] object-contain" />}
+                <label className="shrink-0 cursor-pointer rounded-xl border border-[#D8E5F7] px-3 py-2 text-sm font-bold text-[#2465DE] hover:bg-[#F4F8FF]">
+                  {uploadingOption === i ? 'Đang tải…' : 'Chọn ảnh'}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploadingOption !== null || busy} aria-label={`Chọn ảnh cho lựa chọn ${String.fromCharCode(65 + i)}`} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void uploadOption(i, file) }} />
+                </label>
+              </> : undefined}
               renderLead={(i) => (
                 <button type="button" onClick={() => set('correct', i)} aria-pressed={q.correct === i} aria-label={`Chọn ${String.fromCharCode(65 + i)} là đáp án đúng`}
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black transition ${q.correct === i ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-[#D8E5F7] text-[#526987] hover:border-emerald-400'}`}>
@@ -243,7 +271,7 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel }: {
           <Section title="💬 Giải thích (hiện sau khi trả lời)">
             <textarea rows={4} maxLength={4000} value={q.explanation} onChange={(event) => set('explanation', event.target.value)} placeholder="Vì sao đáp án này đúng?" className={`${input} resize-y`} />
           </Section>
-          <Section title="🪜 Gợi ý 3 cấp (từ nhẹ đến rõ)">
+          {kind === 'practice' && <Section title="🪜 Gợi ý 3 cấp (từ nhẹ đến rõ)">
             {initial && <p className="text-sm text-[#5A7192]">Máy chủ chưa cho đọc lại gợi ý đã lưu. Để trống cả 3 ô = giữ nguyên; nhập đủ 3 ô = thay mới.</p>}
             {q.hints.map((hint, index) => (
               <div key={index} className="flex items-center gap-2">
@@ -251,16 +279,16 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel }: {
                 <input value={hint} maxLength={4000} onChange={(event) => set('hints', q.hints.map((h, i) => (i === index ? event.target.value : h)) as QuestionForm['hints'])} placeholder={['Gợi ý nhẹ', 'Gợi ý rõ hơn', 'Gần như chỉ ra đáp án'][index]} aria-label={`Gợi ý cấp ${index + 1}`} className={smallInput} />
               </div>
             ))}
-          </Section>
+          </Section>}
         </div>
 
         <p className="rounded-xl bg-[#F7FAFF] px-4 py-3 text-sm font-semibold text-[#5A7192]">
-          Câu mới và câu vừa sửa nội dung đều về <b>Bản nháp</b>. Để học sinh luyện được, câu cần: kiến thức chính, đủ 3 gợi ý, giải thích — rồi bấm <b>Duyệt</b>.
+          {kind === 'workbook' ? 'Câu Vở bài tập được hiển thị ngay cho học sinh sau khi lưu. Cần có đáp án và giải thích để chấm bài.' : <>Câu mới và câu vừa sửa nội dung đều về <b>Bản nháp</b>. Để học sinh luyện được, câu cần: kiến thức chính, đủ 3 gợi ý, giải thích — rồi bấm <b>Duyệt</b>.</>}
         </p>
         {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-600">{error}</p>}
         <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
           <button type="button" onClick={cancel} className="rounded-xl border border-[#D8E5F7] px-5 py-3 font-bold text-[#526987] transition hover:bg-[#F7F9FE]">Hủy</button>
-          <button type="submit" disabled={busy} className="rounded-xl bg-[#2465DE] px-6 py-3 font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-50">{busy ? 'Đang lưu…' : 'Lưu câu hỏi'}</button>
+          <button type="submit" disabled={busy || uploadingOption !== null} className="rounded-xl bg-[#2465DE] px-6 py-3 font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-50">{busy ? 'Đang lưu…' : 'Lưu câu hỏi'}</button>
         </div>
       </form>
     </Modal>
@@ -288,7 +316,7 @@ function QuestionView({ row, index, onEdit, onClose }: { row: AdminExercise; ind
               {form.options.map((option, i) => (
                 <li key={i} className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${i === form.correct ? 'border-emerald-400 bg-emerald-50' : 'border-[#E0EAF8]'}`}>
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${i === form.correct ? 'bg-emerald-500 text-white' : 'bg-[#F1F5FC] text-[#526987]'}`}>{i === form.correct ? '✓' : String.fromCharCode(65 + i)}</span>
-                  <span className="font-bold text-[#193456]">{option}</span>
+                   {form.type === 'image' && isImageChoice(option) ? <img src={option} alt={`Lựa chọn ${String.fromCharCode(65 + i)}`} className="h-24 w-32 object-contain" /> : <span className="font-bold text-[#193456]">{option}</span>}
                 </li>
               ))}
             </ul>
@@ -324,7 +352,7 @@ function WorkbookKnowledge({ lesson, units }: { lesson: LessonCatalogItem; units
   useEffect(() => {
     const controller = new AbortController()
     api.admin.workbookQuestions(controller.signal)
-      .then((all) => { if (!controller.signal.aborted) setRows(all.filter((q) => q.grade_level === lesson.grade_level && q.series_code === lesson.series_code && q.lesson_code === lesson.code)) })
+      .then((all) => { if (!controller.signal.aborted) setRows(all.filter((q) => q.graded && q.grade_level === lesson.grade_level && q.series_code === lesson.series_code && q.lesson_code === lesson.code)) })
       .catch((cause) => { if (!controller.signal.aborted) setError(errorMessage(cause)) })
     return () => controller.abort()
   }, [lesson])
@@ -371,7 +399,7 @@ function WorkbookKnowledge({ lesson, units }: { lesson: LessonCatalogItem; units
 
 type Dialog = { kind: 'form'; row: AdminExercise | null } | { kind: 'view'; row: AdminExercise } | null
 
-function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogItem; subtitle: string; onBack: () => void }) {
+function PracticeQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogItem; subtitle: string; onBack: () => void }) {
   const [rows, setRows] = useState<AdminExercise[] | null>(null)
   const [units, setUnits] = useState<AdminKnowledgeUnit[]>([])
   const [loadError, setLoadError] = useState('')
@@ -379,14 +407,13 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
   const [dialog, setDialog] = useState<Dialog>(null)
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<ExerciseQuestionType | 'all'>('all')
-  const [showHidden, setShowHidden] = useState(false)
 
   const fetchRows = useCallback(() => api.admin.exercises(lesson.id), [lesson.id])
-  const reload = useCallback(async () => { setRows(await fetchRows()) }, [fetchRows])
+  const reload = useCallback(async () => { setRows((await fetchRows()).filter((row) => row.is_active && !isWorkbookRow(row))) }, [fetchRows])
 
   useEffect(() => {
     let alive = true
-    fetchRows().then((result) => { if (alive) setRows(result) }).catch((cause) => { if (alive) setLoadError(errorMessage(cause)) })
+    fetchRows().then((result) => { if (alive) setRows(result.filter((row) => row.is_active && !isWorkbookRow(row))) }).catch((cause) => { if (alive) setLoadError(errorMessage(cause)) })
     api.admin.knowledgeUnits(lesson.grade_level).then((result) => { if (alive) setUnits(result) }).catch(() => { /* Không có danh sách thì ô chọn kiến thức để trống. */ })
     return () => { alive = false }
   }, [fetchRows, lesson.grade_level])
@@ -402,7 +429,7 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
 
   const active = rows.filter((row) => row.is_active)
   const keyword = search.trim().toLocaleLowerCase('vi')
-  const visible = rows.filter((row) => (showHidden || row.is_active) && (typeFilter === 'all' || row.question_type === typeFilter) && (!keyword || plainText(row.prompt_text).toLocaleLowerCase('vi').includes(keyword)))
+  const visible = rows.filter((row) => (typeFilter === 'all' || row.question_type === typeFilter) && (!keyword || plainText(row.prompt_text).toLocaleLowerCase('vi').includes(keyword)))
   const usedTypes = [...new Set(rows.map((row) => row.question_type))]
   const stats = [
     { label: 'Câu hỏi', value: active.length, icon: '❓' },
@@ -412,7 +439,7 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
 
   return (
     <>
-      <PageHeader icon="❓" iconBg="bg-[#EAF2FF]" title={lesson.title} subtitle={subtitle} back="← Danh sách bài học" onBack={onBack} />
+      <PageHeader icon="❓" iconBg="bg-[#EAF2FF]" title={`${lesson.title} · Luyện tập`} subtitle={subtitle} back="← Chọn loại câu hỏi" onBack={onBack} />
       {actionError && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-600">{actionError}</p>}
 
       <div className="mb-6 grid grid-cols-3 gap-4">
@@ -425,7 +452,7 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
       </div>
 
       <section className="rounded-3xl border border-[#D8E5F7] bg-white p-5 shadow-sm sm:p-7">
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mb-6 flex min-w-0 flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo dạng câu hỏi">
             {(['all', ...usedTypes] as const).map((type) => (
               <button key={type} type="button" onClick={() => setTypeFilter(type)} aria-pressed={typeFilter === type}
@@ -433,7 +460,6 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
                 {type === 'all' ? 'Tất cả dạng' : `${TYPES[type].icon} ${TYPES[type].label}`}
               </button>
             ))}
-            <label className="ml-2 flex items-center gap-2 text-sm font-bold text-[#526987]"><input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} /> Hiện câu đã xóa</label>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm câu hỏi..." aria-label="Tìm câu hỏi" className={searchBox} />
@@ -459,7 +485,6 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
                       <span className={`rounded-full px-2.5 py-1 ${type.color}`}>{type.icon} {type.label}</span>
                       {row.cognitive_level && <span className="rounded-full bg-[#F1F5FC] px-2.5 py-1 text-[#526987]">{LEVELS[row.cognitive_level]}</span>}
                       <span className={`rounded-full px-2.5 py-1 ${review.color}`}>{review.label}</span>
-                      {isWorkbookRow(row) && <span className="rounded-full bg-[#E7F5ED] px-2.5 py-1 text-emerald-700">📒 Vở bài tập</span>}
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
@@ -468,8 +493,8 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
                     {editable && row.review_status !== 'approved' && (
                       <button type="button" onClick={() => void act(() => api.admin.updateExercise(row.id, { review_status: 'approved' }))} className="rounded-xl border border-emerald-200 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">Duyệt</button>
                     )}
-                    {row.is_active && !isWorkbookRow(row) && (
-                      <button type="button" onClick={() => void act(() => api.admin.deleteExercise(row.id), 'Xóa câu hỏi này? Câu sẽ bị ẩn và đánh dấu "Đã loại".')} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50">Xóa</button>
+                    {row.is_active && (
+                       <button type="button" onClick={() => void act(() => api.admin.deleteExercise(row.id), 'Xóa câu hỏi này? Câu sẽ không còn xuất hiện trong danh sách và học sinh không thể làm.')} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50">Xóa</button>
                     )}
                   </div>
                 </li>
@@ -480,8 +505,6 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
         <p className="mt-5 text-sm font-semibold text-[#91A2BA]">💡 Tí Bot chỉ dùng câu <b>Đã duyệt</b> cho phần luyện tập; mỗi bài cần ít nhất 3 câu Nhận biết, 3 Thông hiểu, 2 Vận dụng.</p>
       </section>
 
-      <WorkbookKnowledge lesson={lesson} units={units} />
-
       {dialog?.kind === 'form' && <QuestionFormModal lesson={lesson} initial={dialog.row} units={units} onCancel={() => setDialog(null)} onSaved={async () => { await reload(); setDialog(null) }} />}
       {dialog?.kind === 'view' && (
         <QuestionView row={dialog.row} index={rows.indexOf(dialog.row)} onClose={() => setDialog(null)}
@@ -489,6 +512,213 @@ function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogIt
       )}
     </>
   )
+}
+
+/* ---------- Câu Vở bài tập: câu nguồn và câu do admin biên soạn ---------- */
+
+function SourceQuestionEditModal({ question, onCancel, onSaved }: {
+  question: AdminWorkbookQuestion; onCancel: () => void; onSaved: () => Promise<void>
+}) {
+  const [detail, setDetail] = useState<WorkbookSourceEdit | null>(null)
+  const [original, setOriginal] = useState<WorkbookSourceEdit | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let alive = true
+    api.admin.workbookSourceQuestion(question.id)
+      .then((value) => { if (alive) { setDetail(value); setOriginal(value) } })
+      .catch((cause) => { if (alive) setError(errorMessage(cause)) })
+    return () => { alive = false }
+  }, [question.id])
+  const cancel = () => { if (!detail || JSON.stringify(detail) === JSON.stringify(original) || window.confirm('Bỏ các thay đổi chưa lưu?')) onCancel() }
+  const changeRule = (change: (rule: WorkbookSourceRule) => WorkbookSourceRule) => setDetail((current) =>
+    current?.rule ? { ...current, rule: change(current.rule) } : current)
+  const changeOption = (id: string, value: string) => changeRule((rule) => ({ ...rule,
+    options: rule.options.map((option) => option.id === id ? { ...option, text: value } : option) }))
+  const changeAnswer = (answer: string[]) => changeRule((rule) => ({ ...rule, answer }))
+  const changeFill = (id: string, value: string) => changeRule((rule) => {
+    const accepted = { ...(rule.accepted as Record<string, string[]> | undefined) }
+    delete accepted[id]
+    return { ...rule, accepted, answer: [...rule.answer.filter((item) => !item.startsWith(`${id}:`)), `${id}:${value}`] }
+  })
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!detail?.prompt_text.trim()) return setError('Hãy nhập nội dung câu hỏi.')
+    setBusy(true)
+    setError('')
+    try {
+      await api.admin.updateWorkbookSourceQuestion(question.id, {
+        prompt_text: detail.prompt_text.trim(), rule: detail.rule, solution_text: detail.solution_text,
+      })
+      await onSaved()
+    } catch (cause) { setError(errorMessage(cause)) }
+    finally { setBusy(false) }
+  }
+
+  const rule = detail?.rule
+  const groups = [...new Set(rule?.options.flatMap((option) => option.group ? [option.group] : []) ?? [])]
+  const fillValue = (id: string) => rule?.answer.find((value) => value.startsWith(`${id}:`))?.slice(id.length + 1) ?? ''
+
+  return <Modal eyebrow="Câu Vở bài tập từ dữ liệu nguồn" title="Sửa câu hỏi" onClose={cancel} size="max-w-5xl">
+    <form onSubmit={submit} className="grid gap-4">
+      <p className="rounded-xl bg-[#F7FAFF] p-4 text-sm font-semibold text-[#526987]">Hình ảnh và nguồn tài liệu hiện có được giữ lại. Bài làm cũ của học sinh vẫn được lưu khi câu hỏi thay đổi.</p>
+      {!detail && !error && <div className="h-24 animate-pulse rounded-2xl bg-[#F7F9FE]" />}
+      {detail && <>
+        <label className="text-sm font-bold text-[#526987]">Nội dung câu hỏi</label>
+        <LessonContentEditor compact visualImagePreview value={detail.prompt_text} onChange={(value) => { setDetail({ ...detail, prompt_text: value }); setError('') }} onUploadImage={async (file) => (await uploadLessonImage(file)).url} placeholder="Nội dung câu hỏi..." />
+        {rule && <Section title="Lựa chọn và đáp án">
+          {rule.mode === 'ordering' ? <>
+            <p className="text-sm text-[#5A7192]">Sửa nội dung từng bước, rồi dùng mũi tên để đặt thứ tự đúng.</p>
+            {rule.options.map((option) => <input key={option.id} value={option.text} onChange={(event) => changeOption(option.id, event.target.value)} aria-label={`Nội dung ${option.id}`} className={input} />)}
+            <ol className="grid gap-2">{rule.answer.map((id, index) => <li key={id} className="flex items-center gap-2"><span className="min-w-0 flex-1 rounded-xl bg-[#F7F9FE] p-3 font-semibold">{index + 1}. {rule.options.find((option) => option.id === id)?.text}</span>
+              <button type="button" disabled={index === 0} onClick={() => { const answer = [...rule.answer]; [answer[index - 1], answer[index]] = [answer[index], answer[index - 1]]; changeAnswer(answer) }} className={iconBtn}>↑</button>
+              <button type="button" disabled={index === rule.answer.length - 1} onClick={() => { const answer = [...rule.answer]; [answer[index + 1], answer[index]] = [answer[index], answer[index + 1]]; changeAnswer(answer) }} className={iconBtn}>↓</button>
+            </li>)}</ol>
+          </> : rule.mode === 'fill' ? rule.options.map((option) => <div key={option.id} className="grid gap-2 sm:grid-cols-2">
+            <input value={option.text} onChange={(event) => changeOption(option.id, event.target.value)} aria-label={`Tên ô ${option.id}`} className={input} />
+            <input value={fillValue(option.id)} onChange={(event) => changeFill(option.id, event.target.value)} aria-label={`Đáp án ${option.id}`} className={input} />
+          </div>) : <>
+            {rule.mode === 'matching' && <p className="text-sm text-[#5A7192]">Chọn một đáp án đúng cho từng nhóm. Nội dung bên phải có thể sửa trong từng dòng.</p>}
+            {rule.mode === 'matching' && groups.map((group, index) => <input key={index} value={group} onChange={(event) => changeRule((current) => ({ ...current,
+              options: current.options.map((option) => option.group === group ? { ...option, group: event.target.value } : option),
+            }))} aria-label={`Tên nhóm ${group}`} className={input} />)}
+            {rule.options.map((option) => <div key={option.id} className="flex items-center gap-2">
+              <input type={rule.mode === 'single_choice' || !!option.group ? 'radio' : 'checkbox'} name={option.group ? `answer-${option.group}` : `answer-${question.id}`} checked={rule.answer.includes(option.id)}
+                onChange={(event) => {
+                  const remaining = rule.answer.filter((id) => id !== option.id && (rule.mode !== 'single_choice') && (!option.group || !rule.options.some((item) => item.id === id && item.group === option.group)))
+                  changeAnswer(event.target.checked ? [...remaining, option.id] : remaining)
+                }} aria-label={`Đáp án đúng ${option.id}`} />
+              {option.group && <span className="w-32 shrink-0 truncate text-sm font-bold text-[#526987]">{option.group}</span>}
+              <input value={option.text} onChange={(event) => changeOption(option.id, event.target.value)} aria-label={`Lựa chọn ${option.id}`} className={smallInput} />
+            </div>)}
+            {groups.length > 0 && <p className="text-xs text-[#5A7192]">Các nhóm: {groups.join(', ')}</p>}
+          </>}
+        </Section>}
+        {!rule && <p className="rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">Câu tự luận được lưu bài làm để giáo viên đối chiếu; không có đáp án chấm tự động.</p>}
+        <label className="grid gap-2 text-sm font-bold text-[#526987]">Lời giải sau khi trả lời
+          <textarea rows={5} maxLength={100000} value={detail.solution_text ?? ''} onChange={(event) => setDetail({ ...detail, solution_text: event.target.value })} className={`${input} resize-y`} />
+        </label>
+      </>}
+      {question.images.length > 0 && <div className="flex flex-wrap gap-3">{question.images.map((path) => <img key={path} src={api.workbookImage(path)} alt="Hình của câu hỏi nguồn" className="max-h-36 rounded-xl border border-[#E0EAF8] object-contain" />)}</div>}
+      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-600">{error}</p>}
+      <div className="flex justify-end gap-3"><button type="button" onClick={cancel} className={backBtn}>Hủy</button><button type="submit" disabled={busy || !detail} className={primaryBtn}>{busy ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div>
+    </form>
+  </Modal>
+}
+
+function WorkbookQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogItem; subtitle: string; onBack: () => void }) {
+  const [questions, setQuestions] = useState<AdminWorkbookQuestion[] | null>(null)
+  const [manualRows, setManualRows] = useState<AdminExercise[]>([])
+  const [units, setUnits] = useState<AdminKnowledgeUnit[]>([])
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [dialog, setDialog] = useState<{ kind: 'form' | 'view' | 'source_edit'; row: AdminExercise | null; question?: AdminWorkbookQuestion } | null>(null)
+  const [knowledgeVersion, setKnowledgeVersion] = useState(0)
+
+  const reload = useCallback(async () => {
+    const [all, exercises] = await Promise.all([api.admin.workbookQuestions(), api.admin.exercises(lesson.id)])
+    setQuestions(all.filter((q) => q.grade_level === lesson.grade_level && q.series_code === lesson.series_code && q.lesson_code === lesson.code))
+    setManualRows(exercises.filter((row) => isWorkbookRow(row) && row.source_locator === 'admin_workbook' && row.is_active))
+    setKnowledgeVersion((version) => version + 1)
+  }, [lesson.id, lesson.grade_level, lesson.series_code, lesson.code])
+
+  useEffect(() => {
+    let alive = true
+    Promise.all([api.admin.workbookQuestions(), api.admin.exercises(lesson.id)])
+      .then(([all, exercises]) => {
+        if (!alive) return
+        setQuestions(all.filter((q) => q.grade_level === lesson.grade_level && q.series_code === lesson.series_code && q.lesson_code === lesson.code))
+        setManualRows(exercises.filter((row) => isWorkbookRow(row) && row.source_locator === 'admin_workbook' && row.is_active))
+      })
+      .catch((cause) => { if (alive) setError(errorMessage(cause)) })
+    api.admin.knowledgeUnits(lesson.grade_level)
+      .then((result) => { if (alive) setUnits(result) })
+      .catch(() => { /* Vẫn cho quản lý câu hỏi nếu chưa tải được danh sách kiến thức. */ })
+    return () => { alive = false }
+  }, [lesson.id, lesson.grade_level, lesson.series_code, lesson.code])
+
+  async function remove(question: AdminWorkbookQuestion, row?: AdminExercise) {
+    if (!window.confirm('Xóa câu Vở bài tập này? Học sinh sẽ không còn thấy câu hỏi.')) return
+    setError('')
+    try {
+      if (row) await api.admin.deleteWorkbookQuestion(row.id)
+      else await api.admin.deleteWorkbookSourceQuestion(question.id)
+      await reload()
+    } catch (cause) { setError(errorMessage(cause)) }
+  }
+
+  const keyword = search.trim().toLocaleLowerCase('vi')
+  const visible = questions?.filter((q) => !keyword || plainText(q.prompt).toLocaleLowerCase('vi').includes(keyword)) ?? []
+
+  return <>
+    <PageHeader icon="📒" iconBg="bg-[#E7F5ED]" title={`${lesson.title} · Vở bài tập`} subtitle={subtitle} back="← Chọn loại câu hỏi" onBack={onBack} />
+    {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-600">{error}</p>}
+    <section className="rounded-3xl border border-[#D8E5F7] bg-white p-5 shadow-sm sm:p-7">
+      <div className="mb-5 flex min-w-0 flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0"><h2 className="text-xl font-black text-[#193456]">Câu hỏi Vở bài tập</h2><p className="mt-1 text-sm font-semibold text-[#5A7192]">{questions ? `${questions.length} câu trong bài học · ` : 'Đang tải câu hỏi…'}</p></div>
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm câu hỏi..." aria-label="Tìm câu hỏi Vở bài tập" className={`${searchBox} min-w-0 sm:flex-1 xl:w-64 xl:flex-none`} />
+          <button type="button" onClick={() => setDialog({ kind: 'form', row: null })} className={`${primaryBtn} max-w-full whitespace-normal text-center`}>+ Thêm câu hỏi Vở bài tập</button>
+        </div>
+      </div>
+      {!questions ? (error ? <p className="rounded-2xl bg-[#F7F9FE] p-8 text-center font-semibold text-[#5A7192]">Chưa tải được danh sách câu hỏi. Hãy thử lại sau.</p> : <div className="h-24 animate-pulse rounded-2xl bg-[#F7F9FE]" />) : visible.length === 0 ? (
+        <p className="rounded-2xl bg-[#F7F9FE] p-8 text-center font-semibold text-[#5A7192]">{keyword ? 'Không tìm thấy câu hỏi.' : 'Bài này chưa có câu Vở bài tập. Bấm "+ Thêm câu hỏi Vở bài tập" để bắt đầu.'}</p>
+      ) : <ul className="grid gap-3">
+        {visible.map((question) => {
+          const row = manualRows.find((item) => item.id === question.id)
+          return <li key={question.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#E0EAF8] p-4 sm:p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E7F5ED] text-lg font-black text-emerald-700">{(questions?.indexOf(question) ?? 0) + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 font-bold text-[#193456]">{plainText(question.prompt)}</p>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs font-extrabold">
+                <span className="rounded-full bg-[#E7F5ED] px-2.5 py-1 text-emerald-700">{question.manual ? 'Admin biên soạn' : 'Dữ liệu nguồn'}</span>
+                <span className="rounded-full bg-[#F1F5FC] px-2.5 py-1 text-[#526987]">{question.graded ? 'Chấm tự động' : 'Giáo viên chấm'}</span>
+                {!question.has_solution && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">Chưa có lời giải</span>}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setDialog({ kind: 'view', row: row ?? null, question })} className="rounded-xl bg-[#2465DE] px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">Xem</button>
+              <button type="button" onClick={() => setDialog(row ? { kind: 'form', row } : { kind: 'source_edit', row: null, question })} className="rounded-xl border border-[#D8E5F7] px-4 py-2 text-sm font-bold text-[#2465DE] hover:bg-[#F4F8FF]">Sửa</button>
+              <button type="button" onClick={() => void remove(question, row)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50">Xóa</button>
+            </div>
+          </li>
+        })}
+      </ul>}
+    </section>
+    <WorkbookKnowledge key={knowledgeVersion} lesson={lesson} units={units} />
+    {dialog?.kind === 'form' && <QuestionFormModal kind="workbook" lesson={lesson} initial={dialog.row} units={units} onCancel={() => setDialog(null)} onSaved={async () => { await reload(); setDialog(null) }} />}
+    {dialog?.kind === 'source_edit' && dialog.question && <SourceQuestionEditModal question={dialog.question} onCancel={() => setDialog(null)} onSaved={async () => { await reload(); setDialog(null) }} />}
+    {dialog?.kind === 'view' && dialog.row && <QuestionView row={dialog.row} index={questions?.findIndex((q) => q.id === dialog.row?.id) ?? 0} onClose={() => setDialog(null)} onEdit={() => setDialog({ kind: 'form', row: dialog.row })} />}
+    {dialog?.kind === 'view' && !dialog.row && dialog.question && <Modal eyebrow="Câu Vở bài tập từ dữ liệu nguồn" title={dialog.question.title} onClose={() => setDialog(null)} size="max-w-3xl">
+      <div className="grid max-h-[65vh] gap-4 overflow-y-auto"><LessonContent content={dialog.question.prompt} />
+        {dialog.question.images.map((path) => <img key={path} src={api.workbookImage(path)} alt="Hình minh họa câu hỏi" className="max-h-80 max-w-full object-contain" />)}
+        <p className="text-sm font-semibold text-[#5A7192]">Nguồn: {dialog.question.source_title}. Câu nguồn được quản lý trong bộ dữ liệu Vở bài tập.</p>
+      </div>
+      <div className="mt-5 flex justify-end"><button type="button" onClick={() => setDialog({ kind: 'source_edit', row: null, question: dialog.question })} className={backBtn}>Sửa nội dung</button></div>
+    </Modal>}
+  </>
+}
+
+function LessonQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalogItem; subtitle: string; onBack: () => void }) {
+  const [kind, setKind] = useState<'practice' | 'workbook' | null>(null)
+  if (kind === 'practice') return <PracticeQuestions lesson={lesson} subtitle={subtitle} onBack={() => setKind(null)} />
+  if (kind === 'workbook') return <WorkbookQuestions lesson={lesson} subtitle={subtitle} onBack={() => setKind(null)} />
+  return <>
+    <PageHeader icon="❓" iconBg="bg-[#EAF2FF]" title={lesson.title} subtitle={`${subtitle} · Chọn loại câu hỏi`} back="← Danh sách bài học" onBack={onBack} />
+    <div className="grid gap-5 md:grid-cols-2">
+      <button type="button" onClick={() => setKind('practice')} className="rounded-3xl border border-[#D8E5F7] bg-white p-7 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#2465DE] hover:shadow-md">
+        <span className="text-4xl">🤖</span><h2 className="mt-4 text-2xl font-black text-[#193456]">Câu hỏi luyện tập</h2>
+        <p className="mt-2 text-base text-[#5A7192]">Thêm và duyệt câu hỏi cho Tí Bot. Câu cần kiến thức chính và 3 gợi ý để học sinh luyện tập.</p>
+        <span className="mt-5 inline-block font-extrabold text-[#2465DE]">Quản lý câu luyện tập →</span>
+      </button>
+      <button type="button" onClick={() => setKind('workbook')} className="rounded-3xl border border-emerald-200 bg-white p-7 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-500 hover:shadow-md">
+        <span className="text-4xl">📒</span><h2 className="mt-4 text-2xl font-black text-[#193456]">Câu hỏi Vở bài tập</h2>
+        <p className="mt-2 text-base text-[#5A7192]">Xem câu hỏi từ dữ liệu Vở bài tập hoặc thêm câu mới cho học sinh làm và được lưu kết quả.</p>
+        <span className="mt-5 inline-block font-extrabold text-emerald-700">Quản lý câu Vở bài tập →</span>
+      </button>
+    </div>
+  </>
 }
 
 /* ---------- Bước 2–3: chủ đề → bài học của một lớp ---------- */
@@ -589,7 +819,7 @@ export default function QuestionManager() {
         <>
           <header className="mb-7">
             <h1 className="text-3xl font-black text-[#193456] sm:text-4xl">Quản lý câu hỏi</h1>
-            <p className="mt-2 text-base font-semibold text-[#5A7192] sm:text-lg">Chọn lớp → chủ đề → bài học để soạn và duyệt câu hỏi luyện tập.</p>
+            <p className="mt-2 text-base font-semibold text-[#5A7192] sm:text-lg">Chọn lớp → chủ đề → bài học, rồi chọn câu hỏi luyện tập hoặc Vở bài tập.</p>
           </header>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             {GRADE_OPTIONS.map((option) => <AdminGradeCard key={option.id} option={option} action="Xem chủ đề →" onOpen={() => setParams({ grade: String(option.id) })} />)}

@@ -17,7 +17,6 @@ function LessonKnowledge() {
   const { study, loading: studyLoading } = useStudyLesson(selectedLesson)
   const hasStudy = !!study && (!!study.content_md?.trim() || !!study.cover_image_url)
   const tutor = useTutorSession('lesson', selectedLesson?.id ?? '', selectedLesson?.title ?? 'Bài học', searchParams.get('session_id') ?? undefined)
-  const learning = tutor.state?.mode === 'lesson' ? tutor.state.learning : null
   const greeting = lessonLoading
     ? 'Tí Bot đang chuẩn bị bài học…'
     : `Chào em! Hôm nay mình cùng học “${selectedLesson?.title ?? 'bài mới'}” nhé. Em có thể nhập câu hỏi vào khung chat.`
@@ -82,20 +81,12 @@ function LessonKnowledge() {
     setSearchParams(next, { replace: true })
   }, [searchParams, selectedLesson, setSearchParams, tutor.state?.session_id])
 
-  useEffect(() => {
-    const intent = learning?.navigation_intent
-    if (intent?.kind === 'start_practice') {
-      navigate(paths.practice(intent.lesson_id))
-    }
-  }, [learning?.navigation_intent, navigate])
-
-  // Xem lý thuyết xong thì sang trang luyện tập. Nếu Tí Bot đang hoạt động thì báo
-  // "sẵn sàng" trước (Backend tự chuyển trang qua navigation_intent); nếu không, vẫn chuyển.
+  // Chỉ chuyển sang luyện tập sau khi học sinh bấm nút. Phiên học cũ có thể còn
+  // navigation_intent=start_practice; không dùng nó để tự chuyển trang khi mở lại bài.
   async function goToPractice() {
     if (!selectedLesson) return
-    const lessonPath = window.location.pathname
     if (can('ready_for_practice')) await tutor.act('ready_for_practice')
-    if (window.location.pathname === lessonPath) navigate(paths.practice(selectedLesson.id))
+    navigate(paths.practice(selectedLesson.id))
   }
 
   const backTo = selectedLesson ? paths.topic(selectedLesson.grade_level, selectedLesson.topic_code, selectedLesson.series_code) : paths.home

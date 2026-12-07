@@ -6,8 +6,9 @@ from fastapi import APIRouter, Response
 from app.api.dependencies import CurrentStudent
 from app.core.errors import APIError
 from app.services.textbook_catalog import textbook
-from app.services.workbook_catalog import workbook_catalog
-from app.services.workbook_service import WorkbookEvent, apply_event, lesson_workbook, learning_progress
+from app.services.workbook_catalog import workbook_catalog_with_manual
+from app.services.workbook_service import (WorkbookEvent, WorkbookLessonSubmit, apply_event,
+                                           apply_lesson_submit, lesson_workbook, learning_progress)
 
 router = APIRouter(prefix='/api/v1/workbook', tags=['workbook'])
 
@@ -25,6 +26,15 @@ def lesson(grade: int, series: Literal['CD', 'CTST', 'KNTT'], code: str, student
     return lesson_workbook(student['id'], grade, series, code)
 
 
+@router.post('/lessons/{grade}/{series}/{code}/submit')
+def submit_lesson(grade: int, series: Literal['CD', 'CTST', 'KNTT'], code: str,
+                  body: WorkbookLessonSubmit, student: CurrentStudent):
+    book = textbook(grade, series)
+    if not book or code not in {lesson['lesson_code'] for lesson in book['lessons']}:
+        raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
+    return apply_lesson_submit(student['id'], grade, series, code, body)
+
+
 @router.post('/questions/{qid}/events')
 def event(qid: UUID, body: WorkbookEvent, student: CurrentStudent):
     return apply_event(student['id'], str(qid), body)
@@ -33,7 +43,7 @@ def event(qid: UUID, body: WorkbookEvent, student: CurrentStudent):
 @router.get('/questions/{qid}/images/{index}')
 def image(qid: UUID, index: int):
     # Only public question images. Solution IDs and arbitrary paths cannot resolve.
-    catalog = workbook_catalog()
+    catalog = workbook_catalog_with_manual()
     images = catalog.get(str(qid))['question']['images']
     if index < 0 or index >= len(images):
         raise APIError(404, 'workbook_image_missing', 'Không tìm thấy hình của câu hỏi.')
