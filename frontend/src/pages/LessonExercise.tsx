@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ExerciseQuestionRenderer from '../components/exercises/ExerciseQuestionRenderer'
+import LessonContent from '../components/LessonContent'
 import type { ExerciseAnswer, ExerciseQuestion } from '../components/exercises/types'
 import type { TutorAnswer, TutorQuestion } from '../lib/api'
 import { paths } from '../lib/routes'
@@ -204,7 +205,9 @@ export default function LessonExercise() {
               <span className="inline-flex rounded-full bg-[#EAF2FF] px-4 py-2 text-base font-black text-[#2465DE]">Câu {questionNo}</span>
               <span className="text-base font-extrabold text-[#5A7192]">✅ Đã xong {learning.completed_count} câu</span>
             </div>
-            <h2 className="mt-4 text-2xl font-black leading-snug text-[#193456] sm:text-[28px]">{question.title}</h2>
+            <section aria-label="Đề bài" className="mt-4 [&_p]:text-2xl [&_p]:font-black [&_p]:leading-snug sm:[&_p]:text-[28px]">
+              <LessonContent content={question.title} />
+            </section>
 
             <div className="mt-6 text-lg">
               <ExerciseQuestionRenderer question={question} value={answer} onChange={chooseAnswer} disabled={!allowed("submit_answer")} />

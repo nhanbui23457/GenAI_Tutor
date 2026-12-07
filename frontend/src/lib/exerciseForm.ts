@@ -32,6 +32,7 @@ export const RESPONSE_MODE: Record<ExerciseQuestionType, AdminExerciseInput['res
 }
 export const usesOptions = (type: ExerciseQuestionType) => type === 'multiple_choice' || type === 'image' || type === 'scenario'
 export const usesItems = (type: ExerciseQuestionType) => type === 'ordering' || type === 'drag_drop'
+export const isImageChoice = (value: string) => /^(https?:\/\/|\/api\/v1\/)\S+$/i.test(value.trim())
 
 export const blankForm = (): QuestionForm => ({
   type: 'multiple_choice', level: 'recognition', prompt: '', options: ['', '', '', ''], correct: 0, truth: true,
@@ -76,7 +77,7 @@ export function toExerciseInput(q: QuestionForm, lessonId: string): AdminExercis
     const items = options.map((o, i) => ({ id: String.fromCharCode(65 + i), text: o.text, index: o.index }))
     const correct = items.find((item) => item.index === q.correct) as (typeof items)[number]
     question_payload = q.type === 'image'
-      ? { image_options: items.map(({ id, text }) => ({ id, label: text, media_ref: text })) }
+      ? { image_options: items.map(({ id, text }) => ({ id, label: isImageChoice(text) ? `Hình ${id}` : text, media_ref: text })) }
       : { options: items.map(({ id, text }) => ({ id, text })) }
     answer_key = { kind: 'single_choice', option_id: correct.id }
   } else if (q.type === 'true_false') {
@@ -99,25 +100,25 @@ export function toExerciseInput(q: QuestionForm, lessonId: string): AdminExercis
   }
 }
 
-type Item = { id: string; text?: string; label?: string }
+type Item = { id: string; text?: string; label?: string; media_ref?: string }
 const list = (value: unknown): Item[] => (Array.isArray(value) ? value as Item[] : [])
 const textOf = (item: Item | undefined) => item?.text ?? item?.label ?? ''
 
-/** Câu do vở bài tập nhập vào (catalog workbook.v1): định dạng riêng, chỉ xem. */
-export const isWorkbookRow = (row: AdminExercise) => row.question_payload?.catalog === 'workbook.v1'
+/** Câu Vở bài tập gồm câu nguồn và câu do admin biên soạn. */
+export const isWorkbookRow = (row: AdminExercise) => row.source_type === 'vbt' || row.question_payload?.catalog === 'workbook.v1'
 
-/** Dữ liệu backend → form. null khi không đọc được (câu vở bài tập hoặc định dạng khác) → chỉ xem. */
+/** Dữ liệu backend → form. Câu Vở bài tập từ nguồn chỉ xem; câu admin tạo có thể sửa. */
 export function fromExercise(row: AdminExercise): QuestionForm | null {
-  if (isWorkbookRow(row)) return null
+  if (isWorkbookRow(row) && row.source_locator !== 'admin_workbook') return null
   const p = row.question_payload ?? {}
   const a = row.answer_key ?? {}
-  const base = { ...blankForm(), type: row.question_type, level: row.cognitive_level ?? 'recognition', prompt: row.prompt_text, explanation: row.explanation ?? '', hints: ['', '', ''] as [string, string, string] }
+  const base = { ...blankForm(), type: row.question_type, level: row.cognitive_level ?? 'recognition', prompt: row.prompt_text, explanation: row.explanation ?? '', hints: ['', '', ''] as [string, string, string], knowledgeUnitId: row.primary_knowledge_unit_id ?? '' }
   try {
     if (usesOptions(row.question_type)) {
       const items = list(row.question_type === 'image' ? p.image_options : p.options)
       const correct = items.findIndex((item) => item.id === a.option_id)
       if (items.length < 2 || correct < 0) return null
-      return { ...base, options: items.map(textOf), correct }
+      return { ...base, options: items.map((item) => row.question_type === 'image' && isImageChoice(item.media_ref ?? '') ? item.media_ref! : textOf(item)), correct }
     }
     if (row.question_type === 'true_false') return typeof a.value === 'boolean' ? { ...base, truth: a.value } : null
     if (row.question_type === 'fill_answer') return typeof a.text === 'string' ? { ...base, answer: a.text } : null

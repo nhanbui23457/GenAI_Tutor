@@ -47,5 +47,5 @@ def test_api_gemini_missing_config_does_not_create_client(monkeypatch, missing):
 
 def test_unknown_provider_configuration_is_rejected(monkeypatch):
     monkeypatch.setenv('TUTOR_PROVIDER', 'typo')
-    with pytest.raises(ValueError, match='TUTOR_PROVIDER must be fake, gemini or freellmapi'):
+    with pytest.raises(ValueError, match='TUTOR_PROVIDER must be fake, gemini, freellmapi or ollama'):
         FreeChatService()

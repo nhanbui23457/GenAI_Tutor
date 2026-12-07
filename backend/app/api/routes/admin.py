@@ -18,7 +18,9 @@ from app.api.dependencies import CurrentAdmin
 from app.core.errors import APIError
 from app.core.security import hash_secret
 from app.db.client import get_connection
-from app.services.workbook_catalog import workbook_catalog
+from app.services.workbook_catalog import (workbook_catalog, workbook_catalog_with_manual,
+    manual_workbook_rule, source_override_id)
+from app.services.workbook_rules import valid_rule
 from app.services.lesson_media import image_bytes, save_image
 from app.tutor_mock.domain import PrivateExercise, TutorError, validate_answer
 from app.tutor_mock.schemas import Answer, PublicQuestion, SolutionDisplay
@@ -105,6 +107,7 @@ class ExercisePatch(StrictBody):
     answer_key: dict[str, Any] | None = None
     explanation: str | None = Field(default=None, max_length=4000)
     cognitive_level: Literal['recognition','understanding','application'] | None = None
+    primary_knowledge_unit_id: UUID | None = None
     review_status: Literal['draft','pending_review','approved','rejected'] | None = None
     is_active: bool | None = None
 
@@ -125,6 +128,12 @@ class ResetPassword(StrictBody):
 class WorkbookKnowledgeApproval(StrictBody):
     knowledge_unit_id: UUID
     confirmed: Literal[True]
+
+
+class SourceWorkbookQuestionPatch(StrictBody):
+    prompt_text: str = Field(min_length=1, max_length=10000)
+    rule: dict[str, Any] | None
+    solution_text: str | None = Field(max_length=100000)
 
 
 def _required(cur, query, params):
@@ -291,7 +300,10 @@ def delete_lesson(lesson_id: UUID, _admin: CurrentAdmin):
 def exercises(lesson_id: UUID, _admin: CurrentAdmin):
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         _required(cur, 'SELECT id FROM public.lessons WHERE id=%s', (lesson_id,))
-        cur.execute('SELECT * FROM public.exercises WHERE lesson_id=%s ORDER BY created_at,id', (lesson_id,))
+        cur.execute("""SELECT e.*, m.knowledge_unit_id AS primary_knowledge_unit_id
+            FROM public.exercises e LEFT JOIN public.exercise_knowledge_map m
+              ON m.exercise_id=e.id AND m.role='primary'
+            WHERE e.lesson_id=%s ORDER BY e.created_at,e.id""", (lesson_id,))
         return cur.fetchall()
 
 
@@ -350,8 +362,35 @@ def update_exercise(exercise_id: UUID, body: ExercisePatch, _admin: CurrentAdmin
     fields = body.model_dump(exclude_unset=True)
     if not fields:
         raise APIError(422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
+    knowledge_supplied = 'primary_knowledge_unit_id' in fields
+    knowledge_id = fields.pop('primary_knowledge_unit_id', None)
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         original = _required(cur, 'SELECT * FROM public.exercises WHERE id=%s FOR UPDATE', (exercise_id,))
+        if knowledge_supplied:
+            cur.execute("SELECT knowledge_unit_id FROM public.exercise_knowledge_map "
+                        "WHERE exercise_id=%s AND role='primary'", (exercise_id,))
+            mapped = cur.fetchone()
+            previous_id = mapped['knowledge_unit_id'] if mapped else None
+            if knowledge_id != previous_id:
+                if knowledge_id is not None:
+                    lesson = _required(cur, '''SELECT e.grade_level FROM public.lessons l
+                        JOIN public.curriculum_topics t ON t.id=l.curriculum_topic_id
+                        JOIN public.textbook_editions e ON e.id=t.textbook_edition_id
+                        WHERE l.id=%s AND l.is_active AND t.is_active''', (original['lesson_id'],))
+                    unit = _required(cur, 'SELECT grade_level FROM public.knowledge_units '
+                        'WHERE id=%s AND is_active', (knowledge_id,))
+                    if unit['grade_level'] != lesson['grade_level']:
+                        raise APIError(422, 'knowledge_grade_mismatch', 'Kiến thức chính phải cùng lớp với bài học.')
+                cur.execute("DELETE FROM public.exercise_knowledge_map "
+                            "WHERE exercise_id=%s AND role='primary'", (exercise_id,))
+                if knowledge_id is not None:
+                    cur.execute("""INSERT INTO public.exercise_knowledge_map
+                        (exercise_id,knowledge_unit_id,role) VALUES (%s,%s,'primary')
+                        ON CONFLICT (exercise_id,knowledge_unit_id) DO UPDATE SET role='primary'""",
+                        (exercise_id, knowledge_id))
+                if original['review_status'] == 'approved' and fields.get('review_status') != 'approved':
+                    fields['review_status'] = 'draft'
+                    fields['is_reusable'] = False
         content_fields = {'prompt_text','question_payload','answer_key','explanation','cognitive_level'}
         if original['review_status'] == 'approved' and content_fields & fields.keys():
             fields['review_status'] = 'draft'
@@ -359,11 +398,13 @@ def update_exercise(exercise_id: UUID, body: ExercisePatch, _admin: CurrentAdmin
         if approving:
             fields.update(cognitive_level_source='human_reviewed', is_reusable=True)
         row = _update(cur, 'exercises', exercise_id, fields,
-                      content_fields | {'review_status','is_active','cognitive_level_source','is_reusable'})
+                       content_fields | {'review_status','is_active','cognitive_level_source','is_reusable'}) if fields else original
         if approving:
             _validate_for_approval(cur, row)
             cur.execute("UPDATE public.exercise_hints SET review_status='approved' WHERE exercise_id=%s",
                         (exercise_id,))
+        if knowledge_supplied:
+            row['primary_knowledge_unit_id'] = knowledge_id
         return row
 
 
@@ -430,8 +471,8 @@ def reset_student_password(student_id: UUID, body: ResetPassword, _admin: Curren
 
 @router.get('/workbook/questions')
 def workbook_questions(_admin: CurrentAdmin):
-    catalog = workbook_catalog()
-    rows = [(qid, row) for qid, row in catalog.questions.items() if row['rule'] is not None]
+    catalog = workbook_catalog_with_manual()
+    rows = list(catalog.questions.items())
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute('SELECT question_id,question_revision,knowledge_unit_id,review_status '
                     'FROM public.workbook_knowledge_map WHERE question_id=ANY(%s)',
@@ -444,15 +485,143 @@ def workbook_questions(_admin: CurrentAdmin):
                  series_code=row['question']['metadata']['series_code'],
                  lesson_code=row['question']['metadata']['lesson_code'],
                  revision=row['revision'],
+                 manual=row['question']['metadata']['unit_key'].startswith('manual-'),
+                 graded=row['rule'] is not None,
+                 has_solution=row['solution'] is not None,
                  knowledge_unit_id=str(mapped[qid]['knowledge_unit_id'])
                     if qid in mapped and mapped[qid]['question_revision'] == row['revision']
                     and mapped[qid]['review_status'] == 'approved' else None)
             for qid, row in rows]
 
 
+@router.post('/workbook/questions', status_code=201)
+def create_workbook_question(body: ExerciseCreate, _admin: CurrentAdmin):
+    payload = {**body.question_payload, 'catalog': 'workbook.v1'}
+    candidate = dict(source_locator='admin_workbook', question_type=body.question_type,
+        question_payload=payload, answer_key=body.answer_key, explanation=body.explanation or '')
+    try:
+        manual_workbook_rule(candidate)
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise APIError(422, 'workbook_question_invalid', 'Câu hỏi, đáp án hoặc giải thích chưa hợp lệ.') from exc
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        _required(cur, '''SELECT l.id FROM public.lessons l
+            JOIN public.curriculum_topics t ON t.id=l.curriculum_topic_id
+            WHERE l.id=%s AND l.is_active AND t.is_active''', (body.lesson_id,))
+        cur.execute('''INSERT INTO public.exercises
+            (lesson_id,source_type,source_locator,question_type,response_mode,cognitive_level,
+             prompt_text,question_payload,answer_key,explanation,review_status,is_reusable)
+            VALUES (%s,'vbt','admin_workbook',%s,%s,%s,%s,%s,%s,%s,'approved',false)
+            RETURNING *''', (body.lesson_id,body.question_type,body.response_mode,
+                body.cognitive_level,body.prompt_text,Jsonb(payload),Jsonb(body.answer_key),body.explanation))
+        return cur.fetchone()
+
+
+@router.patch('/workbook/questions/{question_id}')
+def update_workbook_question(question_id: UUID, body: ExercisePatch, _admin: CurrentAdmin):
+    fields = body.model_dump(exclude_unset=True)
+    if not fields or set(fields) - {'prompt_text','question_payload','answer_key','explanation','cognitive_level'}:
+        raise APIError(422, 'workbook_update_invalid', 'Nội dung cập nhật không hợp lệ.')
+    if 'question_payload' in fields and fields['question_payload'] is None:
+        raise APIError(422, 'workbook_update_invalid', 'Nội dung câu hỏi không hợp lệ.')
+    if 'question_payload' in fields:
+        fields['question_payload'] = {**fields['question_payload'], 'catalog': 'workbook.v1'}
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        _required(cur, "SELECT id FROM public.exercises WHERE id=%s AND source_type='vbt' "
+            "AND source_locator='admin_workbook' AND is_active FOR UPDATE", (question_id,))
+        row = _update(cur, 'exercises', question_id, fields,
+            {'prompt_text','question_payload','answer_key','explanation','cognitive_level'})
+        try:
+            manual_workbook_rule(row)
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            raise APIError(422, 'workbook_question_invalid', 'Câu hỏi, đáp án hoặc giải thích chưa hợp lệ.') from exc
+        return row
+
+
+@router.delete('/workbook/questions/{question_id}', status_code=204)
+def delete_workbook_question(question_id: UUID, _admin: CurrentAdmin):
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        _required(cur, "UPDATE public.exercises SET is_active=false,review_status='rejected' "
+            "WHERE id=%s AND source_type='vbt' AND source_locator='admin_workbook' RETURNING id",
+            (question_id,))
+
+
+def _save_source_workbook_override(question_id: UUID, prompt: str, hidden: bool,
+                                   rule: dict | None, solution_text: str | None):
+    source = workbook_catalog().get(str(question_id))
+    meta = source['question']['metadata']
+    payload = dict(catalog='workbook.source_override.v1', target_question_id=str(question_id),
+                   hidden=hidden, rule=rule, solution_text=solution_text)
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        override_id = source_override_id(str(question_id))
+        cur.execute('SELECT question_payload FROM public.exercises WHERE id=%s FOR UPDATE',
+                    (override_id,))
+        existing = cur.fetchone()
+        same_question = not hidden and prompt == source['question']['content'] and rule == source['rule']
+        if same_question and (existing is None or existing['question_payload'].get('preserve_source_revision') is True):
+            payload['preserve_source_revision'] = True
+        lesson = _required(cur, '''SELECT l.id FROM public.lessons l
+            JOIN public.curriculum_topics t ON t.id=l.curriculum_topic_id
+            JOIN public.textbook_editions e ON e.id=t.textbook_edition_id
+            JOIN public.book_series s ON s.id=e.book_series_id
+            WHERE e.grade_level=%s AND s.code=%s AND l.code=%s AND l.is_active AND t.is_active''',
+            (meta['grade_level'], meta['series_code'], meta['lesson_code']))
+        cur.execute('''INSERT INTO public.exercises
+            (id,lesson_id,source_type,source_locator,question_type,response_mode,cognitive_level,
+             prompt_text,question_payload,answer_key,review_status,is_reusable,is_active)
+            VALUES (%s,%s,'vbt','admin_workbook_source_override','fill_answer','short_text',
+                    'recognition',%s,%s,'{}'::jsonb,'draft',false,%s)
+            ON CONFLICT (id) DO UPDATE SET prompt_text=EXCLUDED.prompt_text,
+                question_payload=EXCLUDED.question_payload,is_active=EXCLUDED.is_active,
+                updated_at=clock_timestamp()
+            WHERE exercises.source_type='vbt'
+              AND exercises.source_locator='admin_workbook_source_override'
+              AND exercises.lesson_id=EXCLUDED.lesson_id
+            RETURNING id''', (override_id, lesson['id'], prompt,
+                Jsonb(payload), not hidden))
+        result = cur.fetchone()
+        if result is None:
+            raise APIError(409, 'workbook_override_conflict', 'Không thể lưu thay đổi của câu hỏi nguồn.')
+        return result
+
+
+@router.get('/workbook/source-questions/{question_id}')
+def source_workbook_question_for_edit(question_id: UUID, _admin: CurrentAdmin):
+    if str(question_id) not in workbook_catalog().questions:
+        raise APIError(404, 'workbook_question_not_found', 'Không tìm thấy câu hỏi nguồn.')
+    row = workbook_catalog_with_manual().get(str(question_id))
+    return dict(id=question_id, prompt_text=row['question']['content'], rule=row['rule'],
+                solution_text=row['solution']['content'] if row['solution'] else None,
+                revision=row['revision'])
+
+
+@router.patch('/workbook/source-questions/{question_id}')
+def update_source_workbook_question(question_id: UUID, body: SourceWorkbookQuestionPatch, _admin: CurrentAdmin):
+    if not body.prompt_text.strip():
+        raise APIError(422, 'workbook_update_invalid', 'Nội dung câu hỏi không được để trống.')
+    source = workbook_catalog().get(str(question_id))
+    if source['rule'] is None and body.rule is not None:
+        raise APIError(422, 'workbook_rule_invalid', 'Câu tự luận không có đáp án chấm tự động.')
+    if source['rule'] is not None and (body.rule is None or body.rule.get('mode') != source['rule']['mode']):
+        raise APIError(422, 'workbook_rule_invalid', 'Không thể đổi dạng chấm của câu nguồn.')
+    if body.rule is not None and not valid_rule(body.rule):
+        raise APIError(422, 'workbook_rule_invalid', 'Lựa chọn hoặc đáp án chưa hợp lệ.')
+    if body.rule is None and source['rule'] is not None:
+        raise APIError(422, 'workbook_rule_invalid', 'Câu nguồn cần giữ đáp án chấm tự động.')
+    _save_source_workbook_override(question_id, body.prompt_text.strip(), False,
+        body.rule, body.solution_text)
+    return {'id': question_id, 'prompt': body.prompt_text.strip()}
+
+
+@router.delete('/workbook/source-questions/{question_id}', status_code=204)
+def delete_source_workbook_question(question_id: UUID, _admin: CurrentAdmin):
+    source = workbook_catalog().get(str(question_id))
+    _save_source_workbook_override(question_id, source['question']['content'], True,
+        source['rule'], source['solution']['content'] if source['solution'] else None)
+
+
 @router.put('/workbook/questions/{question_id}/knowledge')
 def approve_workbook_knowledge(question_id: UUID, body: WorkbookKnowledgeApproval, _admin: CurrentAdmin):
-    question = workbook_catalog().get(str(question_id))
+    question = workbook_catalog_with_manual().get(str(question_id))
     if question['rule'] is None:
         raise APIError(422, 'workbook_not_graded', 'Chỉ gắn kiến thức với câu đã được chấm tự động.')
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:

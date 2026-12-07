@@ -27,6 +27,9 @@ class Settings:
     week6_practice_approved_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_PRACTICE_APPROVED_ENABLED", "false").strip().lower() == "true")
     week6_lesson_rag_enabled: bool = field(default_factory=lambda: os.getenv("WEEK6_LESSON_RAG_ENABLED", "false").strip().lower() == "true")
     tutor_provider: str = field(default_factory=lambda: os.getenv("TUTOR_PROVIDER", "fake").strip().lower())
+    free_chat_general_ai_enabled: bool = field(default_factory=lambda: os.getenv("FREE_CHAT_GENERAL_AI_ENABLED", "false").strip().lower() == "true")
+    ollama_base_url: str = field(default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip())
+    ollama_model: str = field(default_factory=lambda: os.getenv("OLLAMA_MODEL", "qwen2.5:3b").strip())
     freellm_base_url: str = field(default_factory=lambda: os.getenv("FREELLM_BASE_URL", "http://127.0.0.1:3001/v1").strip())
     freellm_api_key: str = field(default_factory=lambda: os.getenv("FREELLM_API_KEY", "").strip(), repr=False)
     freellm_model: str = field(default_factory=lambda: os.getenv("FREELLM_MODEL", "").strip())
@@ -53,8 +56,8 @@ class Settings:
                 raise ValueError("Approved Practice installer requires an explicitly configured local test PostgreSQL URL")
         if self.week6_lesson_rag_enabled and self.app_env != "test":
             raise ValueError("WEEK6_LESSON_RAG_ENABLED is allowed only in test")
-        if self.tutor_provider not in {"fake", "gemini", "freellmapi"}:
-            raise ValueError("TUTOR_PROVIDER must be fake, gemini or freellmapi")
+        if self.tutor_provider not in {"fake", "gemini", "freellmapi", "ollama"}:
+            raise ValueError("TUTOR_PROVIDER must be fake, gemini, freellmapi or ollama")
         if self.tutor_provider == "freellmapi" and self.app_env != "test":
             raise ValueError("FreeLLMAPI integration currently requires APP_ENV=test")
         if self.embedding_provider not in {"none", "onnx_e5"}:

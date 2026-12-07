@@ -79,7 +79,7 @@ class MessageSource(BaseModel):
 
 class MessageAttribution(BaseModel):
     # A narrow public projection, never the full stored event metadata.
-    generator: Literal['mock', 'backend', 'gemini', 'freellmapi']
+    generator: Literal['mock', 'backend', 'gemini', 'freellmapi', 'ollama']
     source_refs: list[MessageSource] = Field(max_length=5)
 
 

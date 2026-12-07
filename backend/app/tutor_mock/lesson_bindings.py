@@ -159,7 +159,9 @@ def configured_context():
     from .curriculum_context import Week6ContextBuilder
     settings = get_settings()
     if settings.week6_lesson_rag_enabled and settings.app_env == 'test':
-        return Week6ContextBuilder(lesson_binding_loader=ApprovedLessonResolver())
+        return Week6ContextBuilder(lesson_binding_loader=ApprovedLessonResolver(),
+                                   allow_general_chat=settings.free_chat_general_ai_enabled)
     if settings.week6_api_enabled:
-        return Week6ContextBuilder(lesson_binding_loader=DatabaseLessonResolver())
-    return Week6ContextBuilder()
+        return Week6ContextBuilder(lesson_binding_loader=DatabaseLessonResolver(),
+                                   allow_general_chat=settings.free_chat_general_ai_enabled)
+    return Week6ContextBuilder(allow_general_chat=settings.free_chat_general_ai_enabled)

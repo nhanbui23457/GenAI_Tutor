@@ -85,6 +85,10 @@ class MockOrchestrator:
     def __init__(self, store: EventStore, clock: FakeClock, provider: Provider, context: ContextBuilder):
         self.store, self.clock, self.provider, self.context = store, clock, provider, context
 
+    @property
+    def provider_budget(self) -> int:
+        return 60 if getattr(self.provider, 'generator', None) == 'ollama' else 15
+
     def accept(self, session_id: UUID, owner: UUID, request: TutorRequest) -> Acceptance | ReplayResult:
         # Revalidate/copy nested lists, which may be mutable even in a frozen DTO.
         request = TutorRequest.model_validate(request.model_dump(exclude_unset=True))
@@ -128,7 +132,8 @@ class MockOrchestrator:
             snapshot = deepcopy(record.state)
             record.state.version += 1
             event = Event(request, digest, snapshot, deepcopy(record.policy), record.state.version,
-                          self.clock.now + 60, user_id, assistant_id, attempt_id)
+                          self.clock.now + (120 if self.provider_budget > 15 else 60),
+                          user_id, assistant_id, attempt_id)
             record.events[request.client_event_id] = event
             message = MockMessage(id=user_id, session_id=session_id, role='user',
                 content=request.content or f'Thao tác: {request.action}', created_at=timestamp(record, self.clock.now),
@@ -165,7 +170,8 @@ class MockOrchestrator:
             if not record.active_owner or record.state.session_status != 'active':
                 raise TutorError('session_closed')
             event.status, event.token = 'running', uuid4()
-            event.lease_until = min(self.clock.now + 30, event.deadline)
+            event.lease_until = min(self.clock.now + (75 if self.provider_budget > 15 else 30),
+                                    event.deadline)
             event.prepared_effect = reduce(event.snapshot, event.request, event.policy,
                 message_id=event.assistant_id, attempt_id=event.attempt_id)
             return Claim(session_id, event_id, event.token)
@@ -194,7 +200,7 @@ class MockOrchestrator:
                 raise TutorError('session_closed')
             if not data_valid(record, event):
                 raise TutorError('data_revision_conflict')
-            if min(event.deadline, event.lease_until) - self.clock.now < 17:
+            if min(event.deadline, event.lease_until) - self.clock.now < self.provider_budget + 2:
                 raise TutorError('provider_budget_exhausted')
             event.provider_started_at = self.clock.now
         self.store.transaction(claim.session_id, 'T2', operation)
@@ -236,7 +242,7 @@ class MockOrchestrator:
             else:
                 provider_started = self.clock.now
                 generation = generate(self.provider, context.provider_input, context.forbidden_fragments)
-                if self.clock.now - provider_started > 15:
+                if self.clock.now - provider_started > self.provider_budget:
                     generation = fallback(context.provider_input, 'provider_timeout')
         # Only locally built context and the checked generation path may reach T3.
         def operation(record):
@@ -297,11 +303,11 @@ class MockOrchestrator:
                 pedagogical_action=action), metadata=metadata,
             source_refs=[s for s in context.source_refs if s.chunk_id in output.used_evidence_ids])
         message = MockMessage(id=event.assistant_id, session_id=record.state.session_id, role='assistant',
-            content=output.text_display, created_at=timestamp(record, self.clock.now), is_demo=generation.generator not in {'gemini', 'freellmapi'},
+            content=output.text_display, created_at=timestamp(record, self.clock.now), is_demo=generation.generator not in {'gemini', 'freellmapi', 'ollama'},
             event_id=event.request.client_event_id, tutor=tutor)
         record.messages.append(message)
         messages.append(message)
-        reply_mode = 'fallback' if generation.is_fallback else (generation.generator if generation.generator in {'gemini', 'freellmapi'} else 'mock')
+        reply_mode = 'fallback' if generation.is_fallback else (generation.generator if generation.generator in {'gemini', 'freellmapi', 'ollama'} else 'mock')
         event.result = TerminalResult(messages=messages, reply_mode=reply_mode, state_after=state_view)
         return EventView(event=summary(event), result=event.result)
 
