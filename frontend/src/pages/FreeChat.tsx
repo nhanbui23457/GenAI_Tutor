@@ -24,14 +24,13 @@ export default function FreeChat() {
   const firstName = student?.name?.trim().split(/\s+/).pop()
   const [sessions, setSessions] = useState<LearningSession[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loadingSessions, setLoadingSessions] = useState(false)
+  const [loadingSessions, setLoadingSessions] = useState(true)
   const [historyError, setHistoryError] = useState('')
 
   const loadSessions = useCallback(async (cursor?: string) => {
-    setLoadingSessions(true)
-    setHistoryError('')
     try {
       const page = await api.tutorSessions(cursor)
+      setHistoryError('')
       setSessions((current) => cursor
         ? [...new Map([...current, ...page.items].map((session) => [session.id, session])).values()]
         : page.items)
@@ -44,8 +43,20 @@ export default function FreeChat() {
   }, [])
 
   useEffect(() => {
-    if (student?.id) void loadSessions()
-  }, [student?.id, tutor.state?.session_id, loadSessions])
+    if (!student?.id) return
+    let cancelled = false
+    void api.tutorSessions().then((page) => {
+      if (cancelled) return
+      setHistoryError('')
+      setSessions(page.items)
+      setNextCursor(page.next_cursor)
+    }).catch((cause) => {
+      if (!cancelled) setHistoryError(errorMessage(cause))
+    }).finally(() => {
+      if (!cancelled) setLoadingSessions(false)
+    })
+    return () => { cancelled = true }
+  }, [student?.id, tutor.state?.session_id])
 
   function newConversation() {
     window.location.assign(`/ai-tutor?chat_key=${encodeURIComponent(crypto.randomUUID())}`)
@@ -119,7 +130,7 @@ export default function FreeChat() {
               </button>
             </li>)}
           </ul>
-          {nextCursor && <button type="button" disabled={loadingSessions} onClick={() => void loadSessions(nextCursor)} className="mt-4 text-sm font-bold text-[#2465DE] disabled:opacity-50">Xem thêm</button>}
+          {nextCursor && <button type="button" disabled={loadingSessions} onClick={() => { setLoadingSessions(true); void loadSessions(nextCursor) }} className="mt-4 text-sm font-bold text-[#2465DE] disabled:opacity-50">Xem thêm</button>}
           {loadingSessions && <p role="status" className="mt-3 text-sm text-[#5A7192]">Đang tải cuộc trò chuyện…</p>}
         </aside>
         <div className="min-w-0">
