@@ -6,6 +6,8 @@ import { paths } from '../lib/routes'
 import { groupTopics, TOPIC_THEMES, useGradeLessons } from '../lib/useGradeLessons'
 import { lessonLabel } from '../lib/useLesson'
 
+const NO_LESSONS: never[] = []
+
 export default function TopicLessons() {
   const { grade: gradeParam, topicCode = '' } = useParams<{ grade: string; topicCode: string }>()
   const [searchParams] = useSearchParams()
@@ -17,8 +19,8 @@ export default function TopicLessons() {
   const topics = groupTopics(lessons.filter((lesson) => !seriesParam || lesson.series_code === seriesParam))
   const index = topics.findIndex((item) => item.code === topicCode)
   const topic = index >= 0 ? topics[index] : null
-  // "Đã học" = bài luyện tập tương ứng đã làm xong.
-  const studied = useStudiedLessons(student?.id, topic?.lessons.map((lesson) => lesson.id) ?? [])
+  // "Đã học" = đã làm hết câu luyện tập hoặc vở bài tập của bài (GET /workbook/progress).
+  const studied = useStudiedLessons(student?.id, topic?.lessons ?? NO_LESSONS)
 
   if (!valid) return <Navigate to={paths.home} replace />
 

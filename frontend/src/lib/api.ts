@@ -78,6 +78,84 @@ export type WorkbookEvent = {
   text?: string
 }
 
+/* ---------- Nội dung bài học (/curriculum) ---------- */
+export type SeriesCode = 'CD' | 'CTST' | 'KNTT'
+export type StudySection = {
+  id: string; title: string; content: string; content_type: 'theory' | 'summary'
+  source_title: string; page_start: number | null; page_end: number | null
+}
+export type StudyLesson = {
+  grade_level: number
+  series_code: SeriesCode
+  lesson_code: string
+  topic_code: string
+  title: string
+  section_count: number
+  /** Có giá trị khi bài đủ câu hỏi đã duyệt để luyện tập với Tí Bot; null thì chưa luyện được. */
+  practice_lesson_id: string | null
+  workbook_question_count: number
+  workbook_auto_count: number
+  workbook_source_kind: 'VBT' | 'SGK'
+  page_start: number | null
+  page_end: number | null
+  document_url: string | null
+  cover_image_url: string | null
+}
+export type StudyDetail = StudyLesson & { sections: StudySection[]; content_md: string | null }
+
+/* ---------- Tiến độ (/workbook/progress, /me/weak-points) ---------- */
+export type ProgressCounts = { total: number; answered: number; correct: number; incorrect: number; needs_review: number; outdated: number }
+export type LessonProgressRow = ProgressCounts & {
+  grade_level: number; series_code: SeriesCode; lesson_code: string; title: string; updated_at: string | null
+}
+export type PracticeSessionSummary = {
+  session_id: string; lesson_id: string | null; title: string; status: string; updated_at: string
+  total: number; completed: number; correct: number; revealed: number
+}
+export type LearningProgressData = { lessons: LessonProgressRow[]; practice_sessions: PracticeSessionSummary[]; totals: ProgressCounts }
+export type WeakPoint = {
+  knowledge_unit_id: string; code: string; title: string; grade_level: number; status: string
+  mastery_score: number; attempts_count: number; correct_count: number
+  review_question: { question_id: string; grade_level: number; series_code: SeriesCode; lesson_code: string } | null
+}
+
+/* ---------- Quản trị (/admin/*) ---------- */
+export type AdminTopic = {
+  id: string; textbook_edition_id: string; parent_id: string | null; code: string; title: string
+  sort_order: number; is_active: boolean; grade_level: number; series_code: SeriesCode
+}
+export type AdminLesson = {
+  id: string; curriculum_topic_id: string; code: string; title: string; lesson_number: number | null
+  sort_order: number; content_md: string | null; cover_image_path: string | null; is_active: boolean
+  topic_code: string; grade_level: number; series_code: SeriesCode
+}
+export type ExerciseQuestionType = 'multiple_choice' | 'true_false' | 'image' | 'matching' | 'drag_drop' | 'fill_answer' | 'ordering' | 'scenario'
+export type ExerciseResponseMode = 'single_choice' | 'multi_choice' | 'boolean' | 'short_text' | 'matching' | 'ordering' | 'drag_drop' | 'hotspot'
+export type CognitiveLevel = 'recognition' | 'understanding' | 'application'
+export type ReviewStatus = 'draft' | 'pending_review' | 'approved' | 'rejected'
+export type AdminExercise = {
+  id: string; lesson_id: string; source_type: 'sgk' | 'vbt' | 'ai'; question_type: ExerciseQuestionType
+  response_mode: ExerciseResponseMode; cognitive_level: CognitiveLevel | null; prompt_text: string
+  question_payload: Record<string, unknown>; answer_key: Record<string, unknown>; explanation: string | null
+  review_status: ReviewStatus; is_active: boolean; is_reusable: boolean; created_at: string; updated_at: string
+}
+export type AdminExerciseInput = {
+  lesson_id: string; question_type: ExerciseQuestionType
+  response_mode: 'single_choice' | 'boolean' | 'matching' | 'ordering' | 'short_text'
+  cognitive_level: CognitiveLevel; prompt_text: string
+  question_payload: Record<string, unknown>; answer_key: Record<string, unknown>
+  explanation: string | null; primary_knowledge_unit_id?: string | null
+}
+export type AdminStudent = {
+  id: string; email: string; name: string; is_active: boolean; admin_note: string | null
+  grade_level: number | null; school: string | null; lessons_started: number; lessons_completed: number
+}
+export type AdminKnowledgeUnit = { id: string; code: string; title: string; grade_level: number }
+export type AdminWorkbookQuestion = {
+  id: string; title: string; prompt: string; images: string[]; source_title: string
+  grade_level: number; series_code: SeriesCode; lesson_code: string; revision: string; knowledge_unit_id: string | null
+}
+
 export type LessonCatalogItem = {
   id: string
   code: string
@@ -169,6 +247,13 @@ export type TutorSessionCreateBody = {
 type LoginResult = { access_token: string; token_type: 'bearer'; expires_in: number; student: Student }
 
 const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
+/** Mã lỗi 401 nghĩa là "nhập sai", không phải phiên đăng nhập hết hạn. */
+const NOT_SESSION_401 = new Set(['current_password_invalid', 'invalid_credentials'])
+
+/** Đường dẫn /api/v1/... backend trả về (ảnh, PDF) → địa chỉ gọi được từ frontend. */
+export const apiUrl = (path: string) => (path.startsWith('/api/v1') ? `${API_BASE}${path.slice('/api/v1'.length)}` : path)
+const q = encodeURIComponent
+const json = (method: string, body?: unknown): RequestInit => ({ method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
 const TOKEN_KEY = 'genai-access-token'
 const EXPIRY_KEY = 'genai-token-expires-at'
 export const AUTH_EXPIRED_EVENT = 'genai-auth-expired'
@@ -238,18 +323,22 @@ async function request<T>(path: string, options: RequestInit = {}, authenticated
   const timeout = window.setTimeout(abort, 20000)
   try {
     const response = await fetch(`${API_BASE}${path}`, { ...options, headers, signal: controller.signal, cache: 'no-store' })
+    const body: unknown = response.status === 204 ? null : await response.json().catch(() => null)
     if (response.status === 401 && authenticated) {
+      const code = (body as { detail?: { code?: string } } | null)?.detail?.code
+      // 401 do nhập sai (vd. mật khẩu hiện tại) không phải phiên hết hạn: báo lỗi, không đăng xuất.
+      if (code && NOT_SESSION_401.has(code)) throw new ApiError(responseError(body, 401), 401, false, code)
       // Ignore a late response belonging to a previous login.
       if (tokenStore.get() === token) expireLogin()
       throw new ApiError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
     }
-    const body: unknown = await response.json().catch(() => null)
     // Discard private responses from an account that has since logged out/switched.
     if (authenticated && tokenStore.get() !== token) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401)
     if (!response.ok) {
       const code = (body as { detail?: { code?: string } } | null)?.detail?.code
       throw new ApiError(responseError(body, response.status), response.status, response.status >= 500, code)
     }
+    if (response.status === 204) return undefined as T
     if (body === null) throw new ApiError('Phản hồi máy chủ không hợp lệ. Vui lòng tải lại dữ liệu.', response.status, true)
     return body as T
   } catch (error) {
@@ -416,6 +505,39 @@ export const api = {
   },
   lesson: (id: string, signal?: AbortSignal) => request<LessonCatalogItem>(`/lessons/${encodeURIComponent(id)}`, { signal }, false),
   knowledgeUnits: (id: string, signal?: AbortSignal) => request<KnowledgeUnit[]>(`/lessons/${encodeURIComponent(id)}/knowledge-units`, { signal }, false),
+  // Nội dung bài, ảnh, trang sách (công khai)
+  curriculum: (grade: number, series: string, signal?: AbortSignal) => request<StudyLesson[]>(`/curriculum?grade_level=${grade}&series_code=${q(series)}`, { signal }, false),
+  studyLesson: (grade: number, series: string, code: string, signal?: AbortSignal) => request<StudyDetail>(`/curriculum/${grade}/${q(series)}/${q(code)}`, { signal }, false),
+  // Tiến độ của em
+  learningProgress: (signal?: AbortSignal) => request<LearningProgressData>('/workbook/progress', { signal }),
+  weakPoints: (signal?: AbortSignal) => request<WeakPoint[]>('/me/weak-points', { signal }),
+  changePassword: (currentPassword: string, newPassword: string) => request<void>('/auth/change-password', json('POST', { current_password: currentPassword, new_password: newPassword })),
+  // Quản trị
+  admin: {
+    topics: (signal?: AbortSignal) => request<AdminTopic[]>('/admin/topics', { signal }),
+    createTopic: (body: { textbook_edition_id: string; code: string; title: string; sort_order?: number; parent_id?: string | null }) => request<AdminTopic>('/admin/topics', json('POST', body)),
+    updateTopic: (id: string, body: Partial<Pick<AdminTopic, 'title' | 'sort_order' | 'is_active'>>) => request<AdminTopic>(`/admin/topics/${q(id)}`, json('PATCH', body)),
+    deleteTopic: (id: string) => request<void>(`/admin/topics/${q(id)}`, json('DELETE')),
+    lessons: (grade?: number, signal?: AbortSignal) => request<AdminLesson[]>(`/admin/lessons${grade ? `?grade_level=${grade}` : ''}`, { signal }),
+    createLesson: (body: { curriculum_topic_id: string; code: string; title: string; sort_order?: number; content_md?: string | null; cover_image_path?: string | null }) => request<AdminLesson>('/admin/lessons', json('POST', body)),
+    updateLesson: (id: string, body: Partial<Pick<AdminLesson, 'title' | 'sort_order' | 'content_md' | 'cover_image_path' | 'is_active'>>) => request<AdminLesson>(`/admin/lessons/${q(id)}`, json('PATCH', body)),
+    deleteLesson: (id: string) => request<void>(`/admin/lessons/${q(id)}`, json('DELETE')),
+    /** Ảnh base64 (không kèm "data:...;base64,"); trả về path để lưu và url để xem. */
+    uploadImage: (dataBase64: string) => request<{ path: string; url: string }>('/admin/uploads', json('POST', { data_base64: dataBase64 })),
+    exercises: (lessonId: string, signal?: AbortSignal) => request<AdminExercise[]>(`/admin/lessons/${q(lessonId)}/exercises`, { signal }),
+    createExercise: (body: AdminExerciseInput) => request<AdminExercise>('/admin/exercises', json('POST', body)),
+    updateExercise: (id: string, body: Partial<Omit<AdminExerciseInput, 'lesson_id' | 'question_type' | 'response_mode' | 'primary_knowledge_unit_id'>> & { review_status?: ReviewStatus; is_active?: boolean }) =>
+      request<AdminExercise>(`/admin/exercises/${q(id)}`, json('PATCH', body)),
+    replaceHints: (id: string, hints: [string, string, string]) => request<{ exercise_id: string; hints: string[] }>(`/admin/exercises/${q(id)}/hints`, json('PUT', { hints })),
+    deleteExercise: (id: string) => request<void>(`/admin/exercises/${q(id)}`, json('DELETE')),
+    knowledgeUnits: (grade?: number, signal?: AbortSignal) => request<AdminKnowledgeUnit[]>(`/admin/knowledge-units${grade ? `?grade_level=${grade}` : ''}`, { signal }),
+    students: (signal?: AbortSignal) => request<AdminStudent[]>('/admin/students', { signal }),
+    updateStudent: (id: string, body: { is_active?: boolean; admin_note?: string | null }) => request<Pick<AdminStudent, 'id' | 'is_active' | 'admin_note'>>(`/admin/students/${q(id)}`, json('PATCH', body)),
+    resetPassword: (id: string, newPassword: string) => request<void>(`/admin/students/${q(id)}/reset-password`, json('POST', { new_password: newPassword })),
+    workbookQuestions: (signal?: AbortSignal) => request<AdminWorkbookQuestion[]>('/admin/workbook/questions', { signal }),
+    mapWorkbookKnowledge: (questionId: string, knowledgeUnitId: string) => request<unknown>(`/admin/workbook/questions/${q(questionId)}/knowledge`, json('PUT', { knowledge_unit_id: knowledgeUnitId, confirmed: true })),
+    unmapWorkbookKnowledge: (questionId: string) => request<void>(`/admin/workbook/questions/${q(questionId)}/knowledge`, json('DELETE')),
+  },
   profile: (signal?: AbortSignal) => request<StudentProfile>('/profile', { signal }),
   saveProfile: (body: StudentProfile) => request<StudentProfile>('/profile', { method: 'PATCH', body: JSON.stringify(body) }),
   workbook: (grade: number | string, series: string, code: string, signal?: AbortSignal) =>

@@ -1,6 +1,6 @@
 """Opt-in, real local artifact integrity checks. No inference and no database.
 
-Not part of backend/tests/week5 discovery. Requires the separately supplied
+Not part of backend/tests/retrieval discovery. Requires the separately supplied
 verified model, evaluation cache and original import evidence. Missing or changed
 artifacts FAIL when opted in; a skip is never model/integration PASS evidence.
 """

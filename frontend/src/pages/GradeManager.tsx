@@ -187,7 +187,7 @@ export default function GradeManager() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {visibleGrades.map((grade) => (
             <GradeCard
               key={grade.level}

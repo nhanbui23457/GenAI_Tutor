@@ -1,4 +1,4 @@
-"""Run with --confcutdir=tests/week6: no inherited DB/server fixtures."""
+"""Run with --confcutdir=tests/tutor: no inherited DB/server fixtures."""
 import socket
 import sys
 from pathlib import Path
