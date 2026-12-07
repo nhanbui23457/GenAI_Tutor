@@ -3,11 +3,13 @@ from uuid import uuid4
 
 import psycopg
 
+from app.services.workbook_catalog import workbook_catalog
+
 
 def test_reviewed_workbook_mapping_updates_knowledge_once(api):
     client, headers = api['client'], api['headers']
-    q = next(row for row in client.get('/api/v1/workbook/lessons/3/CTST/B9',
-        headers=headers).json() if row['id'].startswith('83f4ca67'))
+    lesson = client.get('/api/v1/workbook/lessons/3/CTST/B9', headers=headers).json()
+    q = next(row for row in lesson if row['id'].startswith('83f4ca67'))
     with psycopg.connect(api['dsn']) as conn:
         owner_id = client.get('/api/v1/auth/me', headers=headers).json()['id']
         conn.execute("UPDATE students SET account_role='admin' WHERE id=%s", (owner_id,))
@@ -24,25 +26,36 @@ def test_reviewed_workbook_mapping_updates_knowledge_once(api):
         json={'knowledge_unit_id': knowledge_id, 'confirmed': True})
     assert row.status_code == 200, row.text
     assert row.json()['question_revision'] == q['revision']
-    path = f"/api/v1/workbook/questions/{q['id']}/events"
-    for version in (0, 1):
-        wrong = client.post(path, headers=headers, json={
-            'event_id': str(uuid4()), 'revision': q['revision'], 'expected_version': version,
-            'action': 'submit', 'selected': ['b-A', 'a-A']})
-        assert wrong.status_code == 200 and wrong.json()['progress']['is_correct'] is False, wrong.text
+    catalog = workbook_catalog()
+    answers = [dict(question_id=row['id'], revision=row['revision'],
+                    selected=list(catalog.get(row['id'])['rule']['answer'])
+                    if catalog.get(row['id'])['rule'] else [],
+                    text='' if catalog.get(row['id'])['rule'] else 'A complete written response.')
+               for row in lesson]
+    target = next(answer for answer in answers if answer['question_id'] == q['id'])
+    target['selected'] = ['b-A', 'a-A']
+    path = '/api/v1/workbook/lessons/3/CTST/B9/submit'
+    body = {'event_id': str(uuid4()), 'answers': answers}
+    wrong = client.post(path, headers=headers, json=body)
+    assert wrong.status_code == 200 and wrong.json()['progress'][q['id']]['is_correct'] is False, wrong.text
+    assert client.post(path, headers=headers, json=body).json()['replayed'] is True
+    assert client.post(path, headers=headers, json={**body, 'event_id': str(uuid4())}).status_code == 409
     weak = client.get('/api/v1/me/weak-points', headers=headers)
     assert weak.status_code == 200, weak.text
-    assert weak.json()[0]['review_question'] == {
-        'question_id': q['id'], 'grade_level': 3, 'series_code': 'CTST', 'lesson_code': 'B9'}
-    event = {'event_id': str(uuid4()), 'revision': q['revision'], 'expected_version': 2,
-             'action': 'submit', 'selected': ['b-D', 'a-E']}
-    result = client.post(path, headers=headers, json=event)
-    assert result.status_code == 200, result.text
-    assert result.json()['progress']['is_correct'] is True
-    assert client.post(path, headers=headers, json=event).json()['replayed'] is True
+    assert weak.json() == []  # Weak points require at least two graded questions.
+    other_headers = api['account']()
+    target['selected'] = ['b-D', 'a-E']
+    correct = client.post(path, headers=other_headers,
+                          json={**body, 'event_id': str(uuid4())})
+    assert correct.status_code == 200, correct.text
+    assert correct.json()['progress'][q['id']]['is_correct'] is True
+    other_id = client.get('/api/v1/auth/me', headers=other_headers).json()['id']
     with psycopg.connect(api['dsn']) as conn:
         assert conn.execute('SELECT attempts_count,correct_count FROM student_knowledge_progress '
                             'WHERE student_id=%s AND knowledge_unit_id=%s',
-                            (owner_id, knowledge_id)).fetchone() == (3, 1)
+                            (owner_id, knowledge_id)).fetchone() == (1, 0)
+        assert conn.execute('SELECT attempts_count,correct_count FROM student_knowledge_progress '
+                            'WHERE student_id=%s AND knowledge_unit_id=%s',
+                            (other_id, knowledge_id)).fetchone() == (1, 1)
     assert client.delete(f"/api/v1/admin/workbook/questions/{q['id']}/knowledge",
         headers=headers).status_code == 204
