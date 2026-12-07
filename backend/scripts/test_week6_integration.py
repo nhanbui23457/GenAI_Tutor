@@ -19,7 +19,7 @@ import urllib.request
 from uuid import NAMESPACE_URL, uuid5
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'backend'), str(ROOT / 'backend/tests/week6_postgres')]
+sys.path[:0] = [str(ROOT / 'backend'), str(ROOT / 'backend/tests/tutor_postgres')]
 from isolated_pg import postgres, docker
 
 

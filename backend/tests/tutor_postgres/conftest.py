@@ -1,9 +1,10 @@
-"""Native PostgreSQL acceptance; run with --confcutdir=backend/tests/week6_postgres."""
+"""Native PostgreSQL acceptance; run with --confcutdir=backend/tests/tutor_postgres."""
 import os
 from pathlib import Path
 import secrets
 import socket
 import sys
+import time
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -39,6 +40,10 @@ def database(record_testsuite_property):
             from sync_curriculum_catalog import sync_catalog
             assert sync_catalog(conn) == 131
         yield dsn
+    for _ in range(20):
+        if not docker('ps', '--all', '--quiet', '--filter', 'id=' + info['container_id']):
+            break
+        time.sleep(0.25)
     assert not docker('ps', '--all', '--quiet', '--filter', 'id=' + info['container_id'])
     record_testsuite_property('container_removed_after_tests', 'true')
 
@@ -67,7 +72,7 @@ def api(database, monkeypatch):
     monkeypatch.setenv('DATABASE_URL', database)
     source_dir = ROOT / 'tài liệu gốc sgk, vbt'
     if not source_dir.is_dir():
-        source_dir = ROOT.parents[1] / 'tài liệu gốc sgk, vbt'
+        source_dir = ROOT.parent.parent / 'tài liệu gốc sgk, vbt'
     monkeypatch.setenv('CURRICULUM_SOURCE_DIR', str(source_dir))
     monkeypatch.setenv('WEEK6_PRACTICE_APPROVED_ENABLED', 'true')
     get_settings.cache_clear()

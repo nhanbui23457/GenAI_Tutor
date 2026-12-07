@@ -21,7 +21,7 @@ import Review from './pages/Review'
 import Profile from './pages/Profile'
 import FreeChat from './pages/FreeChat'
 import AdminDashboard from './pages/AdminDashboard'
-import GradeManager from './pages/GradeManager'
+// import GradeManager from './pages/GradeManager'
 import LessonManager from './pages/LessonManager'
 import QuestionManager from './pages/QuestionManager'
 import StudentManager from './pages/StudentManager'
@@ -70,10 +70,10 @@ function App() {
           {/* Quản trị: khung riêng (AdminLayout), không dùng giao diện học sinh */}
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
-            <Route path="/admin/grades" element={<RequireAdmin><GradeManager /></RequireAdmin>} />
+            <Route path="/admin/grades" element={<Navigate to="/admin" replace />} />
             <Route path="/admin/lessons" element={<RequireAdmin><LessonManager /></RequireAdmin>} />
             <Route path="/admin/questions" element={<RequireAdmin><QuestionManager /></RequireAdmin>} />
-            <Route path="/admin/students" element={<RequireAdmin sampleData><StudentManager /></RequireAdmin>} />
+            <Route path="/admin/students" element={<RequireAdmin><StudentManager /></RequireAdmin>} />
           </Route>
 
           <Route path="/login" element={<Login />} />

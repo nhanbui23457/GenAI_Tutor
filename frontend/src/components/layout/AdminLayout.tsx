@@ -25,7 +25,8 @@ const adminIcons = {
 
 const navItems = [
   { to: paths.admin, label: 'Tổng quan', icon: adminIcons.overview, end: true },
-  { to: paths.adminGrades, label: 'Lớp học', icon: adminIcons.grades, end: false },
+  // Tạm ẩn trang Lớp học (backend chưa có API lớp).
+  // { to: paths.adminGrades, label: 'Lớp học', icon: adminIcons.grades, end: false },
   { to: paths.adminLessons, label: 'Chủ đề', icon: adminIcons.lessons, end: false },
   { to: paths.adminQuestions, label: 'Câu hỏi', icon: adminIcons.questions, end: false },
   { to: paths.adminStudents, label: 'Học sinh', icon: adminIcons.students, end: false },

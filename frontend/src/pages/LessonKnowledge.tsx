@@ -1,148 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import LessonTutorChat, { type QuickReply } from '../components/ai/LessonTutorChat'
+import LessonTutorChat from '../components/ai/LessonTutorChat'
 import { paths } from '../lib/routes'
 import { lessonLabel, useLesson } from '../lib/useLesson'
+import { useStudyLesson } from '../lib/useStudyLesson'
+import { apiUrl } from '../lib/api'
+import LessonSections from '../components/LessonSections'
 import { hasStoredTutorSession, useTutorSession } from '../lib/useTutorSession'
-
-function ComputerIllustration() {
-  return (
-    <svg
-      viewBox="0 0 360 190"
-      className="h-full w-full max-w-[360px]"
-      role="img"
-      aria-label="Máy tính để bàn gồm màn hình, thân máy, bàn phím và chuột"
-      fill="none"
-    >
-      <ellipse cx="180" cy="169" rx="158" ry="7" fill="#D3E2F7" />
-
-      {/* Màn hình */}
-      <rect x="52" y="12" width="198" height="119" rx="12" fill="#2465DE" />
-      <rect x="62" y="22" width="178" height="99" rx="7" fill="#8CCBFF" />
-      <circle cx="211" cy="46" r="12" fill="#FFC957" />
-      <path d="M75 105 112 58 150 105H75Z" fill="#F7FBFF" />
-      <path d="m128 105 31-31 44 31h-75Z" fill="#EAF4FF" />
-      <path d="M150 132v19m-24 0h48" stroke="#2465DE" strokeWidth="10" strokeLinecap="round" />
-
-      {/* Thân máy */}
-      <rect x="266" y="35" width="61" height="121" rx="12" fill="#173D68" />
-      <rect x="278" y="49" width="37" height="6" rx="3" fill="#8CCBFF" />
-      <circle cx="296" cy="128" r="6" fill="#FFC957" />
-
-      {/* Bàn phím */}
-      <rect x="50" y="158" width="180" height="23" rx="9" fill="white" stroke="#2465DE" strokeWidth="2.5" />
-      {Array.from({ length: 11 }, (_, i) => (
-        <rect key={i} x={60 + i * 14} y="165" width="9" height="5" rx="2" fill={i === 9 ? '#FFC957' : '#8CCBFF'} />
-      ))}
-
-      {/* Chuột */}
-      <rect x="248" y="151" width="36" height="31" rx="14" fill="#FFC957" stroke="#B56A00" strokeWidth="2" />
-      <path d="M266 154v10" stroke="#B56A00" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function PartIcon({ type }: { type: 'monitor' | 'tower' | 'keyboard' | 'mouse' }) {
-  if (type === 'monitor') {
-    return (
-      <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none">
-        <rect x="3.5" y="5" width="25" height="18" rx="2.5" stroke="currentColor" strokeWidth="2" />
-        <path d="M16 23v5m-6 0h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    )
-  }
-
-  if (type === 'tower') {
-    return (
-      <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none">
-        <rect x="7" y="3.5" width="18" height="25" rx="3" stroke="currentColor" strokeWidth="2" />
-        <path d="M12 9h8m-8 5h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="16" cy="23" r="1.5" fill="currentColor" />
-      </svg>
-    )
-  }
-
-  if (type === 'keyboard') {
-    return (
-      <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none">
-        <rect x="2.5" y="7" width="27" height="18" rx="3" stroke="currentColor" strokeWidth="2" />
-        {Array.from({ length: 3 }, (_, r) =>
-          Array.from({ length: 5 }, (_, c) => (
-            <rect key={`${r}-${c}`} x={6 + c * 4.5} y={11 + r * 4} width="2.5" height="2" rx=".5" fill="currentColor" />
-          )),
-        )}
-      </svg>
-    )
-  }
-
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none">
-      <rect x="7" y="3" width="18" height="26" rx="9" stroke="currentColor" strokeWidth="2" />
-      <path d="M16 6v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/** Bài "Các thành phần của máy tính" (lớp 3, Cánh Diều). */
-const COMPUTER_PARTS_LESSONS = new Set(['3:CD:A1-B1'])
-
-const parts = [
-  {
-    name: 'Màn hình',
-    description: 'Hiển thị chữ và hình ảnh.',
-    type: 'monitor' as const,
-    color: 'bg-[#EAF2FF] text-[#2465DE]',
-  },
-  {
-    name: 'Thân máy',
-    description: 'Chứa các bộ phận xử lí thông tin.',
-    type: 'tower' as const,
-    color: 'bg-[#F0ECFC] text-[#8057D8]',
-  },
-  {
-    name: 'Bàn phím',
-    description: 'Giúp em nhập chữ, số và kí hiệu.',
-    type: 'keyboard' as const,
-    color: 'bg-[#FFF5DC] text-[#B56A00]',
-  },
-  {
-    name: 'Chuột',
-    description: 'Giúp em di chuyển con trỏ và chọn.',
-    type: 'mouse' as const,
-    color: 'bg-[#E7F5ED] text-[#218257]',
-  },
-]
 
 function LessonKnowledge() {
   const navigate = useNavigate()
   const { lessonId } = useParams<{ lessonId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   const { lesson: selectedLesson, loading: lessonLoading, error: lessonError, notFound, retry: retryLesson } = useLesson(lessonId)
-  // Giao diện minh họa 4 bộ phận máy tính chỉ dành cho đúng bài này (theo lớp / bộ sách / mã bài),
-  // không đoán theo tên bài để bài khác có chữ "máy tính" không bị hiện nhầm.
-  const isComputerParts = !!selectedLesson && COMPUTER_PARTS_LESSONS.has(`${selectedLesson.grade_level}:${selectedLesson.series_code}:${selectedLesson.code}`)
+  // Nội dung bài học và ảnh bìa được tải từ dữ liệu bài học trong API curriculum.
+  const { study, loading: studyLoading } = useStudyLesson(selectedLesson)
+  const hasStudy = !!study && (!!study.content_md?.trim() || !!study.cover_image_url)
   const tutor = useTutorSession('lesson', selectedLesson?.id ?? '', selectedLesson?.title ?? 'Bài học', searchParams.get('session_id') ?? undefined)
   const learning = tutor.state?.mode === 'lesson' ? tutor.state.learning : null
-  const hintLevel = learning?.hint_level ?? 0
   const greeting = lessonLoading
     ? 'Tí Bot đang chuẩn bị bài học…'
-    : `Chào em! Hôm nay mình cùng học “${selectedLesson?.title ?? 'bài mới'}” nhé. Em chọn một câu bên dưới để bắt đầu trò chuyện với Tí Bot!`
+    : `Chào em! Hôm nay mình cùng học “${selectedLesson?.title ?? 'bài mới'}” nhé. Em có thể nhập câu hỏi vào khung chat.`
   const can = (action: Parameters<typeof tutor.act>[0]) => {
     const current = tutor.state
     return !!selectedLesson && !!current && current.context.lesson_id === selectedLesson.id && current.can_send && current.allowed_actions.includes(action) && !tutor.busy
   }
-
-  // Gợi ý theo từng bậc: quan sát → nghĩ thử → gợi mở (Backend chỉ mở bậc kế tiếp).
-  const hintStep = (['observe', 'reflect', 'deepen'] as const)[Math.min(hintLevel, 2)]
-  const quickReplies: QuickReply[] = [
-    { key: 'hint', icon: '👀', label: ['Gợi ý cho em quan sát', 'Cho em nghĩ thử', 'Gợi mở thêm nhé'][Math.min(hintLevel, 2)], disabled: hintLevel >= 3 || !can(hintStep), onSelect: () => tutor.act(hintStep) },
-    { key: 'explain', icon: '💡', label: isComputerParts ? 'Thiết bị ra là gì?' : 'Giải thích cho em', disabled: !can('explain_concept'), onSelect: () => tutor.act('explain_concept') },
-    { key: 'example', icon: '✨', label: 'Cho em ví dụ nhé', disabled: !can('give_example'), onSelect: () => tutor.act('give_example') },
-    ...(learning?.last_hint_message_id
-      ? [{ key: 'rephrase', icon: '🔁', label: 'Nói cách khác giúp em', disabled: !can('rephrase'), onSelect: () => tutor.act('rephrase', { source_message_id: learning.last_hint_message_id! }) }]
-      : []),
-    { key: 'recap', icon: '📝', label: 'Tóm tắt bài học', disabled: !can('recap'), onSelect: () => tutor.act('recap') },
-  ]
 
   // Câu em tự gõ/nói: chế độ học bài không nhận chữ tự do, nên gửi qua phiên hỏi đáp
   // (free_chat) riêng của bài này, đặt ngữ cảnh theo lớp. Phiên chỉ được tạo khi em gửi câu đầu.
@@ -255,9 +137,6 @@ function LessonKnowledge() {
           <h1 className="text-3xl font-black tracking-tight sm:text-[32px]">
             {selectedLesson ? lessonLabel(selectedLesson) : 'Đang tải bài học…'}
           </h1>
-          <p className="mt-1 text-base font-semibold text-[#5A7192] sm:text-[18px]">
-            {isComputerParts ? 'Cùng nhận biết 4 bộ phận quen thuộc trước khi làm bài nhé!' : 'Cùng Tí Bot tìm hiểu bài học trước khi làm bài nhé!'}
-          </p>
         </div>
         <button
           type="button"
@@ -291,59 +170,32 @@ function LessonKnowledge() {
         <section className="min-w-0 rounded-[26px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:p-6">
           <p className="mb-4 text-sm font-extrabold uppercase tracking-wider text-[#2465DE]">Kiến thức bài học</p>
 
-          {lessonLoading && <div className="h-[220px] animate-pulse rounded-[22px] bg-[#F1F5FC]" aria-busy="true" aria-label="Đang tải nội dung bài học" />}
+          {(lessonLoading || studyLoading) && <div className="h-[220px] animate-pulse rounded-[22px] bg-[#F1F5FC]" aria-busy="true" aria-label="Đang tải nội dung bài học" />}
 
-          {!lessonLoading && !isComputerParts && (
+          {!lessonLoading && !studyLoading && !hasStudy && (
             <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[22px] border border-dashed border-[#D8E5F7] bg-[#F7FAFF] px-6 py-10 text-center">
               <p className="text-5xl" aria-hidden="true">📘</p>
               <p className="mt-4 text-xl font-black text-[#193456]">Nội dung bài học chưa được cập nhật</p>
-              <p className="mt-2 max-w-md font-semibold text-[#5A7192]">Em có thể bấm “Tìm hiểu thêm với gia sư” để cùng Tí Bot tìm hiểu bài này nhé.</p>
+              <p className="mt-2 max-w-md font-semibold text-[#5A7192]">Nội dung sẽ xuất hiện tại đây khi được cập nhật.</p>
             </div>
           )}
 
-          {!lessonLoading && isComputerParts && <>
-          <div className="flex flex-col items-center gap-3 rounded-[22px] bg-[#EAF2FF] p-4 sm:flex-row sm:justify-around sm:px-6">
-            <div className="flex h-[150px] w-full items-center justify-center sm:h-[165px] sm:w-[52%]">
-              <ComputerIllustration />
-            </div>
-            <div className="max-w-[340px] py-2">
-              <h3 className="text-[22px] font-black text-[#2465DE] sm:text-2xl">
-                Máy tính để bàn
-              </h3>
-              <p className="mt-3 text-lg font-semibold leading-7">
-                Giúp em học tập, vẽ tranh và khám phá.
-              </p>
-            </div>
-          </div>
+          {study && hasStudy && (
+            <div className="space-y-5">
+              {study.cover_image_url && (
+                <img src={apiUrl(study.cover_image_url)} alt={`Ảnh bìa: ${study.title}`} className="max-h-[320px] w-full rounded-[22px] object-cover" />
+              )}
+              {study.content_md?.trim() && <LessonSections content={study.content_md} />}
 
-          <div className={`mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 ${chatOpen ? '' : 'xl:grid-cols-4'}`}>
-            {parts.map((part) => (
-              <div
-                key={part.name}
-                className={`flex min-h-[92px] items-center gap-3 rounded-2xl p-3 sm:p-4 ${part.color}`}
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white">
-                  <PartIcon type={part.type} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-black text-[#193456] sm:text-xl">
-                    {part.name}
-                  </h3>
-                  <p className="mt-0.5 text-sm font-semibold leading-5 text-[#5A7192] sm:text-base">
-                    {part.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-          </>}
+            </div>
+          )}
         </section>
 
         {chatOpen && <LessonTutorChat
           messages={chatMessages}
           busy={tutor.busy || qa.busy}
           greeting={greeting}
-          quickReplies={quickReplies}
+          quickReplies={[]}
           onReadAloud={readAloud}
           onSend={askTutor}
           canSend={!!selectedLesson}

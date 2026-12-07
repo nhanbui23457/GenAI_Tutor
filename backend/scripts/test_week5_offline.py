@@ -7,7 +7,7 @@ import unittest
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    tests = root / 'backend/tests/week5'
+    tests = root / 'backend/tests/retrieval'
     previous = tempfile.tempdir
     # Existing tests use TemporaryDirectory() without dir. Redirect them without
     # changing the already handed-off tests or the user's system environment.
