@@ -10,7 +10,7 @@ from typing import Literal
 
 from app.core.errors import APIError
 from app.db.client import get_connection
-from app.services.workbook_catalog import workbook_catalog
+from app.services.workbook_catalog import workbook_catalog, workbook_catalog_with_manual
 from app.services.workbook_rules import grade_fill
 
 
@@ -28,6 +28,20 @@ class WorkbookEvent(BaseModel):
         if self.action == 'reveal' and (self.selected or self.text):
             raise ValueError('reveal has no answer')
         return self
+
+
+class WorkbookLessonAnswer(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    question_id: UUID
+    revision: str = Field(pattern=r'^[0-9a-f]{64}$')
+    selected: list[str] = Field(default_factory=list, max_length=30)
+    text: str = Field(default='', max_length=6000)
+
+
+class WorkbookLessonSubmit(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    event_id: UUID
+    answers: list[WorkbookLessonAnswer] = Field(min_length=1, max_length=100)
 
 
 def initial():
@@ -49,20 +63,21 @@ def revision_state(saved, revision):
     ])
 
 
-def eligible(row, state):
-    return bool(row['solution'] and (state['is_correct'] is True or state['attempts'] >= 3
-                                    or (row['rule'] is None and state['attempts'] > 0)))
+def eligible(row, state, lesson_submitted: bool = False):
+    return bool(row['solution'] and lesson_submitted and state['attempts'] > 0)
 
 
-def transition(row, state, event: WorkbookEvent):
+def transition(row, state, event: WorkbookEvent, lesson_submitted: bool = False):
     if row['revision'] != event.revision or state['version'] != event.expected_version:
         raise APIError(409, 'workbook_state_changed', 'Bài làm đã thay đổi. Em hãy tải lại bài.')
     result = deepcopy(state)
     if event.action == 'reveal':
-        if not eligible(row, state):
-            raise APIError(409, 'workbook_reveal_locked', 'Em cần làm bài trước khi xem lời giải.')
+        if not eligible(row, state, lesson_submitted):
+            raise APIError(409, 'workbook_reveal_locked', 'Em cần nộp toàn bộ bài trước khi xem lời giải.')
         result['revealed'] = True
     else:
+        if state['attempts'] > 0:
+            raise APIError(409, 'workbook_already_answered', 'Câu này đã được nộp và không thể làm lại.')
         rule = row['rule']
         selected = event.selected
         correct = None
@@ -92,14 +107,16 @@ def transition(row, state, event: WorkbookEvent):
     return result
 
 
-def view(qid, state):
-    catalog = workbook_catalog()
-    return {**state, 'reveal_eligible': eligible(catalog.get(qid), state),
-            'solution': catalog.answer_display(qid) if state['revealed'] else None}
+def view(qid, state, catalog=None, lesson_submitted: bool = False):
+    catalog = catalog or workbook_catalog()
+    if qid not in catalog.questions:
+        catalog = workbook_catalog_with_manual()
+    return {**state, 'reveal_eligible': eligible(catalog.get(qid), state, lesson_submitted),
+            'solution': catalog.answer_display(qid) if state['revealed'] and lesson_submitted else None}
 
 
 def lesson_workbook(student_id: UUID, grade: int, series: str, code: str):
-    catalog = workbook_catalog()
+    catalog = workbook_catalog_with_manual()
     ids = catalog.lesson(grade, series, code)
     states = {}
     if ids:
@@ -109,7 +126,9 @@ def lesson_workbook(student_id: UUID, grade: int, series: str, code: str):
             for row in cur.fetchall():
                 qid = str(row['question_id'])
                 states[qid] = revision_state(row, catalog.get(qid)['revision'])
-    return [dict(**catalog.public(qid), progress=view(qid, states.get(qid, initial()))) for qid in ids]
+    submitted = bool(ids) and all(states.get(qid, initial())['attempts'] > 0 for qid in ids)
+    return [dict(**catalog.public(qid), progress=view(qid, states.get(qid, initial()), catalog, submitted))
+            for qid in ids]
 
 
 def learning_progress(student_id: UUID):
@@ -117,7 +136,7 @@ def learning_progress(student_id: UUID):
     from app.services.textbook_catalog import INDEX
     import json
 
-    catalog = workbook_catalog()
+    catalog = workbook_catalog_with_manual()
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute('SELECT question_id, revision, state, updated_at FROM public.workbook_progress '
                     'WHERE student_id=%s', (student_id,))
@@ -237,32 +256,98 @@ def update_knowledge_progress(cur, student_id: UUID, qid: str, revision: str, is
         (student_id, mapping['knowledge_unit_id'], int(is_correct), int(is_correct)))
 
 
-def apply_event(student_id: UUID, qid: str, event: WorkbookEvent):
-    catalog = workbook_catalog()
-    row = catalog.get(qid)
-    body = event.model_dump(mode='json')
-    lock = int.from_bytes(sha256(f'workbook:{student_id}'.encode()).digest()[:8], 'big', signed=True)
+def _student_lock(student_id: UUID) -> int:
+    return int.from_bytes(sha256(f'workbook:{student_id}'.encode()).digest()[:8], 'big', signed=True)
+
+
+def apply_lesson_submit(student_id: UUID, grade: int, series: str, code: str,
+                        body: WorkbookLessonSubmit):
+    catalog = workbook_catalog_with_manual()
+    ids = catalog.lesson(grade, series, code)
+    if not ids:
+        raise APIError(404, 'workbook_lesson_empty', 'Bài này chưa có câu hỏi Vở bài tập.')
+    answers = {str(answer.question_id): answer for answer in body.answers}
+    if len(answers) != len(body.answers) or set(answers) != set(ids):
+        raise APIError(422, 'workbook_lesson_incomplete', 'Em cần trả lời đủ các câu trước khi nộp bài.')
+    if any(answers[qid].revision != catalog.get(qid)['revision'] for qid in ids):
+        raise APIError(409, 'workbook_state_changed', 'Bài đã được cập nhật. Em hãy tải lại trang.')
+    request = body.model_dump(mode='json')
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute("SET LOCAL lock_timeout = '5s'")
-        cur.execute('SELECT pg_advisory_xact_lock(%s)', (lock,))
+        cur.execute('SELECT pg_advisory_xact_lock(%s)', (_student_lock(student_id),))
+        cur.execute('SELECT question_id, request, result FROM public.workbook_events '
+                    'WHERE student_id=%s AND event_id=%s', (student_id, body.event_id))
+        old_event = cur.fetchone()
+        if old_event:
+            if str(old_event['question_id']) != ids[0] or old_event['request'] != request:
+                raise APIError(409, 'workbook_event_conflict', 'Yêu cầu này đã được dùng cho bài làm khác.')
+            return {**old_event['result'], 'replayed': True}
+        cur.execute('SELECT question_id, revision, state FROM public.workbook_progress '
+                    'WHERE student_id=%s AND question_id=ANY(%s) FOR UPDATE',
+                    (student_id, [UUID(qid) for qid in ids]))
+        saved = {str(row['question_id']): row for row in cur.fetchall()}
+        states = {qid: revision_state(saved.get(qid), catalog.get(qid)['revision']) for qid in ids}
+        if all(state['attempts'] > 0 for state in states.values()):
+            raise APIError(409, 'workbook_lesson_submitted', 'Bài này đã được nộp.')
+        new_states = {}
+        for qid in ids:
+            state = states[qid]
+            answer = answers[qid]
+            if state['attempts'] > 0:
+                if state['last_answer'] != dict(selected=answer.selected, text=answer.text.strip()):
+                    raise APIError(409, 'workbook_already_answered',
+                                   'Câu đã nộp trước đây không thể thay đổi đáp án.')
+                continue
+            event = WorkbookEvent(event_id=body.event_id, revision=answer.revision,
+                                  expected_version=state['version'], action='submit',
+                                  selected=answer.selected, text=answer.text)
+            new_states[qid] = transition(catalog.get(qid), state, event)
+        for qid, state in new_states.items():
+            cur.execute('INSERT INTO public.workbook_progress(student_id, question_id, revision, version, state) '
+                        'VALUES (%s,%s,%s,%s,%s) ON CONFLICT(student_id, question_id) DO UPDATE '
+                        'SET revision=EXCLUDED.revision, state=EXCLUDED.state, version=EXCLUDED.version, '
+                        'updated_at=clock_timestamp()',
+                        (student_id, UUID(qid), catalog.get(qid)['revision'], state['version'], Jsonb(state)))
+            update_knowledge_progress(cur, student_id, qid, catalog.get(qid)['revision'], state['is_correct'])
+            states[qid] = state
+        update_lesson_progress(cur, student_id, catalog, ids[0])
+        result = dict(progress={qid: view(qid, states[qid], catalog, True) for qid in ids})
+        cur.execute('INSERT INTO public.workbook_events(student_id, event_id, question_id, request, result) '
+                    'VALUES (%s,%s,%s,%s,%s)',
+                    (student_id, body.event_id, UUID(ids[0]), Jsonb(request), Jsonb(result)))
+        return {**result, 'replayed': False}
+
+
+def apply_event(student_id: UUID, qid: str, event: WorkbookEvent):
+    if event.action == 'submit':
+        raise APIError(409, 'workbook_submit_whole_lesson', 'Em hãy nộp toàn bộ bài ở cuối trang.')
+    catalog = workbook_catalog_with_manual()
+    row = catalog.get(qid)
+    meta = row['question']['metadata']
+    ids = catalog.lesson(meta['grade_level'], meta['series_code'], meta['lesson_code'])
+    body = event.model_dump(mode='json')
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SET LOCAL lock_timeout = '5s'")
+        cur.execute('SELECT pg_advisory_xact_lock(%s)', (_student_lock(student_id),))
         cur.execute('SELECT question_id, request, result FROM public.workbook_events WHERE student_id=%s AND event_id=%s',
                     (student_id, event.event_id))
         existing = cur.fetchone()
         if existing:
             if str(existing['question_id']) != qid or existing['request'] != body or row['revision'] != event.revision:
                 raise APIError(409, 'workbook_event_conflict', 'Yêu cầu này đã được dùng cho một bài làm khác.')
-            return dict(progress=view(qid, existing['result']), replayed=True)
-        cur.execute('SELECT revision, state FROM public.workbook_progress WHERE student_id=%s AND question_id=%s FOR UPDATE',
-                    (student_id, UUID(qid)))
-        existing = cur.fetchone()
-        state = transition(row, revision_state(existing, row['revision']), event)
+        cur.execute('SELECT question_id, revision, state FROM public.workbook_progress '
+                    'WHERE student_id=%s AND question_id=ANY(%s) FOR UPDATE',
+                    (student_id, [UUID(item) for item in ids]))
+        saved = {str(item['question_id']): item for item in cur.fetchall()}
+        states = {item: revision_state(saved.get(item), catalog.get(item)['revision']) for item in ids}
+        submitted = bool(ids) and all(item['attempts'] > 0 for item in states.values())
+        if existing:
+            return dict(progress=view(qid, existing['result'], catalog, submitted), replayed=True)
+        state = transition(row, states[qid], event, submitted)
         cur.execute('INSERT INTO public.workbook_progress(student_id, question_id, revision, version, state) '
                     'VALUES (%s,%s,%s,%s,%s) ON CONFLICT(student_id, question_id) DO UPDATE '
                     'SET revision=EXCLUDED.revision, state=EXCLUDED.state, version=EXCLUDED.version, updated_at=clock_timestamp()',
                     (student_id, UUID(qid), row['revision'], state['version'], Jsonb(state)))
         cur.execute('INSERT INTO public.workbook_events(student_id, event_id, question_id, request, result) VALUES (%s,%s,%s,%s,%s)',
                     (student_id, event.event_id, UUID(qid), Jsonb(body), Jsonb(state)))
-        if event.action == 'submit':
-            update_lesson_progress(cur, student_id, catalog, qid)
-            update_knowledge_progress(cur, student_id, qid, row['revision'], state['is_correct'])
-        return dict(progress=view(qid, state), replayed=False)
+        return dict(progress=view(qid, state, catalog, submitted), replayed=False)

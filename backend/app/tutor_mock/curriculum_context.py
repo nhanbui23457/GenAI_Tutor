@@ -32,8 +32,9 @@ class _NoRetrieval:
 
 
 class Week6ContextBuilder(FreeChatContextBuilder):
-    def __init__(self, service_factory=None, *, lesson_binding_loader=None, lesson_loader=None):
-        super().__init__(service_factory)
+    def __init__(self, service_factory=None, *, lesson_binding_loader=None, lesson_loader=None,
+                 allow_general_chat=False):
+        super().__init__(service_factory, allow_general_chat=allow_general_chat)
         self.lesson_binding_loader = lesson_binding_loader or (lambda _id: ())
         self.lesson_loader = lesson_loader or _lesson
 

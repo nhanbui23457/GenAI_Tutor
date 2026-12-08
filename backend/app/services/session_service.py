@@ -47,22 +47,25 @@ def create_session(student_id: UUID, mode: str, lesson_id: UUID | None, title: s
         return cursor.fetchone()
 
 
-def list_sessions(student_id: UUID, limit: int, page_cursor: str | None) -> dict:
+def list_sessions(student_id: UUID, limit: int, page_cursor: str | None, *, week6_free_chat: bool = False) -> dict:
     decoded = decode_session_cursor(page_cursor, student_id)
     before = decoded[1] if decoded else None
     condition = " AND (updated_at, id) < (%s, %s)" if before else ""
+    scope = (" AND mode = 'free_chat' AND current_lesson_id IS NULL"
+             " AND EXISTS (SELECT 1 FROM public.session_tutor_state t"
+             " WHERE t.session_id = public.learning_sessions.id)") if week6_free_chat else ""
     with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
         # Revision and page see the same MVCC snapshot even with concurrent writes.
         cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         cursor.execute(
             "SELECT md5(COALESCE(string_agg(id::text || ':' || updated_at::text, ',' ORDER BY id), '')) "
-            "AS revision FROM public.learning_sessions WHERE student_id = %s", (student_id,),
+            "AS revision FROM public.learning_sessions WHERE student_id = %s" + scope, (student_id,),
         )
         revision = cursor.fetchone()["revision"]
         if decoded and decoded[0] != revision:
             raise APIError(409, "session_list_changed", "Danh sách đã có hoạt động mới. Hãy tải lại từ trang đầu.")
         cursor.execute(
-            f"SELECT {SESSION_COLUMNS} FROM public.learning_sessions WHERE student_id = %s"
+            f"SELECT {SESSION_COLUMNS} FROM public.learning_sessions WHERE student_id = %s" + scope
             + condition + " ORDER BY updated_at DESC, id DESC LIMIT %s",
             [student_id, *(before or ()), limit + 1],
         )

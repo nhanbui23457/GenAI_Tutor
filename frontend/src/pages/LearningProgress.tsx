@@ -37,7 +37,7 @@ function sessionLink(session: LearningSession) {
   if (session.mode === 'practice' && lessonId) {
     return session.status === 'active' ? paths.practicePlay(lessonId, session.id) : paths.practiceResult(lessonId, session.id)
   }
-  return paths.aiTutor
+  return session.mode === 'free_chat' ? paths.aiTutorSession(session.id) : paths.aiTutor
 }
 
 function StatTile({ label, value, unit, hint, icon, tone }: { label: string; value: string | number; unit: string; hint: string; icon: string; tone: string }) {

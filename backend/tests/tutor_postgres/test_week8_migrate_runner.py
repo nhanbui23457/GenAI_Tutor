@@ -1,5 +1,6 @@
 """A blank disposable database can be bootstrapped and rerun without drift."""
 import os
+import importlib.util
 from pathlib import Path
 import subprocess
 import sys
@@ -7,6 +8,18 @@ import sys
 import psycopg
 
 from isolated_pg import postgres
+
+
+def test_migration_checksums_ignore_checkout_line_endings(tmp_path):
+    runner = Path(__file__).resolve().parents[2] / 'scripts/migrate.py'
+    spec = importlib.util.spec_from_file_location('migration_runner', runner)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    path = tmp_path / 'example.sql'
+    path.write_bytes(b'BEGIN;\nCOMMIT;\n')
+    lf_hash = module.digest(path)
+    path.write_bytes(b'BEGIN;\r\nCOMMIT;\r\n')
+    assert module.digest(path) == lf_hash
 
 
 def test_migration_runner_bootstraps_and_tracks_hashes():
@@ -18,14 +31,14 @@ def test_migration_runner_bootstraps_and_tracks_hashes():
             return subprocess.run([sys.executable, str(runner), *args], env=env,
                                   capture_output=True, text=True, timeout=180)
         planned = run()
-        assert planned.returncode == 0 and planned.stdout.count('PENDING') == 13
+        assert planned.returncode == 0 and planned.stdout.count('PENDING') == 14
         applied = run('--apply')
         assert applied.returncode == 0, applied.stderr
-        assert applied.stdout.count('DONE') == 13
+        assert applied.stdout.count('DONE') == 14
         again = run('--apply')
-        assert again.returncode == 0 and again.stdout.count('APPLIED') == 13, again.stderr
+        assert again.returncode == 0 and again.stdout.count('APPLIED') == 14, again.stderr
         with psycopg.connect(dsn) as conn:
-            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == 13
+            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == 14
             assert conn.execute('SELECT count(*) FROM students').fetchone()[0] == 0
             assert conn.execute('SELECT count(*) FROM lessons').fetchone()[0] == 3
             assert conn.execute("SELECT relrowsecurity FROM pg_class WHERE oid='public.exercises'::regclass").fetchone()[0]
@@ -64,7 +77,7 @@ def test_legacy_supabase_privileges_require_lockdown_before_005():
         result = subprocess.run([sys.executable, str(runner), '--apply', '--baseline-through', '4'],
                                 env=env, capture_output=True, text=True, timeout=180)
         assert result.returncode == 0, result.stderr
-        assert result.stdout.count('DONE') == 9
+        assert result.stdout.count('DONE') == 10
         with psycopg.connect(dsn) as conn:
-            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == 13
+            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == 14
             assert not conn.execute("SELECT has_table_privilege('authenticated','public.students','SELECT')").fetchone()[0]

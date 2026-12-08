@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import LessonSections from '../LessonSections'
 
 /*
@@ -16,6 +16,8 @@ type Props = {
   placeholder?: string
   /** Tải ảnh lên máy chủ, trả về URL để chèn vào nội dung. Không truyền thì chỉ chèn bằng link. */
   onUploadImage?: (file: File) => Promise<string>
+  /** Hiển thị ảnh của đề bài ngay sau khi chọn file; vẫn có thể mở chế độ Soạn để sửa Markdown. */
+  visualImagePreview?: boolean
 }
 
 // Link ảnh hợp lệ: https://… hoặc ảnh đã tải lên máy chủ (/api/v1/…).
@@ -51,12 +53,14 @@ type ToolId = (typeof TOOLS)[number]['id']
 
 const btn = 'flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-bold text-[#526987] transition hover:bg-white hover:text-[#2465DE] hover:shadow-sm'
 
-export default function LessonContentEditor({ value, onChange, compact = false, fillHeight = false, placeholder, onUploadImage }: Props) {
+export default function LessonContentEditor({ value, onChange, compact = false, fillHeight = false, placeholder, onUploadImage, visualImagePreview = false }: Props) {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const height = compact ? 'min-h-[180px]' : 'min-h-[360px]'
   const ref = useRef<HTMLTextAreaElement>(null)
-  const [tab, setTab] = useState<'write' | 'preview'>('write')
+  const valueRef = useRef(value)
+  useEffect(() => { valueRef.current = value }, [value])
+  const [tab, setTab] = useState<'write' | 'preview'>(visualImagePreview && /!\[[^\]]*\]\([^)]*\)/.test(value) ? 'preview' : 'write')
   const [imageOpen, setImageOpen] = useState(false)
   const [imageUrl, setImageUrl] = useState('')
   const [imageAlt, setImageAlt] = useState('')
@@ -107,6 +111,15 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
     setImageUrl('')
     setImageAlt('')
     setImageOpen(false)
+    if (visualImagePreview) setTab('preview')
+  }
+
+  function showUploadedImage(url: string) {
+    const current = valueRef.current.trimEnd()
+    onChange(`${current}${current ? '\n\n' : ''}![](${url})`)
+    setImageOpen(false)
+    setImageUrl('')
+    setTab('preview')
   }
 
   function runTool(id: ToolId) {
@@ -143,7 +156,7 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
           </button>
         )}
         {/* Màn hình hẹp: chuyển qua lại Soạn / Xem trước */}
-        <div className="ml-auto flex rounded-lg bg-white p-0.5 shadow-sm lg:hidden">
+        <div className={`ml-auto flex rounded-lg bg-white p-0.5 shadow-sm ${visualImagePreview ? '' : 'lg:hidden'}`}>
           {(['write', 'preview'] as const).map((mode) => (
             <button key={mode} type="button" onClick={() => setTab(mode)} aria-pressed={tab === mode} className={`rounded-md px-3 py-1 text-sm font-bold ${tab === mode ? 'bg-[#2465DE] text-white' : 'text-[#526987]'}`}>
               {mode === 'write' ? 'Soạn' : 'Xem trước'}
@@ -168,7 +181,11 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
                   if (!file) return
                   setUploading(true)
                   setUploadError('')
-                  try { setImageUrl(await onUploadImage(file)) } catch (cause) { setUploadError(cause instanceof Error ? cause.message : 'Không tải được ảnh.') } finally { setUploading(false) }
+                  try {
+                    const url = await onUploadImage(file)
+                    if (visualImagePreview) showUploadedImage(url)
+                    else setImageUrl(url)
+                  } catch (cause) { setUploadError(cause instanceof Error ? cause.message : 'Không tải được ảnh.') } finally { setUploading(false) }
                 }}
               />
               <span className="rounded-lg border border-dashed border-[#B9CEED] px-3 py-1.5 hover:bg-white">{uploading ? 'Đang tải ảnh…' : '📁 Hoặc chọn ảnh từ máy (PNG, JPG, WEBP)'}</span>
@@ -179,14 +196,14 @@ export default function LessonContentEditor({ value, onChange, compact = false, 
       )}
 
       {/* Soạn + Xem trước */}
-      <div className={`grid lg:grid-cols-2 ${fillHeight ? 'min-h-0 flex-1' : ''}`}>
+      <div className={`grid ${visualImagePreview && tab === 'preview' ? '' : 'lg:grid-cols-2'} ${fillHeight ? 'min-h-0 flex-1' : ''}`}>
         <textarea
           ref={ref} value={value} onChange={(event) => onChange(event.target.value)}
           aria-label="Nội dung bài (Markdown)" spellCheck={false}
           placeholder={placeholder ?? 'Gõ nội dung bài ở đây, hoặc bấm "✨ Dùng mẫu".\nDùng các nút phía trên để định dạng chữ, chèn ảnh, khung mẹo...'}
-          className={`${fillHeight ? 'h-full min-h-0 resize-none' : `${height} resize-y`} w-full border-0 p-4 font-mono text-sm leading-6 text-[#193456] outline-none lg:block lg:border-r lg:border-[#D8E5F7] ${tab === 'write' ? 'block' : 'hidden'}`}
+          className={`${fillHeight ? 'h-full min-h-0 resize-none' : `${height} resize-y`} w-full border-0 p-4 font-mono text-sm leading-6 text-[#193456] outline-none lg:border-r lg:border-[#D8E5F7] ${visualImagePreview && tab === 'preview' ? 'hidden' : tab === 'write' ? 'block' : 'hidden lg:block'}`}
         />
-        <div className={`${fillHeight ? 'h-full min-h-0' : `max-h-[520px] ${height}`} overflow-y-auto bg-white p-5 lg:block ${tab === 'preview' ? 'block' : 'hidden'}`}>
+        <div className={`${fillHeight ? 'h-full min-h-0' : `max-h-[520px] ${height}`} overflow-y-auto bg-white p-5 ${tab === 'preview' ? 'block' : 'hidden lg:block'}`}>
           <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#91A2BA]">Xem trước</p>
           {value.trim() ? <LessonSections content={value} /> : <p className="text-[#91A2BA]">Nội dung sẽ hiện ở đây khi bắt đầu soạn.</p>}
         </div>

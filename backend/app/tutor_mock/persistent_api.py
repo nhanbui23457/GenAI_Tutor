@@ -10,7 +10,7 @@ import time
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Response
+from fastapi import APIRouter, Depends, FastAPI, Query, Response
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 from pydantic import ValidationError
@@ -18,12 +18,14 @@ from pydantic import ValidationError
 from app.api.dependencies import CurrentStudent
 from app.db.client import get_connection
 from app.services.session_service import create_session
+from app.services.session_service import list_sessions as list_owned_sessions
+from app.schemas.session import Page, SessionView
 
 from .domain import FixturePolicy, LearningState, TutorError, validate_plan
 from .orchestration import MockOrchestrator
 from .postgres_store import PostgresStore
 from .gemini_provider import create_provider
-from .responses import Acceptance, ReplayResult
+from .responses import Acceptance, MockMessage, ReplayResult
 from .lesson_bindings import configured_context
 from .approved_practice import configured_practice_catalog
 from .schemas import Scope, TutorRequest, TutorSessionCreate, TutorStateView
@@ -65,6 +67,12 @@ class FreeChatService:
         if view.mode == 'free_chat' and view.context.lesson_id is not None:
             raise TutorError('mode_not_enabled', 422)
         return view
+
+    def get_messages(self, sid: UUID, owner: UUID):
+        view = self.get_state(sid, owner)
+        if view.mode != 'free_chat':
+            raise TutorError('mode_not_enabled', 422)
+        return self.orchestrator.get_history(sid, owner)
 
     def create(self, owner: UUID, body: TutorSessionCreate):
         body = TutorSessionCreate.model_validate(body.model_dump())
@@ -172,6 +180,12 @@ def get_week6_service() -> FreeChatService:
 Service = Annotated[FreeChatService, Depends(get_week6_service)]
 
 
+@router.get('', response_model=Page[SessionView])
+def list_conversations(student: CurrentStudent, limit: int = Query(20, ge=1, le=100),
+                       cursor: str | None = Query(None, max_length=512)):
+    return list_owned_sessions(student['id'], limit, cursor, week6_free_chat=True)
+
+
 @router.post('', response_model=TutorStateView, status_code=201)
 def create(body: FreeChatCreate | CurriculumCreate, student: CurrentStudent, service: Service, response: Response):
     result, created = service.create(student['id'], body)
@@ -182,6 +196,12 @@ def create(body: FreeChatCreate | CurriculumCreate, student: CurrentStudent, ser
 @router.get('/{session_id}', response_model=TutorStateView)
 def detail(session_id: UUID, student: CurrentStudent, service: Service):
     return service.get_state(session_id, student['id'])
+
+
+@router.get('/{session_id}/messages', response_model=list[MockMessage])
+def messages(session_id: UUID, student: CurrentStudent, response: Response, service: Service):
+    response.headers['Cache-Control'] = 'no-store'
+    return service.get_messages(session_id, student['id'])
 
 
 @router.post('/{session_id}/events', response_model=ReplayResult | Acceptance)
