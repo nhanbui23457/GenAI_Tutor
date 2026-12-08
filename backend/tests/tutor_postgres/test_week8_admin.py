@@ -60,7 +60,7 @@ def test_admin_content_and_password_lifecycle(api, monkeypatch, tmp_path):
               'prompt_text': 'Chọn đáp án đúng',
               'question_payload': {'options': [{'id': 'a', 'text': 'Đúng'}, {'id': 'b', 'text': 'Sai'}]},
               'answer_key': {'kind': 'single_choice', 'option_id': 'a'},
-              'explanation': 'Đáp án A đúng.', 'primary_knowledge_unit_id': str(ku)})
+               'explanation': 'Đáp án A đúng.'})
     assert question.status_code == 201, question.text
     qid = question.json()['id']
     assert client.patch(f'/api/v1/admin/exercises/{qid}', headers=student_headers,
@@ -68,10 +68,23 @@ def test_admin_content_and_password_lifecycle(api, monkeypatch, tmp_path):
     hints = client.put(f'/api/v1/admin/exercises/{qid}/hints', headers=student_headers,
         json={'hints': ['Gợi ý 1', 'Gợi ý 2', 'Gợi ý 3']})
     assert hints.status_code == 200, hints.text
+    assert client.patch(f'/api/v1/admin/exercises/{qid}', headers=student_headers,
+        json={'review_status': 'approved'}).status_code == 422
+    linked = client.patch(f'/api/v1/admin/exercises/{qid}', headers=student_headers,
+        json={'primary_knowledge_unit_id': str(ku)})
+    assert linked.status_code == 200, linked.text
+    listed = client.get(f'/api/v1/admin/lessons/{lesson_id}/exercises', headers=student_headers)
+    assert listed.json()[0]['primary_knowledge_unit_id'] == str(ku)
     approved = client.patch(f'/api/v1/admin/exercises/{qid}', headers=student_headers,
         json={'review_status': 'approved'})
     assert approved.status_code == 200, approved.text
     assert approved.json()['review_status'] == 'approved'
+    cleared = client.patch(f'/api/v1/admin/exercises/{qid}', headers=student_headers,
+        json={'primary_knowledge_unit_id': None})
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()['review_status'] == 'draft'
+    assert client.get(f'/api/v1/admin/lessons/{lesson_id}/exercises',
+        headers=student_headers).json()[0]['primary_knowledge_unit_id'] is None
     assert client.get(f'/api/v1/admin/lessons/{lesson_id}/exercises',
         headers=student_headers).json()[0]['id'] == qid
     assert client.delete(f'/api/v1/admin/exercises/{qid}', headers=student_headers).status_code == 204

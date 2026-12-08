@@ -51,9 +51,9 @@ def weak_points(student: CurrentStudent):
             ORDER BY question_id""", ([point['knowledge_unit_id'] for point in points],))
         mappings = cur.fetchall()
     if mappings:
-        from app.services.workbook_catalog import workbook_catalog
+        from app.services.workbook_catalog import workbook_catalog_with_manual
         try:
-            catalog = workbook_catalog()
+            catalog = workbook_catalog_with_manual()
         except (APIError, OSError):
             # Keep the measured weak points visible when source files cannot
             # safely provide a current question to revisit.

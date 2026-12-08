@@ -27,10 +27,10 @@ Tài liệu này đối chiếu schema trong `backend/db/migrations`, câu SQL v
 | `chat_messages` | `/learning-sessions/{id}/messages` (legacy); `/week6/sessions/{id}/events` ghi/đọc hội thoại tutor | `/week6` được gọi bởi `FreeChat`, `LessonKnowledge`, `ExerciseList`, `LessonExercise`, `ExerciseResult`; API legacy messages không thấy caller frontend hiện tại |
 | `session_tutor_state` | `/week6/sessions` tạo/đọc trạng thái tutor | `FreeChat`, `LessonKnowledge`, `ExerciseList`, `LessonExercise`, `ExerciseResult` qua `useTutorSession` |
 | `tutor_events` | `/week6/sessions/{id}/events` ghi, replay và khôi phục event | Cùng các trang dùng `useTutorSession`: `FreeChat`, `LessonKnowledge`, `ExerciseList`, `LessonExercise`, `ExerciseResult` |
-| `student_knowledge_progress` | `POST /workbook/questions/{id}/events` cập nhật; `GET /me/weak-points` đọc | `WorkbookPractice`; `Review` |
-| `student_lesson_progress` | `/workbook/progress` cập nhật/tổng hợp; `/admin/students` đếm số bài đã học | `LearningProgress`, `StudentManager`; `TopicLessons` dùng progress để đánh dấu bài đã học |
-| `workbook_progress` | `GET /workbook/progress`, `POST /workbook/questions/{id}/events` | `LearningProgress`, `WorkbookPractice` |
-| `workbook_events` | `POST /workbook/questions/{id}/events` lưu kết quả/idempotency | `WorkbookPractice` |
+| `student_knowledge_progress` | `POST /workbook/lessons/{grade}/{series}/{code}/submit` cập nhật; `GET /me/weak-points` đọc | `WorkbookPractice`; `Review` |
+| `student_lesson_progress` | `POST /workbook/lessons/{grade}/{series}/{code}/submit` cập nhật; `/admin/students` đếm số bài đã học | `LearningProgress`, `StudentManager`; `TopicLessons` dùng progress để đánh dấu bài đã học |
+| `workbook_progress` | `GET /workbook/progress`, `POST /workbook/lessons/{grade}/{series}/{code}/submit` lưu cả bài; `POST /workbook/questions/{id}/events` mở lời giải | `LearningProgress`, `WorkbookPractice` |
+| `workbook_events` | Hai tuyến POST trên lưu sự kiện và hỗ trợ gửi lại an toàn | `WorkbookPractice` |
 | `workbook_knowledge_map` | Admin đọc/gắn/gỡ map qua `/admin/workbook/questions` và `/admin/workbook/questions/{id}/knowledge`; `/me/weak-points` dùng mapping đã duyệt | `QuestionManager`, `Review` |
 | `lesson_rag_bindings` | Tutor `DatabaseLessonResolver` đọc binding bài–chunk khi `WEEK6_API_ENABLED=true` | Không được frontend gọi trực tiếp; là phụ thuộc backend của tutor ở `LessonKnowledge`, `FreeChat` và các trang tutor khác khi flag bật |
 

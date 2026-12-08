@@ -19,6 +19,7 @@ export const paths = {
   review: '/review',
   profile: '/profile',
   aiTutor: '/ai-tutor',
+  aiTutorSession: (sessionId: string) => withQuery('/ai-tutor', { chat_key: sessionId, session_id: sessionId }),
   grade: (grade: number | string, series?: string | null) => withQuery(`/lessons/${grade}`, { series }),
   topic: (grade: number | string, topicCode: string, series?: string | null) => withQuery(`/lessons/${grade}/${enc(topicCode)}`, { series }),
   lesson: (lessonId: string, sessionId?: string | null) => withQuery(`/learn/${enc(lessonId)}`, { session_id: sessionId }),

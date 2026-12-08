@@ -81,7 +81,7 @@ class ProviderFailure(Exception):
 @dataclass(frozen=True)
 class Generation:
     output: ProviderOutput
-    generator: Literal['mock', 'gemini', 'freellmapi', 'backend']
+    generator: Literal['mock', 'gemini', 'freellmapi', 'ollama', 'backend']
     reason: str | None
     delivered: bool
 
@@ -142,6 +142,14 @@ def validate_output(raw: str, context: ProviderInput, forbidden_fragments: tuple
 
 def fallback(context: ProviderInput, reason: str) -> Generation:
     text = context.hint_text or 'Chưa thể tạo phản hồi lúc này. Kết quả đã được Backend xử lý nếu hợp lệ.'
+    if context.mode == 'free_chat' and not context.hint_text:
+        text = {
+            'ollama_unavailable': 'Gia sư AI chưa kết nối được với Ollama. Em thử lại sau nhé.',
+            'ollama_model_missing': 'Gia sư AI chưa có mô hình Ollama trên máy. Em thử lại sau nhé.',
+            'provider_not_configured': 'Gia sư AI chưa được cấu hình. Em thử lại sau nhé.',
+            'provider_timeout': 'Gia sư AI trả lời quá lâu. Em thử lại nhé.',
+            'provider_invalid_output': 'Gia sư AI chưa tạo được câu trả lời hợp lệ. Em thử lại nhé.',
+        }.get(reason, text)
     if context.solution_display:
         text = context.solution_display.answer_text + '\n' + context.solution_display.explanation
     return Generation(ProviderOutput(text_display=text, tts_text=text, emotion='neutral', used_evidence_ids=[]),
@@ -164,7 +172,7 @@ def generate(provider: Provider, context: ProviderInput, forbidden_fragments: tu
         output = validate_output(provider.generate(context), context, forbidden_fragments)
         # Backend provider identity, never a field returned by the model.
         identity = getattr(provider, 'generator', 'mock')
-        source = identity if identity in {'gemini', 'freellmapi'} else 'mock'
+        source = identity if identity in {'gemini', 'freellmapi', 'ollama'} else 'mock'
         return Generation(output, source, None, True)
     except ProviderFailure as exc:
         logger.warning('provider_fallback code=%s', exc.code)

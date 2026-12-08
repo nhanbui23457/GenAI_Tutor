@@ -65,7 +65,7 @@ export type WorkbookQuestion = {
   source_kind: 'VBT' | 'SGK'
   source_note: string | null
   response_mode: 'single_choice' | 'multiple_choice' | 'ordering' | 'matching' | 'fill' | 'written'
-  options: Array<{ id: string; text: string; group?: string }>
+  options: Array<{ id: string; text: string; group?: string; image_url?: string }>
   has_solution: boolean
   progress: WorkbookProgress
 }
@@ -77,6 +77,8 @@ export type WorkbookEvent = {
   selected?: string[]
   text?: string
 }
+export type WorkbookLessonAnswer = { question_id: string; revision: string; selected: string[]; text: string }
+export type WorkbookLessonSubmit = { event_id: string; answers: WorkbookLessonAnswer[] }
 
 /* ---------- Nội dung bài học (/curriculum) ---------- */
 export type SeriesCode = 'CD' | 'CTST' | 'KNTT'
@@ -134,9 +136,10 @@ export type ExerciseResponseMode = 'single_choice' | 'multi_choice' | 'boolean' 
 export type CognitiveLevel = 'recognition' | 'understanding' | 'application'
 export type ReviewStatus = 'draft' | 'pending_review' | 'approved' | 'rejected'
 export type AdminExercise = {
-  id: string; lesson_id: string; source_type: 'sgk' | 'vbt' | 'ai'; question_type: ExerciseQuestionType
+  id: string; lesson_id: string; source_type: 'sgk' | 'vbt' | 'ai'; source_locator: string | null; question_type: ExerciseQuestionType
   response_mode: ExerciseResponseMode; cognitive_level: CognitiveLevel | null; prompt_text: string
   question_payload: Record<string, unknown>; answer_key: Record<string, unknown>; explanation: string | null
+  primary_knowledge_unit_id?: string | null
   review_status: ReviewStatus; is_active: boolean; is_reusable: boolean; created_at: string; updated_at: string
 }
 export type AdminExerciseInput = {
@@ -154,6 +157,17 @@ export type AdminKnowledgeUnit = { id: string; code: string; title: string; grad
 export type AdminWorkbookQuestion = {
   id: string; title: string; prompt: string; images: string[]; source_title: string
   grade_level: number; series_code: SeriesCode; lesson_code: string; revision: string; knowledge_unit_id: string | null
+  manual: boolean; graded: boolean; has_solution: boolean
+}
+export type WorkbookSourceRule = {
+  mode: 'single_choice' | 'multiple_choice' | 'ordering' | 'matching' | 'fill'
+  options: { id: string; text: string; group?: string }[]
+  answer: string[]
+  [key: string]: unknown
+}
+export type WorkbookSourceEdit = {
+  id: string; prompt_text: string; rule: WorkbookSourceRule | null
+  solution_text: string | null; revision: string
 }
 
 export type LessonCatalogItem = {
@@ -305,7 +319,7 @@ function responseError(body: unknown, status: number): string {
   return status >= 500 ? 'Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau.' : `Không thể hoàn tất yêu cầu (${status}).`
 }
 
-async function request<T>(path: string, options: RequestInit = {}, authenticated = true): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}, authenticated = true, timeoutMs = 20000): Promise<T> {
   const headers = new Headers(options.headers)
   if (options.body) headers.set('Content-Type', 'application/json')
   const token = authenticated ? tokenStore.get() : null
@@ -320,7 +334,7 @@ async function request<T>(path: string, options: RequestInit = {}, authenticated
   const abort = () => controller.abort()
   if (options.signal?.aborted) controller.abort()
   options.signal?.addEventListener('abort', abort, { once: true })
-  const timeout = window.setTimeout(abort, 20000)
+  const timeout = window.setTimeout(abort, timeoutMs)
   try {
     const response = await fetch(`${API_BASE}${path}`, { ...options, headers, signal: controller.signal, cache: 'no-store' })
     const body: unknown = response.status === 204 ? null : await response.json().catch(() => null)
@@ -526,7 +540,7 @@ export const api = {
     uploadImage: (dataBase64: string) => request<{ path: string; url: string }>('/admin/uploads', json('POST', { data_base64: dataBase64 })),
     exercises: (lessonId: string, signal?: AbortSignal) => request<AdminExercise[]>(`/admin/lessons/${q(lessonId)}/exercises`, { signal }),
     createExercise: (body: AdminExerciseInput) => request<AdminExercise>('/admin/exercises', json('POST', body)),
-    updateExercise: (id: string, body: Partial<Omit<AdminExerciseInput, 'lesson_id' | 'question_type' | 'response_mode' | 'primary_knowledge_unit_id'>> & { review_status?: ReviewStatus; is_active?: boolean }) =>
+    updateExercise: (id: string, body: Partial<Omit<AdminExerciseInput, 'lesson_id' | 'question_type' | 'response_mode'>> & { review_status?: ReviewStatus; is_active?: boolean }) =>
       request<AdminExercise>(`/admin/exercises/${q(id)}`, json('PATCH', body)),
     replaceHints: (id: string, hints: [string, string, string]) => request<{ exercise_id: string; hints: string[] }>(`/admin/exercises/${q(id)}/hints`, json('PUT', { hints })),
     deleteExercise: (id: string) => request<void>(`/admin/exercises/${q(id)}`, json('DELETE')),
@@ -535,6 +549,14 @@ export const api = {
     updateStudent: (id: string, body: { is_active?: boolean; admin_note?: string | null }) => request<Pick<AdminStudent, 'id' | 'is_active' | 'admin_note'>>(`/admin/students/${q(id)}`, json('PATCH', body)),
     resetPassword: (id: string, newPassword: string) => request<void>(`/admin/students/${q(id)}/reset-password`, json('POST', { new_password: newPassword })),
     workbookQuestions: (signal?: AbortSignal) => request<AdminWorkbookQuestion[]>('/admin/workbook/questions', { signal }),
+    createWorkbookQuestion: (body: AdminExerciseInput) => request<AdminExercise>('/admin/workbook/questions', json('POST', body)),
+    updateWorkbookQuestion: (id: string, body: Pick<AdminExerciseInput, 'prompt_text' | 'question_payload' | 'answer_key' | 'explanation' | 'cognitive_level'>) =>
+      request<AdminExercise>(`/admin/workbook/questions/${q(id)}`, json('PATCH', body)),
+    deleteWorkbookQuestion: (id: string) => request<void>(`/admin/workbook/questions/${q(id)}`, json('DELETE')),
+    workbookSourceQuestion: (id: string) => request<WorkbookSourceEdit>(`/admin/workbook/source-questions/${q(id)}`),
+    updateWorkbookSourceQuestion: (id: string, body: Pick<WorkbookSourceEdit, 'prompt_text' | 'rule' | 'solution_text'>) =>
+      request<{ id: string; prompt: string }>(`/admin/workbook/source-questions/${q(id)}`, json('PATCH', body)),
+    deleteWorkbookSourceQuestion: (id: string) => request<void>(`/admin/workbook/source-questions/${q(id)}`, json('DELETE')),
     mapWorkbookKnowledge: (questionId: string, knowledgeUnitId: string) => request<unknown>(`/admin/workbook/questions/${q(questionId)}/knowledge`, json('PUT', { knowledge_unit_id: knowledgeUnitId, confirmed: true })),
     unmapWorkbookKnowledge: (questionId: string) => request<void>(`/admin/workbook/questions/${q(questionId)}/knowledge`, json('DELETE')),
   },
@@ -542,11 +564,17 @@ export const api = {
   saveProfile: (body: StudentProfile) => request<StudentProfile>('/profile', { method: 'PATCH', body: JSON.stringify(body) }),
   workbook: (grade: number | string, series: string, code: string, signal?: AbortSignal) =>
     request<WorkbookQuestion[]>(`/workbook/lessons/${encodeURIComponent(grade)}/${encodeURIComponent(series)}/${encodeURIComponent(code)}`, { signal }),
+  workbookSubmit: (grade: number | string, series: string, code: string, body: WorkbookLessonSubmit) =>
+    request<{ progress: Record<string, WorkbookProgress>; replayed: boolean }>(
+      `/workbook/lessons/${encodeURIComponent(grade)}/${encodeURIComponent(series)}/${encodeURIComponent(code)}/submit`,
+      { method: 'POST', body: JSON.stringify(body) }),
   workbookEvent: (questionId: string, body: WorkbookEvent) =>
     request<{ progress: WorkbookProgress; replayed: boolean }>(`/workbook/questions/${encodeURIComponent(questionId)}/events`, { method: 'POST', body: JSON.stringify(body) }),
   /** Backend trả đường dẫn dạng /api/v1/workbook/...; đổi sang địa chỉ API của frontend. */
   workbookImage: (path: string) => `${API_BASE}${path.replace(/^\/api\/v1/, '')}`,
   createTutorSession: (body: TutorSessionCreateBody) => request<TutorSessionState>('/week6/sessions', { method: 'POST', body: JSON.stringify(body) }),
+  tutorSessions: (cursor?: string | null, signal?: AbortSignal) => request<Page<LearningSession>>(`/week6/sessions${pageQuery(20, cursor)}`, { signal }),
   getTutorState: (id: string, signal?: AbortSignal) => request<TutorSessionState>(`/week6/sessions/${encodeURIComponent(id)}`, { signal }),
-  sendTutorEvent: (id: string, body: TutorEventBody) => request<TutorEventResponse>(`/week6/sessions/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }),
+  getTutorMessages: (id: string, signal?: AbortSignal) => request<TutorMessage[]>(`/week6/sessions/${encodeURIComponent(id)}/messages`, { signal }),
+  sendTutorEvent: (id: string, body: TutorEventBody) => request<TutorEventResponse>(`/week6/sessions/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }, true, 85000),
 }

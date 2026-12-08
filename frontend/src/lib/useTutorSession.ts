@@ -162,6 +162,11 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
       if (current.mode !== mode || (mode !== 'free_chat' && current.context.lesson_id !== lessonId)) {
         throw new Error('Phiên Backend không khớp với bài học đang mở.')
       }
+      if (mode === 'free_chat') {
+        stored = { ...stored, messages: await api.getTutorMessages(current.session_id) }
+        record.current = stored
+        saveStored(key, stored)
+      }
       commitState(current)
       setMessages(stored.messages)
 

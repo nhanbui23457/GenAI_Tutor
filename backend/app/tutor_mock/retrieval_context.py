@@ -82,8 +82,10 @@ class _ScopedRetrieval:
 
 class FreeChatContextBuilder(ContextBuilder):
     """Use the existing disclosure/history guards; never enable lesson/practice RAG."""
-    def __init__(self, service_factory: Callable[[], 'RetrievalService'] | None = None):
+    def __init__(self, service_factory: Callable[[], 'RetrievalService'] | None = None,
+                 *, allow_general_chat: bool = False):
         self.service_factory = service_factory or _existing_service
+        self.allow_general_chat = allow_general_chat
 
     def build(self, state: LearningState, request: TutorRequest, effect: Effect,
               history: tuple[HistoryEntry, ...] = ()) -> ContextResult:
@@ -94,6 +96,10 @@ class FreeChatContextBuilder(ContextBuilder):
         # This admits only broad free_chat scope. It asserts no lesson/KU relation.
         builder = ContextBuilder(retrieval, retrieval, scope_guard=lambda _query, _state: 'in_scope')
         result = builder.build(state, request, effect, history)
+        if (self.allow_general_chat and request.action == 'chat' and result.provider_input.user_text
+                and result.reason in {'no_match', 'visual_context_missing', 'insufficient_context',
+                                      'embedding_unavailable', 'retrieval_unavailable'}):
+            return replace(result, reason=None)
         if result.reason in {'no_match', 'visual_context_missing'}:
             return replace(result, reason='insufficient_context')
         return result
