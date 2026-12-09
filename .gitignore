@@ -18,20 +18,3 @@ out/
 *.db
 *.sqlite3
 chroma_data/
-
-# Backend local files
-backend/.env
-backend/.venv/
-**/__pycache__/
-*.pyc
-
-# Week 3 local sources and working files (deliverables use an explicit allowlist)
-/Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm/
-/tài liệu gốc sgk, vbt/
-/tmp/
-/backend.zip
-/t3.txt
-/backend/rag/review_2026_10_15/
-
-# Local model artifacts (weights/tokenizers/provenance are never committed)
-/backend/models/

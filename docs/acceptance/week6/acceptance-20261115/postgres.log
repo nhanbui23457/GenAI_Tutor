@@ -1,8 +1,0 @@
-.............                                                            [100%]
-============================= slowest 5 durations =============================
-235.65s call     backend/tests/week6_postgres/test_acceptance.py::test_all_24_hints_and_rephrase_remain_backend_only
-71.54s call     backend/tests/week6_postgres/test_acceptance.py::test_all_eight_wrong_retry_correct_d01_completion_and_historical_replay
-25.96s call     backend/tests/week6_postgres/test_acceptance.py::test_d02_requires_three_attempts_hint3_later_failure_and_explicit_reveal[True]
-22.07s call     backend/tests/week6_postgres/test_acceptance.py::test_d02_requires_three_attempts_hint3_later_failure_and_explicit_reveal[False]
-13.47s call     backend/tests/week6_postgres/test_acceptance.py::test_auth_ownership_history_and_invalid_requests_have_no_effect
-13 passed in 434.92s (0:07:14)
