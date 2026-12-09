@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements-test.txt
+      - run: python -m pip install -r backend/requirements-test.txt
+      - run: python -m pytest backend/tests/tutor/test_b7_retrieval.py -q --confcutdir=backend/tests/tutor
+        env:
+          PYTHON_DOTENV_DISABLED: '1'
+      - run: docker pull pgvector/pgvector:0.8.2-pg17
+      - run: python -m pytest backend/tests/tutor_postgres/test_week8_admin.py backend/tests/tutor_postgres/test_week8_practice.py backend/tests/tutor_postgres/test_week8_knowledge_progress.py backend/tests/tutor_postgres/test_week8_lesson_rag.py backend/tests/tutor_postgres/test_week8_workbook_knowledge.py backend/tests/tutor_postgres/test_week8_migrate_runner.py backend/tests/tutor_postgres/test_week8_operations.py -q --confcutdir=backend/tests/tutor_postgres
+        env:
+          PYTHON_DOTENV_DISABLED: '1'
+      - run: docker build -f backend/Dockerfile -t genai-tutor-backend:ci .

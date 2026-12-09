@@ -1,0 +1,968 @@
+{
+  "version": 1,
+  "basis": "table_of_contents_in_user_supplied_scanned_textbooks",
+  "books": [
+    {
+      "grade_level": 3,
+      "series_code": "CD",
+      "file_name": "SGK Tin học 3 CD.pdf",
+      "sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "pdf_page_offset": 1,
+      "lessons": [
+        {
+          "lesson_code": "A1-B1",
+          "topic_code": "A1",
+          "title": "Các thành phần của máy tính",
+          "page_start": 5,
+          "page_end": 6
+        },
+        {
+          "lesson_code": "A1-B2",
+          "topic_code": "A1",
+          "title": "Những máy tính thông dụng",
+          "page_start": 7,
+          "page_end": 9
+        },
+        {
+          "lesson_code": "A1-B3",
+          "topic_code": "A1",
+          "title": "Em tập sử dụng chuột",
+          "page_start": 10,
+          "page_end": 12
+        },
+        {
+          "lesson_code": "A1-B4",
+          "topic_code": "A1",
+          "title": "Em bắt đầu sử dụng máy tính",
+          "page_start": 13,
+          "page_end": 14
+        },
+        {
+          "lesson_code": "A1-B5",
+          "topic_code": "A1",
+          "title": "Bảo vệ sức khỏe khi dùng máy tính",
+          "page_start": 15,
+          "page_end": 16
+        },
+        {
+          "lesson_code": "A2-B1",
+          "topic_code": "A2",
+          "title": "Thông tin và quyết định",
+          "page_start": 17,
+          "page_end": 18
+        },
+        {
+          "lesson_code": "A2-B2",
+          "topic_code": "A2",
+          "title": "Các dạng thông tin thường gặp",
+          "page_start": 19,
+          "page_end": 20
+        },
+        {
+          "lesson_code": "A2-B3",
+          "topic_code": "A2",
+          "title": "Xử lí thông tin",
+          "page_start": 21,
+          "page_end": 22
+        },
+        {
+          "lesson_code": "A2-B4",
+          "topic_code": "A2",
+          "title": "Ôn tập về thông tin và xử lí thông tin",
+          "page_start": 23,
+          "page_end": 24
+        },
+        {
+          "lesson_code": "A3-B1",
+          "topic_code": "A3",
+          "title": "Em làm quen với bàn phím",
+          "page_start": 25,
+          "page_end": 26
+        },
+        {
+          "lesson_code": "A3-B2",
+          "topic_code": "A3",
+          "title": "Em tập gõ hàng phím cơ sở",
+          "page_start": 27,
+          "page_end": 28
+        },
+        {
+          "lesson_code": "A3-B3",
+          "topic_code": "A3",
+          "title": "Em tập gõ hàng phím trên và dưới",
+          "page_start": 29,
+          "page_end": 30
+        },
+        {
+          "lesson_code": "A3-B4",
+          "topic_code": "A3",
+          "title": "Cùng thi gõ phím",
+          "page_start": 31,
+          "page_end": 32
+        },
+        {
+          "lesson_code": "B-B1",
+          "topic_code": "B",
+          "title": "Thông tin trên Internet",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "lesson_code": "B-B2",
+          "topic_code": "B",
+          "title": "Nhận biết những thông tin trên Internet không phù hợp với em",
+          "page_start": 35,
+          "page_end": 36
+        },
+        {
+          "lesson_code": "C1-B1",
+          "topic_code": "C1",
+          "title": "Sự cần thiết của sắp xếp",
+          "page_start": 37,
+          "page_end": 38
+        },
+        {
+          "lesson_code": "C1-B2",
+          "topic_code": "C1",
+          "title": "Sơ đồ hình cây",
+          "page_start": 39,
+          "page_end": 40
+        },
+        {
+          "lesson_code": "C2-B1",
+          "topic_code": "C2",
+          "title": "Sắp xếp phân loại các tệp dữ liệu trong máy tính",
+          "page_start": 41,
+          "page_end": 42
+        },
+        {
+          "lesson_code": "C2-B2",
+          "topic_code": "C2",
+          "title": "Cây thư mục",
+          "page_start": 43,
+          "page_end": 44
+        },
+        {
+          "lesson_code": "C2-B3",
+          "topic_code": "C2",
+          "title": "Em tập thao tác với thư mục",
+          "page_start": 45,
+          "page_end": 46
+        },
+        {
+          "lesson_code": "D-B1",
+          "topic_code": "D",
+          "title": "Bảo vệ thông tin cá nhân",
+          "page_start": 47,
+          "page_end": 48
+        },
+        {
+          "lesson_code": "E1-B1",
+          "topic_code": "E1",
+          "title": "Em làm quen với phần mềm trình chiếu",
+          "page_start": 49,
+          "page_end": 51
+        },
+        {
+          "lesson_code": "E1-B2",
+          "topic_code": "E1",
+          "title": "Thêm ảnh vào trang trình chiếu",
+          "page_start": 52,
+          "page_end": 53
+        },
+        {
+          "lesson_code": "E1-B3",
+          "topic_code": "E1",
+          "title": "Bài trình chiếu của em",
+          "page_start": 54,
+          "page_end": 55
+        },
+        {
+          "lesson_code": "E2-B1",
+          "topic_code": "E2",
+          "title": "Làm quen với phần mềm Mouse Skills",
+          "page_start": 56,
+          "page_end": 57
+        },
+        {
+          "lesson_code": "E2-B2",
+          "topic_code": "E2",
+          "title": "Em luyện tập sử dụng chuột",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "lesson_code": "E3-B1",
+          "topic_code": "E3",
+          "title": "Máy tính giúp em quan sát hạt đậu nảy mầm",
+          "page_start": 59,
+          "page_end": 60
+        },
+        {
+          "lesson_code": "E3-B2",
+          "topic_code": "E3",
+          "title": "Máy tính giúp em quan sát nhiều điều kì thú",
+          "page_start": 61,
+          "page_end": 61
+        },
+        {
+          "lesson_code": "F1-B1",
+          "topic_code": "F1",
+          "title": "Làm việc theo từng bước",
+          "page_start": 62,
+          "page_end": 63
+        },
+        {
+          "lesson_code": "F1-B2",
+          "topic_code": "F1",
+          "title": "Thực hiện một việc tùy thuộc vào điều kiện",
+          "page_start": 64,
+          "page_end": 65
+        },
+        {
+          "lesson_code": "F1-B3",
+          "topic_code": "F1",
+          "title": "Em tập làm người chỉ huy giỏi",
+          "page_start": 66,
+          "page_end": 67
+        },
+        {
+          "lesson_code": "F2-B1",
+          "topic_code": "F2",
+          "title": "Phát biểu nhiệm vụ và tìm sự trợ giúp của máy tính",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "lesson_code": "F2-B2",
+          "topic_code": "F2",
+          "title": "Thực hành – nhiệm vụ và sản phẩm",
+          "page_start": 70,
+          "page_end": 70
+        }
+      ]
+    },
+    {
+      "grade_level": 4,
+      "series_code": "CD",
+      "file_name": "SGK Tin học 4 CD.pdf",
+      "sha256": "6fb1075c9cbaa281adbab21e0b11dc27da0359ab20dc13c4f251e2e366c2850a",
+      "pdf_page_offset": 1,
+      "lessons": [
+        {
+          "lesson_code": "A1-B1",
+          "topic_code": "A1",
+          "title": "Phần cứng máy tính",
+          "page_start": 5,
+          "page_end": 6
+        },
+        {
+          "lesson_code": "A1-B2",
+          "topic_code": "A1",
+          "title": "Phần mềm máy tính",
+          "page_start": 7,
+          "page_end": 8
+        },
+        {
+          "lesson_code": "A2-B1",
+          "topic_code": "A2",
+          "title": "Em tập gõ hàng phím số",
+          "page_start": 9,
+          "page_end": 10
+        },
+        {
+          "lesson_code": "A2-B2",
+          "topic_code": "A2",
+          "title": "Thực hành gõ bàn phím đúng cách",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "lesson_code": "B-B1",
+          "topic_code": "B",
+          "title": "Các loại thông tin chính trên trang web",
+          "page_start": 12,
+          "page_end": 13
+        },
+        {
+          "lesson_code": "B-B2",
+          "topic_code": "B",
+          "title": "Tác hại của việc xem những trang web không phù hợp lứa tuổi",
+          "page_start": 14,
+          "page_end": 15
+        },
+        {
+          "lesson_code": "C1-B1",
+          "topic_code": "C1",
+          "title": "Tìm kiếm thông tin trên Internet",
+          "page_start": 16,
+          "page_end": 17
+        },
+        {
+          "lesson_code": "C1-B2",
+          "topic_code": "C1",
+          "title": "Em tập tìm thông tin trên Internet",
+          "page_start": 18,
+          "page_end": 19
+        },
+        {
+          "lesson_code": "C2-B1",
+          "topic_code": "C2",
+          "title": "Tạo và xóa thư mục, đổi tên và xóa tệp",
+          "page_start": 20,
+          "page_end": 21
+        },
+        {
+          "lesson_code": "C2-B2",
+          "topic_code": "C2",
+          "title": "Di chuyển, sao chép thư mục và tệp",
+          "page_start": 22,
+          "page_end": 23
+        },
+        {
+          "lesson_code": "C2-B3",
+          "topic_code": "C2",
+          "title": "Thực hành tạo, sao chép, xóa thư mục và đổi tên, di chuyển tệp",
+          "page_start": 24,
+          "page_end": 25
+        },
+        {
+          "lesson_code": "D-B1",
+          "topic_code": "D",
+          "title": "Tôn trọng quyền tác giả của phần mềm",
+          "page_start": 26,
+          "page_end": 27
+        },
+        {
+          "lesson_code": "E1-B1",
+          "topic_code": "E1",
+          "title": "Bố cục của trang chiếu",
+          "page_start": 28,
+          "page_end": 29
+        },
+        {
+          "lesson_code": "E1-B2",
+          "topic_code": "E1",
+          "title": "Định dạng văn bản trên trang chiếu",
+          "page_start": 30,
+          "page_end": 31
+        },
+        {
+          "lesson_code": "E1-B3",
+          "topic_code": "E1",
+          "title": "Hiệu ứng chuyển trang chiếu",
+          "page_start": 32,
+          "page_end": 33
+        },
+        {
+          "lesson_code": "E2-B1",
+          "topic_code": "E2",
+          "title": "Làm quen với phần mềm soạn thảo văn bản",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "lesson_code": "E2-B2",
+          "topic_code": "E2",
+          "title": "Soạn thảo văn bản tiếng Việt và lưu tệp với tên mới",
+          "page_start": 36,
+          "page_end": 37
+        },
+        {
+          "lesson_code": "E2-B3",
+          "topic_code": "E2",
+          "title": "Thực hành mở tệp, soạn thảo và lưu tệp văn bản",
+          "page_start": 38,
+          "page_end": 39
+        },
+        {
+          "lesson_code": "E2-B4",
+          "topic_code": "E2",
+          "title": "Chèn ảnh vào văn bản",
+          "page_start": 40,
+          "page_end": 41
+        },
+        {
+          "lesson_code": "E2-B5",
+          "topic_code": "E2",
+          "title": "Thực hành soạn thảo văn bản có ảnh minh họa",
+          "page_start": 42,
+          "page_end": 43
+        },
+        {
+          "lesson_code": "E2-B6",
+          "topic_code": "E2",
+          "title": "Các thao tác cơ bản với khối văn bản",
+          "page_start": 44,
+          "page_end": 45
+        },
+        {
+          "lesson_code": "E2-B7",
+          "topic_code": "E2",
+          "title": "Thực hành tổng hợp chủ đề Tập soạn thảo văn bản",
+          "page_start": 46,
+          "page_end": 47
+        },
+        {
+          "lesson_code": "E3-B1",
+          "topic_code": "E3",
+          "title": "Máy tính giúp em tìm hiểu lịch sử Việt Nam",
+          "page_start": 48,
+          "page_end": 49
+        },
+        {
+          "lesson_code": "E3-B2",
+          "topic_code": "E3",
+          "title": "Máy tính giúp em tìm hiểu về các Quốc gia",
+          "page_start": 50,
+          "page_end": 51
+        },
+        {
+          "lesson_code": "E4-B1",
+          "topic_code": "E4",
+          "title": "Em tìm hiểu phần mềm luyện gõ bàn phím",
+          "page_start": 52,
+          "page_end": 53
+        },
+        {
+          "lesson_code": "E4-B2",
+          "topic_code": "E4",
+          "title": "Luyện gõ phím Shift",
+          "page_start": 54,
+          "page_end": 55
+        },
+        {
+          "lesson_code": "F-B1",
+          "topic_code": "F",
+          "title": "Làm quen với lập trình trực quan",
+          "page_start": 56,
+          "page_end": 58
+        },
+        {
+          "lesson_code": "F-B2",
+          "topic_code": "F",
+          "title": "Tạo chương trình Scratch đầu tiên",
+          "page_start": 59,
+          "page_end": 61
+        },
+        {
+          "lesson_code": "F-B3",
+          "topic_code": "F",
+          "title": "Tạo chương trình có phông nền thay đổi",
+          "page_start": 62,
+          "page_end": 63
+        },
+        {
+          "lesson_code": "F-B4",
+          "topic_code": "F",
+          "title": "Tạo chương trình có nhiều nhân vật",
+          "page_start": 64,
+          "page_end": 65
+        },
+        {
+          "lesson_code": "F-B5",
+          "topic_code": "F",
+          "title": "Tạo chương trình có nhân vật chuyển động",
+          "page_start": 66,
+          "page_end": 67
+        },
+        {
+          "lesson_code": "F-B6",
+          "topic_code": "F",
+          "title": "Tạo chương trình có nhân vật thay đổi kích thước, màu sắc",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "lesson_code": "F-B7",
+          "topic_code": "F",
+          "title": "Thực hành tạo chương trình của em",
+          "page_start": 70,
+          "page_end": 70
+        }
+      ]
+    },
+    {
+      "grade_level": 5,
+      "series_code": "CD",
+      "file_name": "SGK Tin học 5 Cánh diều.pdf",
+      "sha256": "000fa7eddfda3f1ab69c4ac509287beae6101f92dff548442480673f0b54abc2",
+      "pdf_page_offset": 2,
+      "lessons": [
+        {
+          "lesson_code": "A-B1",
+          "topic_code": "A",
+          "title": "Lợi ích của máy tính",
+          "page_start": 5,
+          "page_end": 6
+        },
+        {
+          "lesson_code": "A-B2",
+          "topic_code": "A",
+          "title": "Thực hành tạo sản phẩm số",
+          "page_start": 7,
+          "page_end": 8
+        },
+        {
+          "lesson_code": "A-B3",
+          "topic_code": "A",
+          "title": "Sử dụng máy tính thành thạo giúp làm được nhiều việc",
+          "page_start": 9,
+          "page_end": 10
+        },
+        {
+          "lesson_code": "B-B1",
+          "topic_code": "B",
+          "title": "Tìm thông tin trên website",
+          "page_start": 11,
+          "page_end": 12
+        },
+        {
+          "lesson_code": "B-B2",
+          "topic_code": "B",
+          "title": "Hợp tác, tìm kiếm và chia sẻ thông tin",
+          "page_start": 13,
+          "page_end": 14
+        },
+        {
+          "lesson_code": "C1-B1",
+          "topic_code": "C1",
+          "title": "Thu thập và tìm kiếm thông tin trong giải quyết vấn đề",
+          "page_start": 15,
+          "page_end": 16
+        },
+        {
+          "lesson_code": "C1-B2",
+          "topic_code": "C1",
+          "title": "Thực hành tìm kiếm và chọn thông tin trong giải quyết vấn đề",
+          "page_start": 17,
+          "page_end": 18
+        },
+        {
+          "lesson_code": "C2-B1",
+          "topic_code": "C2",
+          "title": "Thực hành tạo cây thư mục",
+          "page_start": 19,
+          "page_end": 20
+        },
+        {
+          "lesson_code": "C2-B2",
+          "topic_code": "C2",
+          "title": "Tìm kiếm tệp và thư mục",
+          "page_start": 21,
+          "page_end": 23
+        },
+        {
+          "lesson_code": "D-B1",
+          "topic_code": "D",
+          "title": "Tôn trọng quyền tác giả khi sử dụng nội dung thông tin",
+          "page_start": 24,
+          "page_end": 26
+        },
+        {
+          "lesson_code": "E-B1",
+          "topic_code": "E",
+          "title": "Thực hành chọn và sao chép khối văn bản",
+          "page_start": 27,
+          "page_end": 28
+        },
+        {
+          "lesson_code": "E-B2",
+          "topic_code": "E",
+          "title": "Thực hành xóa và di chuyển khối văn bản",
+          "page_start": 29,
+          "page_end": 30
+        },
+        {
+          "lesson_code": "E-B3",
+          "topic_code": "E",
+          "title": "Thực hành chèn ảnh vào văn bản",
+          "page_start": 31,
+          "page_end": 33
+        },
+        {
+          "lesson_code": "E-B4",
+          "topic_code": "E",
+          "title": "Định dạng kí tự",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "lesson_code": "E-B5",
+          "topic_code": "E",
+          "title": "Thực hành tổng hợp soạn thảo văn bản",
+          "page_start": 36,
+          "page_end": 37
+        },
+        {
+          "lesson_code": "E1-B1",
+          "topic_code": "E1",
+          "title": "Làm quen với phần mềm Paint",
+          "page_start": 38,
+          "page_end": 41
+        },
+        {
+          "lesson_code": "E1-B2",
+          "topic_code": "E1",
+          "title": "Thực hành vẽ tranh trên phần mềm Paint",
+          "page_start": 42,
+          "page_end": 42
+        },
+        {
+          "lesson_code": "E2-B1",
+          "topic_code": "E2",
+          "title": "Sử dụng website YouTube Kids",
+          "page_start": 43,
+          "page_end": 44
+        },
+        {
+          "lesson_code": "E2-B2",
+          "topic_code": "E2",
+          "title": "Tạo sản phẩm thủ công theo video trên YouTube Kids",
+          "page_start": 45,
+          "page_end": 46
+        },
+        {
+          "lesson_code": "F-B1",
+          "topic_code": "F",
+          "title": "Nhóm lệnh bút vẽ",
+          "page_start": 47,
+          "page_end": 49
+        },
+        {
+          "lesson_code": "F-B2",
+          "topic_code": "F",
+          "title": "Thực hành tạo chương trình vẽ hình đơn giản",
+          "page_start": 50,
+          "page_end": 52
+        },
+        {
+          "lesson_code": "F-B3",
+          "topic_code": "F",
+          "title": "Trang phục của nhân vật",
+          "page_start": 53,
+          "page_end": 54
+        },
+        {
+          "lesson_code": "F-B4",
+          "topic_code": "F",
+          "title": "Thực hành tạo chương trình hoạt hình cho nhân vật",
+          "page_start": 55,
+          "page_end": 57
+        },
+        {
+          "lesson_code": "F-B5",
+          "topic_code": "F",
+          "title": "Cấu trúc tuần tự",
+          "page_start": 58,
+          "page_end": 60
+        },
+        {
+          "lesson_code": "F-B6",
+          "topic_code": "F",
+          "title": "Cấu trúc lặp với số lần biết trước",
+          "page_start": 61,
+          "page_end": 63
+        },
+        {
+          "lesson_code": "F-B7",
+          "topic_code": "F",
+          "title": "Cấu trúc lặp có điều kiện",
+          "page_start": 64,
+          "page_end": 66
+        },
+        {
+          "lesson_code": "F-B8",
+          "topic_code": "F",
+          "title": "Cấu trúc lặp liên tục",
+          "page_start": 67,
+          "page_end": 69
+        },
+        {
+          "lesson_code": "F-B9",
+          "topic_code": "F",
+          "title": "Biến và cách dùng biến",
+          "page_start": 70,
+          "page_end": 72
+        },
+        {
+          "lesson_code": "F-B10",
+          "topic_code": "F",
+          "title": "Các phép toán số học cơ bản và phép kết hợp",
+          "page_start": 73,
+          "page_end": 75
+        },
+        {
+          "lesson_code": "F-B11",
+          "topic_code": "F",
+          "title": "Các phép so sánh",
+          "page_start": 76,
+          "page_end": 78
+        },
+        {
+          "lesson_code": "F-B12",
+          "topic_code": "F",
+          "title": "Cấu trúc rẽ nhánh",
+          "page_start": 79,
+          "page_end": 81
+        },
+        {
+          "lesson_code": "F-B13",
+          "topic_code": "F",
+          "title": "Chạy thử, phát hiện và sửa lỗi chương trình",
+          "page_start": 82,
+          "page_end": 83
+        },
+        {
+          "lesson_code": "F-B14",
+          "topic_code": "F",
+          "title": "Thực hành viết kịch bản và tạo chương trình",
+          "page_start": 84,
+          "page_end": 86
+        }
+      ]
+    },
+    {
+      "grade_level": 3,
+      "series_code": "CTST",
+      "file_name": "SGK Tin học 3 CTST.pdf",
+      "sha256": "2395667ebf61e8531313bb0ca99fbd30ceccca642438c1299613d1b459d95996",
+      "pdf_page_offset": 1,
+      "lessons": [
+        {
+          "lesson_code": "B1",
+          "topic_code": "",
+          "title": "Thông tin và quyết định",
+          "page_start": 5,
+          "page_end": 6
+        },
+        {
+          "lesson_code": "B2",
+          "topic_code": "",
+          "title": "Xử lí thông tin",
+          "page_start": 7,
+          "page_end": 10
+        },
+        {
+          "lesson_code": "B3",
+          "topic_code": "",
+          "title": "Máy tính – những người bạn mới",
+          "page_start": 11,
+          "page_end": 15
+        },
+        {
+          "lesson_code": "B4",
+          "topic_code": "",
+          "title": "Làm việc với máy tính",
+          "page_start": 16,
+          "page_end": 23
+        },
+        {
+          "lesson_code": "B5",
+          "topic_code": "",
+          "title": "Tập gõ bàn phím",
+          "page_start": 24,
+          "page_end": 29
+        },
+        {
+          "lesson_code": "B6",
+          "topic_code": "",
+          "title": "Xem tin và giải trí trên Internet",
+          "page_start": 30,
+          "page_end": 34
+        },
+        {
+          "lesson_code": "B7",
+          "topic_code": "",
+          "title": "Sắp xếp để dễ tìm",
+          "page_start": 35,
+          "page_end": 38
+        },
+        {
+          "lesson_code": "B8",
+          "topic_code": "",
+          "title": "Làm quen với thư mục, lưu trữ thông tin trong máy tính",
+          "page_start": 39,
+          "page_end": 46
+        },
+        {
+          "lesson_code": "B9",
+          "topic_code": "",
+          "title": "Lưu trữ, trao đổi, bảo vệ thông tin của em và gia đình",
+          "page_start": 47,
+          "page_end": 50
+        },
+        {
+          "lesson_code": "B10",
+          "topic_code": "",
+          "title": "Trang trình chiếu của em",
+          "page_start": 51,
+          "page_end": 58
+        },
+        {
+          "lesson_code": "B11A",
+          "topic_code": "",
+          "title": "Hệ Mặt Trời",
+          "page_start": 59,
+          "page_end": 63
+        },
+        {
+          "lesson_code": "B11B",
+          "topic_code": "",
+          "title": "Luyện tập sử dụng chuột máy tính",
+          "page_start": 64,
+          "page_end": 68
+        },
+        {
+          "lesson_code": "B12",
+          "topic_code": "",
+          "title": "Thực hiện công việc theo các bước",
+          "page_start": 69,
+          "page_end": 71
+        },
+        {
+          "lesson_code": "B13",
+          "topic_code": "",
+          "title": "Chia việc lớn thành việc nhỏ để giải quyết",
+          "page_start": 72,
+          "page_end": 73
+        },
+        {
+          "lesson_code": "B14",
+          "topic_code": "",
+          "title": "Thực hiện công việc theo điều kiện",
+          "page_start": 74,
+          "page_end": 76
+        },
+        {
+          "lesson_code": "B15",
+          "topic_code": "",
+          "title": "Nhiệm vụ của em và sự trợ giúp của máy tính",
+          "page_start": 77,
+          "page_end": 82
+        }
+      ]
+    },
+    {
+      "grade_level": 3,
+      "series_code": "KNTT",
+      "file_name": "SGK Tin học 3 KNTT.pdf",
+      "sha256": "e9f8496178a1407cb6778e0ac23a11576943f8360a4a97c4b0ba643080d8c499",
+      "pdf_page_offset": 1,
+      "lessons": [
+        {
+          "lesson_code": "B1",
+          "topic_code": "",
+          "title": "Thông tin và quyết định",
+          "page_start": 5,
+          "page_end": 8
+        },
+        {
+          "lesson_code": "B2",
+          "topic_code": "",
+          "title": "Xử lí thông tin",
+          "page_start": 9,
+          "page_end": 12
+        },
+        {
+          "lesson_code": "B3",
+          "topic_code": "",
+          "title": "Máy tính và em",
+          "page_start": 13,
+          "page_end": 17
+        },
+        {
+          "lesson_code": "B4",
+          "topic_code": "",
+          "title": "Làm việc với máy tính",
+          "page_start": 18,
+          "page_end": 24
+        },
+        {
+          "lesson_code": "B5",
+          "topic_code": "",
+          "title": "Sử dụng bàn phím",
+          "page_start": 25,
+          "page_end": 29
+        },
+        {
+          "lesson_code": "B6",
+          "topic_code": "",
+          "title": "Khám phá thông tin trên Internet",
+          "page_start": 30,
+          "page_end": 33
+        },
+        {
+          "lesson_code": "B7",
+          "topic_code": "",
+          "title": "Sắp xếp để dễ tìm",
+          "page_start": 34,
+          "page_end": 37
+        },
+        {
+          "lesson_code": "B8",
+          "topic_code": "",
+          "title": "Sơ đồ hình cây. Tổ chức thông tin trong máy tính",
+          "page_start": 38,
+          "page_end": 41
+        },
+        {
+          "lesson_code": "B9",
+          "topic_code": "",
+          "title": "Thực hành với tệp và thư mục trong máy tính",
+          "page_start": 42,
+          "page_end": 45
+        },
+        {
+          "lesson_code": "B10",
+          "topic_code": "",
+          "title": "Bảo vệ thông tin khi dùng máy tính",
+          "page_start": 46,
+          "page_end": 49
+        },
+        {
+          "lesson_code": "B11",
+          "topic_code": "",
+          "title": "Bài trình chiếu của em",
+          "page_start": 50,
+          "page_end": 54
+        },
+        {
+          "lesson_code": "B12",
+          "topic_code": "",
+          "title": "Tìm hiểu về thế giới tự nhiên",
+          "page_start": 55,
+          "page_end": 58
+        },
+        {
+          "lesson_code": "B13",
+          "topic_code": "",
+          "title": "Luyện tập sử dụng chuột",
+          "page_start": 59,
+          "page_end": 62
+        },
+        {
+          "lesson_code": "B14",
+          "topic_code": "",
+          "title": "Em thực hiện công việc như thế nào?",
+          "page_start": 63,
+          "page_end": 66
+        },
+        {
+          "lesson_code": "B15",
+          "topic_code": "",
+          "title": "Công việc được thực hiện theo điều kiện",
+          "page_start": 67,
+          "page_end": 70
+        },
+        {
+          "lesson_code": "B16",
+          "topic_code": "",
+          "title": "Công việc của em và sự trợ giúp của máy tính",
+          "page_start": 71,
+          "page_end": 74
+        }
+      ]
+    }
+  ]
+}

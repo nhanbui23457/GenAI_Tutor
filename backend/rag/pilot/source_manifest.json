@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "pilot_id": "cd3-notebooklm-pilot-v1",
+  "grade_level": 3,
+  "series_code": "CD",
+  "textbook_edition_id": "3e929b83-486d-5d12-b7fa-52059993ba86",
+  "lessons": [
+    {
+      "code": "A1-B1",
+      "id": "91ebfa59-e661-5c7f-90db-696b8e6a781b",
+      "knowledge_unit_code": "G3_A_04",
+      "knowledge_unit_id": "001c89c9-a4a6-5771-b3a6-7fc4991a4bf1"
+    },
+    {
+      "code": "A2-B1",
+      "id": "c0c2e51b-a5cf-5f2b-9151-23c681794237",
+      "knowledge_unit_code": "G3_A_01",
+      "knowledge_unit_id": "502819af-0780-5623-8965-1645d9e10145"
+    },
+    {
+      "code": "F1-B1",
+      "id": "61e3328e-77b9-5254-9e87-d061c20f8383",
+      "knowledge_unit_code": "G3_F_01",
+      "knowledge_unit_id": "7d9f03d4-1830-5ea4-bfc5-5b77272a05cc"
+    }
+  ],
+  "documents": [
+    {
+      "key": "notebooklm_cd3",
+      "id": "5e31f059-f062-576a-bd30-21f86d4b2ff1",
+      "role": "clean_input",
+      "title": "NotebookLM output – Tin học 3 Cánh Diều",
+      "archive_member": "Thực hành DA/Tin học 3 Cánh Diều.docx",
+      "sha256": "e37f3bc3a840d503e4e082d074c7fbaf8722d13044fd82828646b11836acc83e",
+      "byte_size": 55658
+    },
+    {
+      "key": "sgk_cd3",
+      "role": "reference_pdf",
+      "archive_member": "Thực hành DA/sgk/SGK Tin học 3 CD.pdf",
+      "sha256": "fa090ea85a6130df8ad20dfd43a7869d4580ee6a484a2e9bfc9d93659a15d592",
+      "byte_size": 23469569,
+      "page_count": 74,
+      "lesson_code": null
+    },
+    {
+      "key": "vbt_a1_b1",
+      "role": "reference_pdf",
+      "archive_member": "Thực hành DA/VBT/Cánh diều/Lớp 3 Cánh diều/Chủ đề A1_Khám phá máy tính/B1_Các thành phần của máy tính.pdf",
+      "sha256": "999a2f2aedb2906f7e9cfebcfa527cac3bcdef640f1815106dc4131fde932e8e",
+      "byte_size": 945820,
+      "page_count": 7,
+      "lesson_code": "A1-B1"
+    },
+    {
+      "key": "vbt_a2_b1",
+      "role": "reference_pdf",
+      "archive_member": "Thực hành DA/VBT/Cánh diều/Lớp 3 Cánh diều/Chủ đề A2_Thông tin và xử lí thông tin/B1_Thông tin và quyết định.pdf",
+      "sha256": "8e9d851053aa4f22db7dc5e950a78ff31432720eb484e3867ea3f45522919abe",
+      "byte_size": 1264547,
+      "page_count": 7,
+      "lesson_code": "A2-B1"
+    },
+    {
+      "key": "vbt_f1_b1",
+      "role": "reference_pdf",
+      "archive_member": "Thực hành DA/VBT/Cánh diều/Lớp 3 Cánh diều/Chủ đề F1_Thực hiện công việc theo các bước/B1_Làm việc theo từng bước.pdf",
+      "sha256": "4985b8f0717e41d4b59fb674ca61c5874f6a40a0f1038a886d2e6af69182eb34",
+      "byte_size": 899622,
+      "page_count": 7,
+      "lesson_code": "F1-B1"
+    }
+  ],
+  "source_issues": [
+    {
+      "code": "incomplete_notebooklm_content",
+      "evidence": "DOCX P1246, P1252, P1324; Lượt 2A chỉ có A1.",
+      "detail": "A2 chỉ có mô tả phạm vi, F1 có phát biểu ngắn; chưa đủ kiến thức và bài tập trọn bài."
+    },
+    {
+      "code": "vbt_series_label_conflict",
+      "evidence": "Ba PDF VBT, trang PDF 2; DOCX P222/P1339.",
+      "detail": "Tiêu đề Cánh Diều nhưng câu dẫn ghi Chân trời sáng tạo; giữ mâu thuẫn để duyệt, không tự xác thực nguồn."
+    },
+    {
+      "code": "a2_page_claim_unverified",
+      "evidence": "DOCX P1250: VBT Trang 20; vbt_a2_b1 PDF trang 2 ghi Câu A35, trang VBT 16.",
+      "detail": "Không coi Trang 20 là trang PDF hoặc trang in đã xác minh; PDF chỉ có 7 trang."
+    },
+    {
+      "code": "a1_speaker_wording_conflict",
+      "evidence": "SGK trang in 6/PDF 7: thường có thêm loa; VBT PDF 3: luôn có thêm.",
+      "detail": "Bản NotebookLM P271 dùng thường có thêm. Không lấy cách diễn đạt luôn có làm kiến thức đã duyệt."
+    }
+  ],
+  "notes": [
+    "PDF chỉ dùng kiểm tra nguồn/trang. Không OCR, chép PDF, tạo embedding hoặc nạp DB.",
+    "Bản NotebookLM là nội dung tổng hợp, không được gắn nhãn SGK nguyên văn.",
+    "Các mã bài và KU tham chiếu seed hiện có, không tạo hoặc cập nhật catalogue."
+  ]
+}

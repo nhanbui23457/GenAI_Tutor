@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "inspection_date": "2026-10-23",
+  "reviewer_kind": "assistant_analysis_not_human_approval",
+  "method": "Read full dataset content and visually inspect original PDF pages whose bytes match source_manifest SHA-256. Keep all decisions needs_review.",
+  "source_observations": [
+    {
+      "document_key": "pdf-cd3-b1",
+      "source_sha256": "999a2f2aedb2906f7e9cfebcfa527cac3bcdef640f1815106dc4131fde932e8e",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b2",
+      "source_sha256": "135520b3eb03682af16c78585581dfa7a5b9bdd5d7145e3638f6e6a04089fc46",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b3",
+      "source_sha256": "d1e2fefc84e039ef29be45e3963bd2137420d10defee986cea0923bfa0a9e2f4",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b4",
+      "source_sha256": "3945bfd48d5698c493be957e4a7db16982c9ef3426056256f9fe7805c3f071b4",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a1-b5",
+      "source_sha256": "113b3fd59a96169cc90302dbf8e692494eb3053096e619aaa3a4d31ae64136b5",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a2-b1",
+      "source_sha256": "8e9d851053aa4f22db7dc5e950a78ff31432720eb484e3867ea3f45522919abe",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    },
+    {
+      "document_key": "pdf-cd3-a3-b2",
+      "source_sha256": "37b6b191d3c54af6b716c02584907e2eaea392247ed6881df9f3b23d8fe29814",
+      "inspected_pdf_page": 2,
+      "observed_title_series": "Cánh Diều",
+      "observed_question_lead_series": "Chân trời sáng tạo",
+      "observed_footer_domain": "loigiaihay.com",
+      "source_type_observed": "printed_web_solution_page",
+      "assessment": "Mâu thuẫn nhãn trên trang lời giải web; nghi lỗi mẫu lời dẫn. Chưa đủ bằng chứng để kết luận sai bộ sách thật hoặc xác thực VBT xuất bản chính thức.",
+      "decision": "needs_review"
+    }
+  ],
+  "ku_content_reviews": [
+    {
+      "chunk_id": "4206f9da-04e0-5853-92fd-d886cc72b618",
+      "unit_key": "cd3-a2-b1-information",
+      "content_sha256": "4447870ede9260a4b0019414b8e544af8ea2e8bcfcfc7de0b9a69bca932dccdc",
+      "knowledge_unit_id": "502819af-0780-5623-8965-1645d9e10145",
+      "ku_code": "G3_A_01",
+      "learning_objective": "Nhận biết thông tin ảnh hưởng đến quyết định và hành động của con người.",
+      "grade_level": 3,
+      "lesson_code": "A2-B1",
+      "reference_checks": [
+        {
+          "document_key": "sgk-cd3",
+          "pdf_pages": [
+            18
+          ],
+          "printed_pages": [
+            17
+          ],
+          "status": "source_page_checked"
+        }
+      ],
+      "full_content": "Hằng ngày, chúng ta vẫn thường xuyên tiếp nhận thông tin và dựa vào thông tin để quyết định hành động.",
+      "assessment": "Toàn văn nêu tiếp nhận thông tin rồi quyết định hành động; khớp trực tiếp quan hệ thông tin–quyết định của objective.",
+      "proposed_role": "primary",
+      "role_basis": "Nội dung chính của đúng chunk này phục vụ objective đã nêu; đề xuất vai trò cho người phụ trách xem xét, chưa gán vào chunk_knowledge_map.",
+      "decision": "needs_review"
+    },
+    {
+      "chunk_id": "aceead91-c7c2-51b0-bd5c-c0d7326fce06",
+      "unit_key": "cd3-a2-b1-action",
+      "content_sha256": "674a9cf5f3950489a453c262914b8d8485552f47d4907dbff63201028ba2586f",
+      "knowledge_unit_id": "502819af-0780-5623-8965-1645d9e10145",
+      "ku_code": "G3_A_01",
+      "learning_objective": "Nhận biết thông tin ảnh hưởng đến quyết định và hành động của con người.",
+      "grade_level": 3,
+      "lesson_code": "A2-B1",
+      "reference_checks": [
+        {
+          "document_key": "sgk-cd3",
+          "pdf_pages": [
+            19
+          ],
+          "printed_pages": [
+            18
+          ],
+          "status": "source_page_checked"
+        }
+      ],
+      "full_content": "Khi tiếp nhận được thông tin, em cần có quyết định đúng đắn và kịp thời. Nếu quyết định hành động không đúng đắn, không kịp thời có thể dẫn đến hậu quả không tốt.",
+      "assessment": "Toàn văn giải thích quyết định hành động đúng đắn, kịp thời sau khi nhận thông tin và hậu quả nếu không phù hợp; hỗ trợ objective, có thêm khía cạnh thời điểm.",
+      "proposed_role": "primary",
+      "role_basis": "Nội dung chính của đúng chunk này phục vụ objective đã nêu; đề xuất vai trò cho người phụ trách xem xét, chưa gán vào chunk_knowledge_map.",
+      "decision": "needs_review"
+    },
+    {
+      "chunk_id": "df213e3c-5349-56ee-90a6-9ac84c6eab51",
+      "unit_key": "cd3-a2-b1-summary",
+      "content_sha256": "383bc71495622ae6ca489142e568077c85d906e90f666366d5bed72614bd8fa5",
+      "knowledge_unit_id": "502819af-0780-5623-8965-1645d9e10145",
+      "ku_code": "G3_A_01",
+      "learning_objective": "Nhận biết thông tin ảnh hưởng đến quyết định và hành động của con người.",
+      "grade_level": 3,
+      "lesson_code": "A2-B1",
+      "reference_checks": [
+        {
+          "document_key": "sgk-cd3",
+          "pdf_pages": [
+            19
+          ],
+          "printed_pages": [
+            18
+          ],
+          "status": "source_page_checked"
+        }
+      ],
+      "full_content": "Hằng ngày, chúng ta thường đưa ra quyết định dựa vào thông tin thu nhận được.",
+      "assessment": "Toàn văn ghi nhớ nêu quyết định dựa vào thông tin thu nhận; khớp objective. Đây là chunk summary riêng, không thay quyền duyệt cho các câu VBT.",
+      "proposed_role": "primary",
+      "role_basis": "Nội dung chính của đúng chunk này phục vụ objective đã nêu; đề xuất vai trò cho người phụ trách xem xét, chưa gán vào chunk_knowledge_map.",
+      "decision": "needs_review"
+    },
+    {
+      "chunk_id": "e6c507ca-4beb-5f65-b0fc-2a799ee9a748",
+      "unit_key": "cd3-a1-b1-components",
+      "content_sha256": "753cd0e9f6eacb77e5d57fcf2bf7645e4ea1293e10edbb18b8e4f26dc8e36c98",
+      "knowledge_unit_id": "001c89c9-a4a6-5771-b3a6-7fc4991a4bf1",
+      "ku_code": "G3_A_04",
+      "learning_objective": "Nhận biết thân máy, màn hình, bàn phím, chuột và chức năng cơ bản của chúng.",
+      "grade_level": 3,
+      "lesson_code": "A1-B1",
+      "reference_checks": [
+        {
+          "document_key": "sgk-cd3",
+          "pdf_pages": [
+            7
+          ],
+          "printed_pages": [
+            6
+          ],
+          "status": "source_page_checked"
+        }
+      ],
+      "full_content": "Thân máy, bàn phím, chuột và màn hình là những thành phần cơ bản của máy tính. Máy tính thường có thêm loa để nghe được âm thanh như khi xem phim, nghe nhạc,...",
+      "assessment": "Toàn văn gọi đúng thân máy, bàn phím, chuột, màn hình; phù hợp phần nhận biết thành phần trong objective. Câu về loa dùng 'thường', đúng SGK; không biến loa thành thành phần cơ bản bắt buộc.",
+      "proposed_role": "primary",
+      "role_basis": "Nội dung chính của đúng chunk này phục vụ objective đã nêu; đề xuất vai trò cho người phụ trách xem xét, chưa gán vào chunk_knowledge_map.",
+      "decision": "needs_review"
+    },
+    {
+      "chunk_id": "f744fbe9-8dfd-5f00-b949-35714b05afa2",
+      "unit_key": "cd3-a1-b1-functions",
+      "content_sha256": "1fec57fcc69231691308f7f1a67a1e1f274bfa5921e2f1836d31bdfc1e451ea0",
+      "knowledge_unit_id": "001c89c9-a4a6-5771-b3a6-7fc4991a4bf1",
+      "ku_code": "G3_A_04",
+      "learning_objective": "Nhận biết thân máy, màn hình, bàn phím, chuột và chức năng cơ bản của chúng.",
+      "grade_level": 3,
+      "lesson_code": "A1-B1",
+      "reference_checks": [
+        {
+          "document_key": "sgk-cd3",
+          "pdf_pages": [
+            7
+          ],
+          "printed_pages": [
+            6
+          ],
+          "status": "source_page_checked"
+        }
+      ],
+      "full_content": "Các thành phần cơ bản của máy tính gồm:\n• Bàn phím có chức năng thu nhận thông tin.\n• Chuột có chức năng điều khiển máy tính.\n• Thân máy có chức năng lưu trữ, xử lí thông tin.\n• Màn hình có chức năng hiện thông tin ra.",
+      "assessment": "Toàn văn liệt kê chức năng của đủ bốn thành phần; khớp trực tiếp phần chức năng cơ bản trong objective. Không cần suy từ tên bài.",
+      "proposed_role": "primary",
+      "role_basis": "Nội dung chính của đúng chunk này phục vụ objective đã nêu; đề xuất vai trò cho người phụ trách xem xét, chưa gán vào chunk_knowledge_map.",
+      "decision": "needs_review"
+    }
+  ]
+}

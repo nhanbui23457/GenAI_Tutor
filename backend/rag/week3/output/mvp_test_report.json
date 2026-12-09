@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "tests_run": 45,
+  "failures": [],
+  "errors": [],
+  "script_sha256": {
+    "test_batch_corpus.py": "82791bdd22a26d9dbe10a9112c2f79d63efe3605b10d54ed3eab1904a5afbfa4",
+    "test_mvp_dataset.py": "87faf99d2c891c66c2892039c07ad5300d8044f5734b6609c47446290360d22e",
+    "batch_corpus.py": "9fbbd6709cec8e90e828e34eece3e5531cc4f2a7f949460275549b356c8481b6",
+    "build_mvp_dataset.py": "d005289adcf760be1a9ac0fb61cb62c225d898f104c07323452fe40d8a1619c2"
+  }
+}
