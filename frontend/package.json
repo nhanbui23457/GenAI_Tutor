@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node scripts/vitest.mjs run"
+    "test": "node scripts/vitest.mjs run",
+    "test:e2e": "node ../tests/frontend/e2e/run.mjs",
+    "test:e2e:live": "node ../tests/frontend/e2e/smoke-live.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

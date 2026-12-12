@@ -10,6 +10,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [signedOut, setSignedOut] = useState<{ state?: Record<string, unknown> } | null>(null)
 
   useEffect(() => {
     const onExpired = () => {
@@ -57,6 +58,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       setStudent(current)
       setError('')
       setExpired(false)
+      setSignedOut(null)
       return current
     } catch (cause) {
       tokenStore.clear()
@@ -65,8 +67,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const logout = useCallback(() => {
+  // Layout đọc signedOut để chuyển sang /login. Nếu để trang tự navigate('/login') thì
+  // React Router 7 chạy việc chuyển trang như transition (ưu tiên thấp), layout vẽ lại với
+  // student = null trước và đưa em về /about.
+  const logout = useCallback((loginState?: Record<string, unknown>) => {
     tokenStore.clear()
+    setSignedOut({ state: loginState })
     setStudent(null)
     setExpired(false)
     setError('')
@@ -101,5 +107,5 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return 'local' as const
   }, [student])
 
-  return <AuthContext.Provider value={{ student: shown, loading, error, expired, login, logout, retry, setDisplayName, accountName: student?.name ?? '' }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ student: shown, loading, error, expired, login, logout, signedOut, retry, setDisplayName, accountName: student?.name ?? '' }}>{children}</AuthContext.Provider>
 }

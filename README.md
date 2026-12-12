@@ -127,7 +127,7 @@ npm run lint
 npm run build
 npm test
 
-# Backend: xem hướng dẫn tại backend/tests/README.md
+# Backend: xem hướng dẫn tại tests/backend/README.md
 ```
 
 ## Xử lý lỗi thường gặp

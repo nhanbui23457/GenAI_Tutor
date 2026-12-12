@@ -83,11 +83,11 @@ if ($model -notin @($models | ForEach-Object { $_.name })) {
     throw "Ollama chưa có mô hình $model. Hãy chạy: ollama pull $model"
 }
 
-Start-ServiceIfNeeded 'Backend' 'http://127.0.0.1:8000/openapi.json' `
-    $python @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000') $backend 45
+Start-ServiceIfNeeded 'Backend' 'http://127.0.0.1:8001/openapi.json' `
+    $python @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8001') $backend 45
 
 $npm = (Get-Command npm.cmd -ErrorAction Stop).Source
-$env:API_PROXY_TARGET = 'http://127.0.0.1:8000'
+$env:API_PROXY_TARGET = 'http://127.0.0.1:8001'
 Start-ServiceIfNeeded 'Frontend' 'http://127.0.0.1:5173/' `
     $npm @('run', 'dev', '--', '--host', '127.0.0.1', '--port', '5173', '--strictPort') $frontend 45
 

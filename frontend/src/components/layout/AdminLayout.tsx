@@ -1,4 +1,4 @@
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { paths } from '../../lib/routes'
 
@@ -62,12 +62,13 @@ function Brand() {
 }
 
 export default function AdminLayout() {
-  const { student, loading, error, logout } = useAuth()
-  const navigate = useNavigate()
+  const { student, loading, error, logout, signedOut } = useAuth()
   const location = useLocation()
 
-  // Khách chưa đăng nhập chỉ xem được trang Giới thiệu (giống phần học sinh).
+  // Khách chưa đăng nhập chỉ xem được trang Giới thiệu (giống phần học sinh);
+  // vừa tự đăng xuất thì về trang đăng nhập.
   if (!student && !loading && !error) {
+    if (signedOut) return <Navigate to={paths.login} replace state={signedOut.state} />
     return <Navigate to={paths.about} replace state={{ from: location.pathname + location.search }} />
   }
 
@@ -78,7 +79,6 @@ export default function AdminLayout() {
 
   function signOut() {
     logout()
-    navigate(paths.login, { replace: true })
   }
 
   return (
