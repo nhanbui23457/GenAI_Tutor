@@ -1,0 +1,36 @@
+# Backend demo trên Render (gói miễn phí). Hướng dẫn: docs/DEPLOY_DEMO.md
+services:
+  - type: web
+    name: genai-tutor-api
+    runtime: docker
+    plan: free
+    region: singapore # cùng khu vực với Supabase (ap-southeast-1)
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: "8000"
+      # Lấy IP thật của người dùng từ proxy của Render, để giới hạn số yêu cầu
+      # tính theo từng người thay vì gộp chung một IP.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: WEEK6_API_ENABLED
+        value: "true"
+      - key: FREE_CHAT_GENERAL_AI_ENABLED
+        value: "true"
+      - key: TUTOR_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: JWT_SECRET
+        generateValue: true
+      # sync: false = nhập tay trên Render, không lưu trong git.
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
