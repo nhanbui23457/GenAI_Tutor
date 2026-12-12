@@ -10,7 +10,7 @@ function MainLayout() {
   const [profileOpen, setProfileOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const { student, loading, error, logout, accountName } = useAuth()
+  const { student, loading, error, logout, signedOut, accountName } = useAuth()
   // Tự cập nhật khi đổi lớp ở trang khác (vd. Hồ sơ), để link "Bài học của em" luôn đúng lớp.
   const savedGrade = useSavedGrade(student?.id)
   const lessonsHome = savedGrade ? paths.grade(savedGrade) : paths.home
@@ -28,6 +28,8 @@ function MainLayout() {
   const guestFrom = isAbout ? (location.state as { from?: string } | null)?.from : location.pathname + location.search
   if (!student && !error && !isAbout) {
     if (loading) return <p role="status" className="p-8 text-center text-[#5A7192]">Đang kiểm tra đăng nhập…</p>
+    // Em vừa tự đăng xuất (hoặc đổi mật khẩu) thì về trang đăng nhập, không phải trang Giới thiệu.
+    if (signedOut) return <Navigate to={paths.login} replace state={signedOut.state} />
     return <Navigate to={paths.about} replace state={{ from: guestFrom }} />
   }
 
@@ -131,7 +133,7 @@ function MainLayout() {
                     <Link to={paths.review} onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 lg:hidden text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Ôn luyện</Link>
                     {student.role === 'admin' && <Link to="/admin" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Quản trị</Link>}
                     <Link to="/profile" onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Hồ sơ cá nhân</Link>
-                    <button type="button" onClick={() => { logout(); setProfileOpen(false); navigate('/login', { replace: true }) }} className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Đăng xuất</button>
+                    <button type="button" onClick={() => { setProfileOpen(false); logout() }} className="block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#5A7192] hover:bg-[#F3F7FE]">Đăng xuất</button>
                   </> : <Link to="/login" state={{ from: location.pathname + location.search }} onClick={() => setProfileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold text-[#2465DE] hover:bg-[#F3F7FE]">Đăng nhập</Link>}
                   <Link
                     to="/about"
