@@ -1,0 +1,236 @@
+"""Gia sư Tí Bot (/week6/sessions): hỏi đáp tự do, học bài, luyện tập (BE-TB-*).
+
+Provider là "fake" (không gọi LLM thật). Nội dung câu trả lời không được kiểm tra,
+chỉ kiểm tra hợp đồng API: trạng thái phiên, phiên bản, chống gửi trùng, quyền riêng tư.
+"""
+import uuid
+
+import pytest
+
+from support.fixtures import API
+
+URL = f"{API}/week6/sessions"
+
+
+def config(**context):
+    body = {"contract_version": "week6.v1", "client_session_id": str(uuid.uuid4())}
+    if context:
+        body["context"] = context
+    return body
+
+
+def create(client, account, mode="free_chat", lesson=None, **context):
+    body = {"mode": mode, "tutor_config": config(**context)}
+    if lesson:
+        body["current_lesson_id"] = lesson
+    return client.post(URL, headers=account.headers, json=body)
+
+
+def event(client, account, state, action, **fields):
+    return client.post(f"{URL}/{state['session_id']}/events", headers=account.headers, json={
+        "contract_version": "week6.v1", "client_event_id": fields.pop("client_event_id", str(uuid.uuid4())),
+        "expected_state_version": fields.pop("version", state["state_version"]), "action": action, **fields})
+
+
+@pytest.fixture
+def a1b1(db):
+    return str(db.value("SELECT id FROM public.lessons WHERE code='A1-B1'"))
+
+
+def test_be_tb_01_create_free_chat(client, student):
+    response = create(client, student)
+    assert response.status_code == 201, response.text
+    state = response.json()
+    assert state["mode"] == "free_chat" and state["state_version"] == 0
+    assert set(state["allowed_actions"]) == {"chat", "set_context"}
+
+
+def test_be_tb_02_same_client_session_id_returns_same_session(client, student):
+    body = {"mode": "free_chat", "tutor_config": config()}
+    first = client.post(URL, headers=student.headers, json=body)
+    second = client.post(URL, headers=student.headers, json=body)
+    assert first.status_code == 201 and second.status_code == 200  # tạo lại sau lỗi mạng: không nhân đôi
+    assert first.json()["session_id"] == second.json()["session_id"]
+
+
+def test_be_tb_03_chat_saves_question_and_reply(client, student):
+    state = create(client, student).json()
+    response = event(client, student, state, "chat", content="Máy tính gồm những bộ phận nào?")
+    assert response.status_code == 200, response.text
+    roles = [m["role"] for m in response.json()["messages"]]
+    assert roles == ["user", "assistant"]
+    history = client.get(f"{URL}/{state['session_id']}/messages", headers=student.headers).json()
+    assert [m["content"] for m in history if m["role"] == "user"] == ["Máy tính gồm những bộ phận nào?"]
+
+
+def test_be_tb_04_retry_same_event_is_not_duplicated(client, student):
+    state = create(client, student).json()
+    event_id = str(uuid.uuid4())
+    first = event(client, student, state, "chat", content="Xin chào", client_event_id=event_id)
+    again = event(client, student, state, "chat", content="Xin chào", client_event_id=event_id)
+    assert first.status_code == 200 and again.status_code == 200
+    history = client.get(f"{URL}/{state['session_id']}/messages", headers=student.headers).json()
+    assert len([m for m in history if m["role"] == "user"]) == 1
+
+
+def test_be_tb_05_stale_state_version_is_rejected(client, student):
+    state = create(client, student).json()
+    assert event(client, student, state, "chat", content="Câu 1").status_code == 200
+    response = event(client, student, state, "chat", content="Câu 2", version=0)
+    assert response.status_code == 409
+
+
+def test_be_tb_06_action_not_allowed_in_mode(client, student):
+    state = create(client, student).json()
+    response = event(client, student, state, "request_hint")
+    assert response.status_code in (409, 422)
+
+
+def test_be_tb_07_set_context_to_lesson(client, student):
+    state = create(client, student).json()
+    response = event(client, student, state, "set_context",
+                     context={"grade_level": 3, "series_code": "CD", "lesson_code": "A1-B1"})
+    assert response.status_code == 200, response.text
+    detail = client.get(f"{URL}/{state['session_id']}", headers=student.headers).json()
+    assert detail["context"]["grade_level"] == 3 and detail["context"]["series_code"] == "CD"
+    assert detail["state_version"] > state["state_version"]
+
+
+def test_be_tb_08_invalid_context_is_rejected(client, student):
+    state = create(client, student).json()
+    for context in ({"grade_level": 6}, {"grade_level": 3, "series_code": "XYZ"},
+                    {"grade_level": 3, "series_code": "CD", "lesson_code": "KHONG-CO"}):
+        response = event(client, student, state, "set_context", context=context)
+        assert response.status_code == 422, context
+
+
+def test_be_tb_09_lesson_mode_starts_with_learning_actions(client, student, a1b1):
+    response = create(client, student, mode="lesson", lesson=a1b1)
+    assert response.status_code == 201, response.text
+    state = response.json()
+    assert state["context"]["lesson_id"] == a1b1 and state["context_ready"] is True
+    assert "explain_concept" in state["allowed_actions"]
+
+
+def test_be_tb_10_lesson_explain_concept(client, student, a1b1):
+    state = create(client, student, mode="lesson", lesson=a1b1).json()
+    response = event(client, student, state, "explain_concept")
+    assert response.status_code == 200, response.text
+    assert any(m["role"] == "assistant" for m in response.json()["messages"])
+    assert client.get(f"{URL}/{state['session_id']}", headers=student.headers).json()["state_version"] > state["state_version"]
+
+
+def test_be_tb_11_lesson_mode_requires_lesson_id(client, student):
+    assert create(client, student, mode="lesson").status_code == 422
+
+
+def test_be_tb_12_practice_without_approved_questions_is_unavailable(client, student, a1b1):
+    """Bài chưa có đủ câu luyện tập đã duyệt: backend từ chối, không chấm điểm giả lập."""
+    response = create(client, student, mode="practice", lesson=a1b1)
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "practice_content_not_approved"
+
+
+def approve_exercises(client, admin, lesson_id, unit, plan):
+    """plan: {cognitive_level: số câu}. Tạo câu, thêm 3 gợi ý, duyệt qua API admin thật."""
+    from api.test_admin import exercise_body
+    for level, count in plan.items():
+        for index in range(count):
+            body = {**exercise_body(lesson_id, unit), "cognitive_level": level,
+                    "prompt_text": f"[{level} {index + 1}] Bộ phận nào dùng để gõ chữ?"}
+            exercise = client.post(f"{API}/admin/exercises", headers=admin.headers, json=body).json()
+            url = f"{API}/admin/exercises/{exercise['id']}"
+            assert client.put(f"{url}/hints", headers=admin.headers,
+                              json={"hints": ["Nhìn vào các phím.", "Thiết bị có chữ cái.", "Đó là bàn phím."]}).status_code == 200
+            response = client.patch(url, headers=admin.headers, json={"review_status": "approved"})
+            assert response.status_code == 200, response.text
+
+
+@pytest.fixture
+def practice_lesson(client, db, admin):
+    """Một bài mới (lớp 3, Cánh Diều) có đủ 8 câu đã duyệt: 3 nhận biết, 3 thông hiểu, 2 vận dụng."""
+    topics = client.get(f"{API}/admin/topics", headers=admin.headers).json()
+    edition = next(t["textbook_edition_id"] for t in topics if t["grade_level"] == 3 and t["series_code"] == "CD")
+    suffix = uuid.uuid4().hex[:5].upper()
+    topic = client.post(f"{API}/admin/topics", headers=admin.headers,
+                        json={"textbook_edition_id": edition, "code": f"ZP{suffix}", "title": "Luyện tập thử"}).json()
+    lesson = client.post(f"{API}/admin/lessons", headers=admin.headers,
+                         json={"curriculum_topic_id": topic["id"], "code": f"ZPB{suffix}", "title": "Bài luyện tập thử"}).json()
+    unit = str(db.value("SELECT id FROM public.knowledge_units WHERE code='G3_A_04'"))
+    return {"id": lesson["id"], "unit": unit}
+
+
+def test_be_tb_16_practice_full_flow_with_hints(client, db, admin, student, practice_lesson):
+    """Luyện tập với Tí Bot khi DB có câu đã duyệt: 8 câu, sai → gợi ý → làm lại → đúng, hoàn thành."""
+    approve_exercises(client, admin, practice_lesson["id"], practice_lesson["unit"],
+                      {"recognition": 3, "understanding": 3, "application": 2})
+    response = create(client, student, mode="practice", lesson=practice_lesson["id"])
+    assert response.status_code == 201, response.text
+    state = response.json()
+    assert state["allowed_actions"] == ["practice_start"]
+
+    def act(action, **fields):
+        nonlocal state
+        response = event(client, student, state, action, **fields)
+        assert response.status_code == 200, (action, response.text)
+        state = response.json()["state_after"]
+        return state["learning"]
+
+    learning = act("practice_start")
+    seen = []
+    for number in range(1, 9):
+        assert learning["current_sequence_no"] == number and learning["question_phase"] == "awaiting_answer"
+        question = learning["current_question"]
+        assert "answer_key" not in question and "explanation" not in question  # không lộ đáp án
+        qid = learning["current_session_exercise_id"]
+        seen.append(qid)
+        if number == 1:  # câu đầu: trả lời sai, xin thêm gợi ý, làm lại cho đúng
+            learning = act("submit_answer", session_exercise_id=qid, student_answer={"kind": "single_choice", "option_id": "A"})
+            assert learning["last_attempt"]["is_correct"] is False and learning["hint_level"] == 1
+            learning = act("request_hint", session_exercise_id=qid)
+            assert learning["hint_level"] == 2
+            learning = act("retry_answer", session_exercise_id=qid)
+        learning = act("submit_answer", session_exercise_id=qid, student_answer={"kind": "single_choice", "option_id": "B"})
+        assert learning["last_attempt"]["is_correct"] is True
+        if number < 8:
+            learning = act("next", session_exercise_id=qid)
+    assert len(set(seen)) == 8
+    assert learning["practice_completion"] is True
+    assert learning["summary"] == {"correct_eventually_count": 8, "correct_first_attempt_count": 7,
+                                   "revealed_count": 0, "total_attempts": 9}
+    # Kết quả đã lưu vào DB.
+    saved = db.value("SELECT count(*) FROM public.session_exercises WHERE session_id=%s", (state["session_id"],))
+    assert saved == 8
+
+
+def test_be_tb_17_practice_needs_complete_approved_plan(client, admin, student, practice_lesson):
+    """Thiếu 1 câu vận dụng (chỉ 7 câu đã duyệt) thì vẫn chưa mở luyện tập."""
+    approve_exercises(client, admin, practice_lesson["id"], practice_lesson["unit"],
+                      {"recognition": 3, "understanding": 3, "application": 1})
+    response = create(client, student, mode="practice", lesson=practice_lesson["id"])
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "practice_content_not_approved"
+
+
+def test_be_tb_13_other_student_cannot_access_session(client, student, other_student):
+    state = create(client, student).json()
+    event(client, student, state, "chat", content="Bí mật của em")
+    sid = state["session_id"]
+    assert client.get(f"{URL}/{sid}", headers=other_student.headers).status_code == 404
+    assert client.get(f"{URL}/{sid}/messages", headers=other_student.headers).status_code == 404
+    response = event(client, other_student, state, "chat", content="chen vao")
+    assert response.status_code == 404
+
+
+def test_be_tb_14_session_list_shows_own_free_chats(client, student, other_student):
+    mine = create(client, student).json()
+    event(client, student, mine, "chat", content="Xin chào")
+    listed = client.get(URL, headers=student.headers).json()["items"]
+    assert mine["session_id"] in {s["id"] for s in listed}
+    assert mine["session_id"] not in {s["id"] for s in client.get(URL, headers=other_student.headers).json()["items"]}
+
+
+def test_be_tb_15_requires_login_and_valid_contract(client, student):
+    assert client.post(URL, json={"mode": "free_chat", "tutor_config": config()}).status_code == 401
+    bad = {"mode": "free_chat", "tutor_config": {"contract_version": "week5", "client_session_id": str(uuid.uuid4())}}
+    assert client.post(URL, headers=student.headers, json=bad).status_code == 422

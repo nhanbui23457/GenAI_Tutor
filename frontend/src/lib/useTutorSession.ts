@@ -122,13 +122,18 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
     }
   }, [commitMessages, commitState, key])
 
-  const initialize = useCallback(async () => {
+  const initialize = useCallback(async (force = false) => {
     if (activeKey.current !== key) {
       activeKey.current = key
       record.current = null
       stateRef.current = null
     }
     if (!lessonId || !enabled) return
+    // Trang ghi session_id vừa tạo lên URL → resumeSessionId đổi → effect gọi lại hàm này.
+    // Phiên đó đang mở rồi thì không tải lại: tải lại sẽ giữ khóa và act() của em bị bỏ qua.
+    // retry() truyền force=true để vẫn tải lại khi em bấm "Thử lại".
+    if (!force && stateRef.current && record.current?.sessionId
+      && (!resumeSessionId || resumeSessionId === record.current.sessionId)) return
     if (locked.current) return
     locked.current = true
     try {
@@ -241,7 +246,7 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
     }
     setBusy(true)
     setError('')
-    await initialize()
+    await initialize(true)
   }, [commitState, initialize, sendExact])
 
   return { state, messages, busy, error, notice, act, retry }

@@ -10,7 +10,7 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
     <div className="p-8 text-center">
       <p role="alert">{error}</p>
       <button className="m-3 font-bold text-[#2465DE]" onClick={retry}>Thử lại</button>
-      <button className="m-3 font-bold text-[#2465DE]" onClick={logout}>Đăng nhập lại</button>
+      <button className="m-3 font-bold text-[#2465DE]" onClick={() => logout()}>Đăng nhập lại</button>
     </div>
   )
   if (!student) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />

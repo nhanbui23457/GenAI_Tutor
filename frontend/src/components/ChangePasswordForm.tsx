@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { api, errorMessage } from '../lib/api'
-import { paths } from '../lib/routes'
 import PasswordInput from './ui/PasswordInput'
 
 /*
@@ -11,7 +9,6 @@ import PasswordInput from './ui/PasswordInput'
  */
 export default function ChangePasswordForm() {
   const { logout } = useAuth()
-  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -28,8 +25,8 @@ export default function ChangePasswordForm() {
     setError('')
     try {
       await api.changePassword(current, next)
-      logout()
-      navigate(paths.login, { replace: true, state: { passwordChanged: true } })
+      // Layout tự chuyển sang /login kèm thông báo "Đã đổi mật khẩu" (xem AuthProvider.logout).
+      logout({ passwordChanged: true })
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {

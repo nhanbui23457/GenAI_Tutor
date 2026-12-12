@@ -23,7 +23,7 @@ function Test-Endpoint([string]$url) {
 
 while ($true) {
     $ollamaReady = Test-Endpoint 'http://127.0.0.1:11434/api/tags'
-    $backendReady = Test-Endpoint 'http://127.0.0.1:8000/health'
+    $backendReady = Test-Endpoint 'http://127.0.0.1:8001/health'
     $frontendReady = Test-Endpoint 'http://127.0.0.1:5173/'
 
     if (-not ($ollamaReady -and $backendReady -and $frontendReady)) {
