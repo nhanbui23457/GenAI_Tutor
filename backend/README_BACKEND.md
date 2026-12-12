@@ -77,6 +77,6 @@ uvicorn app.main:app --reload
 
 Open:
 
-- `http://127.0.0.1:8000/health`
-- `http://127.0.0.1:8000/health/db`
-- `http://127.0.0.1:8000/docs`
+- `http://127.0.0.1:8001/health`
+- `http://127.0.0.1:8001/health/db`
+- `http://127.0.0.1:8001/docs`

@@ -28,11 +28,11 @@ OUTPUTS = ('mapping_proposals.json', 'mapping_proposals.md', 'proposal_review.md
 MANIFEST = 'proposal_handoff_manifest.json'
 SUPPLEMENT_FILES = ('backend/scripts/propose_rag_mapping.py',
                     'backend/scripts/test_week5_offline.py',
-                    'backend/tests/retrieval/test_propose_rag_mapping.py',
+                    'tests/backend/modules/retrieval/test_propose_rag_mapping.py',
                     FOLDER + 'PROPOSAL_REPRODUCIBILITY.md',
                     FOLDER + 'MVP_SCOPE.md',
                     'backend/scripts/review_rag_quality.py',
-                    'backend/tests/retrieval/test_review_rag_quality.py',
+                    'tests/backend/modules/retrieval/test_review_rag_quality.py',
                     quality_review.QUALITY_INPUT,
                     quality_review.DECISIONS_INPUT,
                     ANNOTATIONS, OBSERVATIONS) + tuple(FOLDER + p for p in OUTPUTS)

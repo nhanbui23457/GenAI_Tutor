@@ -1,0 +1,12 @@
+{
+  // Kiểm tra kiểu cho unit test frontend. Thư viện lấy từ frontend/node_modules
+  // (không dùng node_modules ở gốc repo).
+  "extends": "../../frontend/tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../frontend/node_modules/.tmp/tsconfig.tests.tsbuildinfo",
+    "paths": { "*": ["../../frontend/node_modules/@types/*", "../../frontend/node_modules/*"] },
+    "typeRoots": ["../../frontend/node_modules/@types"],
+    "types": []
+  },
+  "include": ["unit"]
+}

@@ -7,7 +7,10 @@ type AuthState = {
   error: string
   expired: boolean
   login: (email: string, password: string) => Promise<Student>
-  logout: () => void
+  /** Đăng xuất chủ động: layout tự chuyển sang /login (kèm state nếu có), không về /about. */
+  logout: (loginState?: Record<string, unknown>) => void
+  /** Khác null ngay sau khi em tự đăng xuất: state gửi kèm sang trang /login. */
+  signedOut: { state?: Record<string, unknown> } | null
   retry: () => void
   /** Đổi tên: lưu lên máy chủ, lỗi thì lưu trên thiết bị; chuỗi rỗng = dùng lại tên trong tài khoản. */
   setDisplayName: (name: string) => Promise<'server' | 'local'>

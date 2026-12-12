@@ -19,14 +19,14 @@ def git(*args):
 
 def source_hashes():
     paths = set()
-    for directory in ('backend/app', 'backend/scripts', 'backend/tests/tutor', 'backend/tests/tutor_postgres',
+    for directory in ('backend/app', 'backend/scripts', 'tests/backend/modules/tutor', 'tests/backend/modules/tutor_postgres',
                       'backend/db/migrations', 'frontend/src', 'frontend/tests', 'data_pipeline/Prompt_Socratic'):
         paths.update(p for p in (ROOT / directory).rglob('*') if p.is_file()
                      and '__pycache__' not in p.parts and p.suffix != '.pyc')
     for name in ('frontend/package.json', 'frontend/package-lock.json', 'frontend/vite.config.ts',
                  'frontend/index.html', 'backend/requirements.txt', 'backend/requirements-test.txt',
                  'docs/WEEK6_API_CONTRACT.md', 'docs/WEEK6_HANDOFF.md',
-                 'backend/tests/retrieval/test_retrieval.py',
+                 'tests/backend/modules/retrieval/test_retrieval.py',
                  'backend/rag/week3/output/Dataset_MVP_Cleaned.json',
                  'backend/rag/week5/owner_mapping_review_packet.json',
                  'backend/rag/week5/stage2_mapping_owner_decisions.json'):
@@ -56,7 +56,7 @@ def main():
         DEMO_REPLIES='false', EMBEDDING_PROVIDER='none', PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1',
         PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
     results = {}
-    for name, directory in [('offline', 'backend/tests/tutor'), ('postgres', 'backend/tests/tutor_postgres')]:
+    for name, directory in [('offline', 'tests/backend/modules/tutor'), ('postgres', 'tests/backend/modules/tutor_postgres')]:
         if args.suite not in ('all', name):
             continue
         started = datetime.now(timezone.utc).isoformat()

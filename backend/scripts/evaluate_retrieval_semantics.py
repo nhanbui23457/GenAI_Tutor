@@ -28,7 +28,7 @@ from test_local_e5_real import memory_sample
 
 REVISION = '614241f622f53c4eeff9890bdc4f31cfecc418b3'
 PROFILE_VERSION = 'e5-local-v1-6b2fce1c401f782b71ed35d3c4808b2858a0c13e2fb649affcb06577af346314'
-CASES = ROOT/'backend/tests/retrieval/retrieval_semantic_cases.json'
+CASES = ROOT/'tests/backend/modules/retrieval/retrieval_semantic_cases.json'
 SOURCE_PACKET = ROOT/'docs/WEEK5_CORE_OWNER_DECISION_PACKET.json'
 
 

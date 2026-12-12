@@ -4,7 +4,7 @@ frontend/
 docs/
 tài liệu gốc sgk, vbt/
 backend/.venv/
-backend/tests/
+tests/
 backend/.env
 backend/__pycache__/
 backend/**/*.pyc
