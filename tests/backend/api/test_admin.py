@@ -122,6 +122,40 @@ def test_be_ad_09_approve_needs_knowledge_unit_and_three_hints(client, admin, le
     assert response.json()["review_status"] == "approved"
 
 
+def test_be_ad_09b_approve_needs_explanation(client, admin, lesson, unit):
+    """Tí Bot bỏ qua câu không có giải thích → không cho duyệt, kẻo admin tưởng câu đã luyện được."""
+    body = {**exercise_body(lesson["id"], unit), "explanation": "   "}
+    exercise = client.post(f"{ADMIN}/exercises", headers=admin.headers, json=body).json()
+    url = f"{ADMIN}/exercises/{exercise['id']}"
+    assert client.put(f"{url}/hints", headers=admin.headers, json={"hints": ["1", "2", "3"]}).status_code == 200
+    response = client.patch(url, headers=admin.headers, json={"review_status": "approved"})
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "exercise_explanation_missing"
+
+
+def test_be_ad_09c_read_saved_hints(client, admin, student, lesson, unit):
+    """Form Sửa câu hỏi đọc lại 3 gợi ý đã lưu, đúng thứ tự cấp 1→3; chỉ admin được đọc."""
+    exercise = client.post(f"{ADMIN}/exercises", headers=admin.headers, json=exercise_body(lesson["id"], unit)).json()
+    url = f"{ADMIN}/exercises/{exercise['id']}/hints"
+    assert client.get(url, headers=admin.headers).json()["hints"] == []
+    client.put(url, headers=admin.headers, json={"hints": ["Nhẹ", "Rõ hơn", "Gần đáp án"]})
+    response = client.get(url, headers=admin.headers)
+    assert response.status_code == 200, response.text
+    assert response.json()["hints"] == ["Nhẹ", "Rõ hơn", "Gần đáp án"]
+    assert client.get(url, headers=student.headers).status_code == 403
+    assert client.get(f"{ADMIN}/exercises/{uuid.uuid4()}/hints", headers=admin.headers).status_code == 404
+
+
+def test_be_ad_09d_admin_lesson_workbook_is_empty_not_404(client, admin, student, lesson):
+    """Bài admin tự thêm (không có trong sách gốc) chưa có câu vở bài tập → danh sách rỗng, không báo 'Không tìm thấy bài học'."""
+    url = f"{API}/workbook/lessons/3/CD/{lesson['code']}"
+    response = client.get(url, headers=student.headers)
+    assert response.status_code == 200, response.text
+    assert response.json() == []
+    detail = client.get(f"{API}/curriculum/3/CD/{lesson['code']}").json()
+    assert detail["workbook_question_count"] == 0
+
+
 def test_be_ad_10_editing_approved_exercise_returns_to_draft(client, admin, lesson, unit):
     exercise = client.post(f"{ADMIN}/exercises", headers=admin.headers, json=exercise_body(lesson["id"], unit)).json()
     url = f"{ADMIN}/exercises/{exercise['id']}"

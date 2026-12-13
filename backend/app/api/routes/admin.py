@@ -336,6 +336,10 @@ def create_exercise(body: ExerciseCreate, _admin: CurrentAdmin):
 
 
 def _validate_for_approval(cur, row):
+    # Phần luyện tập bỏ qua câu không có giải thích (database_practice._validated_rows),
+    # nên không cho duyệt câu thiếu giải thích kẻo admin tưởng câu đã dùng được.
+    if not (row['explanation'] or '').strip():
+        raise APIError(422, 'exercise_explanation_missing', 'Câu hỏi cần có giải thích trước khi duyệt.')
     try:
         public = PublicQuestion(session_exercise_id=UUID(int=0),
             question_type=row['question_type'], response_mode=row['response_mode'],
@@ -406,6 +410,16 @@ def update_exercise(exercise_id: UUID, body: ExercisePatch, _admin: CurrentAdmin
         if knowledge_supplied:
             row['primary_knowledge_unit_id'] = knowledge_id
         return row
+
+
+@router.get('/exercises/{exercise_id}/hints')
+def get_hints(exercise_id: UUID, _admin: CurrentAdmin):
+    """Gợi ý đã lưu (cấp 1→3) để form Sửa câu hỏi điền sẵn."""
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        _required(cur, 'SELECT id FROM public.exercises WHERE id=%s', (exercise_id,))
+        cur.execute('SELECT hint_text FROM public.exercise_hints WHERE exercise_id=%s ORDER BY hint_level',
+                    (exercise_id,))
+        return {'exercise_id': exercise_id, 'hints': [row['hint_text'] for row in cur.fetchall()]}
 
 
 @router.put('/exercises/{exercise_id}/hints')

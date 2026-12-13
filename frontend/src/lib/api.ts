@@ -141,6 +141,7 @@ export type AdminExercise = {
   question_payload: Record<string, unknown>; answer_key: Record<string, unknown>; explanation: string | null
   primary_knowledge_unit_id?: string | null
   review_status: ReviewStatus; is_active: boolean; is_reusable: boolean; created_at: string; updated_at: string
+  auto_gradable?: boolean
 }
 export type AdminExerciseInput = {
   lesson_id: string; question_type: ExerciseQuestionType
@@ -542,6 +543,7 @@ export const api = {
     createExercise: (body: AdminExerciseInput) => request<AdminExercise>('/admin/exercises', json('POST', body)),
     updateExercise: (id: string, body: Partial<Omit<AdminExerciseInput, 'lesson_id' | 'question_type' | 'response_mode'>> & { review_status?: ReviewStatus; is_active?: boolean }) =>
       request<AdminExercise>(`/admin/exercises/${q(id)}`, json('PATCH', body)),
+    hints: (id: string) => request<{ exercise_id: string; hints: string[] }>(`/admin/exercises/${q(id)}/hints`),
     replaceHints: (id: string, hints: [string, string, string]) => request<{ exercise_id: string; hints: string[] }>(`/admin/exercises/${q(id)}/hints`, json('PUT', { hints })),
     deleteExercise: (id: string) => request<void>(`/admin/exercises/${q(id)}`, json('DELETE')),
     knowledgeUnits: (grade?: number, signal?: AbortSignal) => request<AdminKnowledgeUnit[]>(`/admin/knowledge-units${grade ? `?grade_level=${grade}` : ''}`, { signal }),
