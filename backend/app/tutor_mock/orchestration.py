@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
 from hashlib import sha256
 import json
+import logging
 from uuid import UUID, uuid4
 
 from .context import ContextBuilder, ContextResult, HistoryEntry
@@ -16,6 +17,8 @@ from .responses import (Acceptance, CommonMetadata, EventView, LessonMetadata, M
                         PracticeMetadata, ReplayResult, ResponseText, TerminalResult, TutorContent)
 from .schemas import EventSummary, TutorRequest
 from .store import Event, EventStore, FakeClock, SessionRecord
+
+logger = logging.getLogger('genai.tutor.orchestration')
 
 ACTIVE = {'queued', 'running'}
 LOCAL_ACTIONS = {'practice_start', 'next', 'retry_answer', 'set_context', 'ready_for_practice'}
@@ -85,8 +88,10 @@ class MockOrchestrator:
     def __init__(self, store: EventStore, clock: FakeClock, provider: Provider, context: ContextBuilder):
         self.store, self.clock, self.provider, self.context = store, clock, provider, context
 
-    @property
-    def provider_budget(self) -> int:
+    def provider_budget(self, mode: str) -> int:
+        budget_for_mode = getattr(self.provider, 'time_budget_for', None)
+        if budget_for_mode is not None:
+            return budget_for_mode(mode)
         return 60 if getattr(self.provider, 'generator', None) == 'ollama' else 15
 
     def accept(self, session_id: UUID, owner: UUID, request: TutorRequest) -> Acceptance | ReplayResult:
@@ -132,7 +137,7 @@ class MockOrchestrator:
             snapshot = deepcopy(record.state)
             record.state.version += 1
             event = Event(request, digest, snapshot, deepcopy(record.policy), record.state.version,
-                          self.clock.now + (120 if self.provider_budget > 15 else 60),
+                          self.clock.now + (120 if self.provider_budget(record.state.mode) > 15 else 60),
                           user_id, assistant_id, attempt_id)
             record.events[request.client_event_id] = event
             message = MockMessage(id=user_id, session_id=session_id, role='user',
@@ -170,7 +175,7 @@ class MockOrchestrator:
             if not record.active_owner or record.state.session_status != 'active':
                 raise TutorError('session_closed')
             event.status, event.token = 'running', uuid4()
-            event.lease_until = min(self.clock.now + (75 if self.provider_budget > 15 else 30),
+            event.lease_until = min(self.clock.now + (75 if self.provider_budget(event.snapshot.mode) > 15 else 30),
                                     event.deadline)
             event.prepared_effect = reduce(event.snapshot, event.request, event.policy,
                 message_id=event.assistant_id, attempt_id=event.attempt_id)
@@ -200,7 +205,12 @@ class MockOrchestrator:
                 raise TutorError('session_closed')
             if not data_valid(record, event):
                 raise TutorError('data_revision_conflict')
-            if min(event.deadline, event.lease_until) - self.clock.now < self.provider_budget + 2:
+            remaining = min(event.deadline, event.lease_until) - self.clock.now
+            if remaining < self.provider_budget(event.snapshot.mode) + 2:
+                # Hết hạn TRƯỚC khi gọi mô hình (thường do DB/mạng chậm giữa các bước): ghi log để phân biệt
+                # với timeout thật của Gemini.
+                logger.warning('provider_budget_exhausted remaining=%.1fs needed=%ss',
+                               remaining, self.provider_budget(event.snapshot.mode) + 2)
                 raise TutorError('provider_budget_exhausted')
             event.provider_started_at = self.clock.now
         self.store.transaction(claim.session_id, 'T2', operation)
@@ -228,6 +238,8 @@ class MockOrchestrator:
                                     emotion='neutral', used_evidence_ids=[])
             generation = Generation(output, 'backend', None, False)
         elif context.reason:
+            # Fallback xảy ra TRƯỚC khi gọi mô hình: ghi log để biết vì sao không có câu trả lời AI.
+            logger.warning('context_fallback mode=%s reason=%s', event.snapshot.mode, context.reason)
             generation = fallback(context.provider_input, context.reason)
         elif not context.provider_input.provider_allowed:
             # Do not even mark a dispatch for restricted practice feedback.
@@ -242,7 +254,10 @@ class MockOrchestrator:
             else:
                 provider_started = self.clock.now
                 generation = generate(self.provider, context.provider_input, context.forbidden_fragments)
-                if self.clock.now - provider_started > self.provider_budget:
+                logger.info('provider_done mode=%s generator=%s fallback=%s reason=%s elapsed=%.1fs',
+                            event.snapshot.mode, generation.generator, generation.is_fallback,
+                            generation.reason, self.clock.now - provider_started)
+                if self.clock.now - provider_started > self.provider_budget(context.provider_input.mode):
                     generation = fallback(context.provider_input, 'provider_timeout')
         # Only locally built context and the checked generation path may reach T3.
         def operation(record):

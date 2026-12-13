@@ -7,10 +7,13 @@ All outputs still pass provider.generate -> validate_output before T3.
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from time import monotonic
 
 from .provider import FakeGeminiProvider, ProviderFailure, ProviderInput, ProviderOutput
+
+logger = logging.getLogger('genai.tutor.gemini')
 
 # Technical JSON/transport instructions only. Do not label these as Nhan's prompt.
 FREE_CHAT_TRANSPORT_INSTRUCTIONS = (
@@ -56,18 +59,44 @@ def create_provider(settings=None, *, client_factory=None, curriculum_modes=Fals
     if settings.tutor_provider != 'gemini':
         raise ValueError('TUTOR_PROVIDER must be fake, gemini, freellmapi or ollama')
     return GeminiProvider(api_key=settings.gemini_api_key, model=settings.gemini_model,
+                          fallback_models=getattr(settings, 'gemini_fallback_models', ()),
                           client_factory=client_factory, curriculum_modes=curriculum_modes)
+
+
+# Errors worth retrying on the next model: free-tier quota is counted per model,
+# and an overloaded or retired model says nothing about the others.
+RETRY_NEXT_MODEL = {404, 429, 500, 502, 503, 504}
+# Do not start another model with less time than this left in the budget.
+MIN_ATTEMPT_SECONDS = 3
 
 
 class GeminiProvider:
     """One synchronous SDK call per event. client_factory is a trusted test seam."""
     generator = 'gemini'
 
-    def __init__(self, *, api_key: str, model: str, client_factory=None, curriculum_modes=False):
+    @staticmethod
+    def time_budget_for(mode: str) -> int:
+        # Free chat can wait within the frontend's existing 85-second deadline.
+        # Keep the lesson/practice budgets unchanged.
+        return 60 if mode == 'free_chat' else 15
+
+    def __init__(self, *, api_key: str, model: str, fallback_models=(), client_factory=None,
+                 curriculum_modes=False):
         self._api_key = api_key.strip()
         self._model = model.strip()
+        # Primary model first, then distinct fallbacks in the configured order.
+        self._models = list(dict.fromkeys(name.strip() for name in (model, *fallback_models) if name.strip()))
         self._client_factory = client_factory
         self._curriculum_modes = curriculum_modes
+
+    def _log_failure(self, exc: Exception, elapsed: float, reason: str, model: str) -> None:
+        # Ghi nguyên nhân gốc (trước đây bị nuốt bằng "from None") để biết vì sao Gemini không trả lời.
+        # Không bao giờ ghi khóa API.
+        detail = str(exc)
+        if self._api_key:
+            detail = detail.replace(self._api_key, '***')
+        logger.warning('gemini_call_failed reason=%s exc=%s status=%s elapsed=%.1fs model=%s detail=%.300s',
+                       reason, type(exc).__name__, getattr(exc, 'code', None), elapsed, model, detail)
 
     def generate(self, context: ProviderInput) -> str:
         context = ProviderInput.model_validate(context.model_dump())
@@ -98,9 +127,7 @@ class GeminiProvider:
         payload['prompt_provenance'] = 'nhan_socratic_' + context.mode
         if context.mode != 'free_chat':
             payload.update(_curriculum_payload(context))
-        options = types.HttpOptions(
-            api_version='v1beta', timeout=15000,
-            retry_options=types.HttpRetryOptions(attempts=1))
+        budget = self.time_budget_for(context.mode)
         config = types.GenerateContentConfig(
             system_instruction=system_instruction,
             response_mime_type='application/json',
@@ -108,21 +135,43 @@ class GeminiProvider:
             candidate_count=1, max_output_tokens=2048,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
         factory = self._client_factory or genai.Client
-        started = monotonic()
-        try:
-            # Explicit API key and vertexai=False prevent ambient credential/backend selection.
-            with factory(api_key=self._api_key, vertexai=False, http_options=options) as client:
-                response = client.models.generate_content(
-                    model=self._model, contents=json.dumps(payload, ensure_ascii=False), config=config)
-        except errors.APIError as exc:
-            reason = {429: 'provider_quota', 408: 'provider_timeout', 504: 'provider_timeout'}.get(
-                exc.code, 'provider_unavailable')
-            raise ProviderFailure(reason) from None
-        except (httpx.TimeoutException, TimeoutError):
-            raise ProviderFailure('provider_timeout') from None
-        except (httpx.HTTPError, OSError):
-            raise ProviderFailure('provider_unavailable') from None
-        if monotonic() - started > 15:
+        contents = json.dumps(payload, ensure_ascii=False)
+        started = now = monotonic()
+        response = model = None
+        for model in self._models:
+            remaining = budget - (now - started)
+            if model != self._models[0] and remaining < MIN_ATTEMPT_SECONDS:
+                break
+            # Each model gets only what is left of the one budget for this event.
+            options = types.HttpOptions(
+                api_version='v1beta', timeout=int(remaining * 1000),
+                retry_options=types.HttpRetryOptions(attempts=1))
+            try:
+                # Explicit API key and vertexai=False prevent ambient credential/backend selection.
+                with factory(api_key=self._api_key, vertexai=False, http_options=options) as client:
+                    response = client.models.generate_content(model=model, contents=contents, config=config)
+                now = monotonic()
+                break
+            except errors.APIError as exc:
+                now = monotonic()
+                reason = {429: 'provider_quota', 408: 'provider_timeout', 504: 'provider_timeout'}.get(
+                    exc.code, 'provider_unavailable')
+                self._log_failure(exc, now - started, reason, model)
+                if exc.code not in RETRY_NEXT_MODEL:
+                    raise ProviderFailure(reason) from None
+            except (httpx.TimeoutException, TimeoutError) as exc:
+                now = monotonic()
+                reason = 'provider_timeout'
+                self._log_failure(exc, now - started, reason, model)
+            except (httpx.HTTPError, OSError) as exc:
+                now = monotonic()
+                reason = 'provider_unavailable'
+                self._log_failure(exc, now - started, reason, model)
+        if response is None:
+            raise ProviderFailure(reason)
+        if now - started > budget:
+            logger.warning('gemini_slow_response elapsed=%.1fs budget=%ss model=%s',
+                           now - started, budget, model)
             raise ProviderFailure('provider_timeout')
 
         if not isinstance(response, types.GenerateContentResponse):
@@ -133,6 +182,8 @@ class GeminiProvider:
         if not response.candidates or len(response.candidates) != 1:
             raise ProviderFailure('provider_invalid_output')
         candidate = response.candidates[0]
+        logger.info('gemini_response model=%s elapsed=%.1fs finish_reason=%s',
+                    model, now - started, candidate.finish_reason)
         if (candidate.finish_reason in {
                 types.FinishReason.SAFETY, types.FinishReason.BLOCKLIST,
                 types.FinishReason.PROHIBITED_CONTENT, types.FinishReason.RECITATION,
