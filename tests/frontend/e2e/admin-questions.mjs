@@ -39,7 +39,11 @@ process.exitCode = await suite('admin-questions', (check) => {
     await row(page, 'Màn hình dùng để hiển thị hình ảnh.').getByText('Đã duyệt').waitFor()
     assert.equal(await stat(page, 'Câu hỏi').textContent(), '2')
     assert.equal(await stat(page, 'Đã duyệt').textContent(), '1')
-    assert.equal(await stat(page, 'Luyện được với Tí Bot').textContent(), '1')
+    // 1 câu Thông hiểu đã duyệt: chưa đủ 3/3/2 nên học sinh chưa luyện được.
+    assert.equal(await stat(page, 'Học sinh luyện với Tí Bot').textContent(), 'Chưa mở')
+    const readiness = page.getByRole('region', { name: 'Điều kiện luyện với Tí Bot' })
+    await readiness.getByText('Cần thêm 3 câu Nhận biết, 2 câu Thông hiểu, 2 câu Vận dụng đã duyệt.', { exact: false }).waitFor()
+    assert.equal(await readiness.locator('li').filter({ hasText: 'Thông hiểu' }).getByText('1/3').count(), 1)
   })
 
   check('E2E-AQ-03', 'Thêm câu trắc nghiệm đủ thông tin → lưu bản nháp + 3 gợi ý → Duyệt được', async ({ page, context }) => {
@@ -70,7 +74,8 @@ process.exitCode = await suite('admin-questions', (check) => {
     await item.getByText('Bản nháp').waitFor()
     await item.getByRole('button', { name: 'Duyệt' }).click()
     await item.getByText('Đã duyệt').waitFor()
-    assert.equal(await stat(page, 'Luyện được với Tí Bot').textContent(), '2')
+    const readiness = page.getByRole('region', { name: 'Điều kiện luyện với Tí Bot' })
+    await readiness.locator('li').filter({ hasText: 'Thông hiểu' }).getByText('2/3').waitFor()
   })
 
   for (const [id, type, fill, expected] of [
@@ -159,7 +164,19 @@ process.exitCode = await suite('admin-questions', (check) => {
     assert.equal('question_type' in body, false)
   })
 
-  check('E2E-AQ-14', 'Xem câu: hiện đáp án đúng và giải thích', async ({ page, context }) => {
+  check('E2E-AQ-13b', 'Sửa câu: 3 gợi ý đã lưu được điền sẵn; không đổi gợi ý thì không gửi lại', async ({ page, context }) => {
+    const { api } = await openKind(context, page, 'practice')
+    await row(page, 'Màn hình dùng để hiển thị hình ảnh.').getByRole('button', { name: 'Sửa' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Sửa câu hỏi' })
+    await page.waitForFunction(() => document.querySelector('[aria-label="Gợi ý cấp 3"]')?.value === 'g3')
+    for (const [i, hint] of ['g1', 'g2', 'g3'].entries()) assert.equal(await dialog.getByLabel(`Gợi ý cấp ${i + 1}`).inputValue(), hint)
+    await dialog.getByLabel('Nội dung bài (Markdown)').fill('Màn hình hiển thị hình ảnh và chữ.')
+    await dialog.getByRole('button', { name: 'Lưu câu hỏi' }).click()
+    await dialog.waitFor({ state: 'detached' })
+    assert.equal(api.calls.some((c) => c.method === 'PUT' && /\/hints$/.test(c.path)), false)
+  })
+
+  check('E2E-AQ-14','Xem câu: hiện đáp án đúng và giải thích', async ({ page, context }) => {
     await openKind(context, page, 'practice')
     await row(page, 'Bộ phận nào dùng để gõ chữ?').getByRole('button', { name: 'Xem' }).click()
     const dialog = page.getByRole('dialog', { name: 'Câu 1' })
