@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import AdminGradeCard from '../components/admin/AdminGradeCard'
 import LessonContentEditor from '../components/admin/LessonContentEditor'
 import LessonContent from '../components/LessonContent'
-import { api, errorMessage, type AdminExercise, type AdminKnowledgeUnit, type AdminWorkbookQuestion, type CognitiveLevel, type ExerciseQuestionType, type LessonCatalogItem, type WorkbookSourceEdit, type WorkbookSourceRule } from '../lib/api'
+import { api, apiUrl, errorMessage, type AdminExercise, type AdminKnowledgeUnit, type AdminWorkbookQuestion, type CognitiveLevel, type ExerciseQuestionType, type LessonCatalogItem, type WorkbookSourceEdit, type WorkbookSourceRule } from '../lib/api'
 import { REVIEW_LABEL, blankForm, fromExercise, isImageChoice, isWorkbookRow, rawChoices, toExerciseInput, usesItems, usesOptions, validateForm, type QuestionForm } from '../lib/exerciseForm'
 import { uploadLessonImage } from '../lib/upload'
 import { GRADE_OPTIONS, isSupportedGrade } from '../lib/grades'
@@ -248,7 +248,7 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel, kind = '
               onChange={(options) => setQ((current) => ({ ...current, options, correct: Math.min(current.correct, options.length - 1) }))}
               placeholder={(i) => `Lựa chọn ${String.fromCharCode(65 + i)}`}
               renderTail={q.type === 'image' ? (i) => <>
-                {isImageChoice(q.options[i] ?? '') && <img src={q.options[i]} alt={`Xem trước lựa chọn ${String.fromCharCode(65 + i)}`} className="h-12 w-12 rounded-lg border border-[#D8E5F7] object-contain" />}
+                {isImageChoice(q.options[i] ?? '') && <img src={apiUrl(q.options[i])} alt={`Xem trước lựa chọn ${String.fromCharCode(65 + i)}`} className="h-12 w-12 rounded-lg border border-[#D8E5F7] object-contain" />}
                 <label className="shrink-0 cursor-pointer rounded-xl border border-[#D8E5F7] px-3 py-2 text-sm font-bold text-[#2465DE] hover:bg-[#F4F8FF]">
                   {uploadingOption === i ? 'Đang tải…' : 'Chọn ảnh'}
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploadingOption !== null || busy} aria-label={`Chọn ảnh cho lựa chọn ${String.fromCharCode(65 + i)}`} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void uploadOption(i, file) }} />
@@ -344,7 +344,7 @@ function QuestionView({ row, index, onEdit, onClose }: { row: AdminExercise; ind
               {form.options.map((option, i) => (
                 <li key={i} className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${i === form.correct ? 'border-emerald-400 bg-emerald-50' : 'border-[#E0EAF8]'}`}>
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${i === form.correct ? 'bg-emerald-500 text-white' : 'bg-[#F1F5FC] text-[#526987]'}`}>{i === form.correct ? '✓' : String.fromCharCode(65 + i)}</span>
-                   {form.type === 'image' && isImageChoice(option) ? <img src={option} alt={`Lựa chọn ${String.fromCharCode(65 + i)}`} className="h-24 w-32 object-contain" /> : <span className="font-bold text-[#193456]">{option}</span>}
+                   {form.type === 'image' && isImageChoice(option) ? <img src={apiUrl(option)} alt={`Lựa chọn ${String.fromCharCode(65 + i)}`} className="h-24 w-32 object-contain" /> : <span className="font-bold text-[#193456]">{option}</span>}
                 </li>
               ))}
             </ul>
