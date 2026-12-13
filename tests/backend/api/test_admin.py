@@ -298,3 +298,13 @@ def test_be_ad_24_edit_hide_restore_source_workbook_question(client, admin, stud
     assert target["id"] in {q["id"] for q in client.get(lesson_url, headers=student.headers).json()}
     assert client.get(f"{ADMIN}/workbook/source-questions/{uuid.uuid4()}", headers=admin.headers).status_code == 404
     assert client.get(url, headers=student.headers).status_code == 403
+
+
+def test_be_ad_25_uploaded_image_is_stored_in_database(client, admin, db):
+    """Ảnh lưu trong database nên mọi máy chạy backend (và Render) đều thấy, không phụ thuộc ổ đĩa."""
+    upload = client.post(f"{ADMIN}/uploads", headers=admin.headers, json={"data_base64": png_base64()})
+    assert upload.status_code == 201, upload.text
+    name = upload.json()["path"].split("/")[-1]
+    assert db.value("SELECT content_type FROM public.lesson_images WHERE name=%s", (name,)) == "image/png"
+    stored = bytes(db.value("SELECT data FROM public.lesson_images WHERE name=%s", (name,)))
+    assert client.get(upload.json()["url"]).content == stored
