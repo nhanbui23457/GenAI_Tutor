@@ -44,6 +44,7 @@ vi.mock('../../../../frontend/src/lib/api', () => ({
   api: { admin: { exercises: mock.exercises, workbookQuestions: mock.workbookQuestions,
     knowledgeUnits: vi.fn(async () => [{ id: 'unit-1', code: 'KU1', title: 'Máy tính', grade_level: 3 }]),
     updateExercise: mock.updateExercise, updateWorkbookSourceQuestion: mock.updateWorkbookSourceQuestion,
+    hints: vi.fn(async (id: string) => ({ exercise_id: id, hints: ['Gợi ý 1', 'Gợi ý 2', 'Gợi ý 3'] })),
     workbookSourceQuestion: mock.workbookSourceQuestion,
     deleteWorkbookSourceQuestion: mock.deleteWorkbookSourceQuestion }, workbookImage: (path: string) => path },
   errorMessage: (error: unknown) => String(error),
