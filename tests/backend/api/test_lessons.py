@@ -123,3 +123,40 @@ def test_be_ls_11_textbook_document_and_pages(client, student):
         assert "\\\\" not in document.text and ":/" not in document.text
     assert client.get(f"{base}/pages/{lesson['page_end'] + 50}", headers=student.headers).status_code == 404
     assert client.get(f"{API}/curriculum/3/CD/KHONG-CO/document", headers=student.headers).status_code == 404
+
+
+def test_be_ls_12_textbook_pages_from_database_without_pdf(client, student, db):
+    """Máy không có PDF SGK (vd. Render) vẫn hiện trang và PDF bài học từ ảnh đã chụp sẵn trong database."""
+    import io
+
+    from PIL import Image
+
+    from app.services.source_images import page_key
+    from app.services.textbook_catalog import source_bytes, textbook
+    book = textbook(3, "CD")
+    try:
+        source_bytes(book)
+        pytest.skip("Máy có PDF SGK gốc: backend đọc trực tiếp từ PDF")
+    except Exception:
+        pass
+    lesson = next(l for l in book["lessons"] if l["lesson_code"] == "A1-B1")
+    pages = {}
+    for number in range(lesson["page_start"], lesson["page_end"] + 1):
+        buffer = io.BytesIO()
+        Image.new("RGB", (40, 56), (number * 10 % 255, 90, 160)).save(buffer, "JPEG")
+        pages[number] = buffer.getvalue()
+        db.execute("INSERT INTO public.source_images(key, media_type, data) VALUES (%s, 'image/jpeg', %s) "
+                   "ON CONFLICT (key) DO NOTHING",
+                   (page_key(book["sha256"], number + book["pdf_page_offset"] - 1), pages[number]))
+    base = f"{API}/curriculum/3/CD/A1-B1"
+    page = client.get(f"{base}/pages/{lesson['page_start']}", headers=student.headers)
+    assert page.status_code == 200 and page.headers["content-type"] == "image/jpeg"
+    assert page.content == pages[lesson["page_start"]]
+    document = client.get(f"{base}/document", headers=student.headers)
+    assert document.status_code == 200 and document.headers["content-type"] == "application/pdf"
+    assert document.content.startswith(b"%PDF") and document.content.count(b"/Type /Page\n") + document.content.count(b"/Type /Page ") >= 1
+    # Trang chưa chụp sẵn vẫn báo thiếu PDF như trước; trang ngoài bài vẫn 404.
+    other = next(l for l in book["lessons"] if l["lesson_code"] != "A1-B1")
+    missing = client.get(f"{API}/curriculum/3/CD/{other['lesson_code']}/pages/{other['page_start']}", headers=student.headers)
+    assert missing.status_code == 503 and missing.json()["detail"]["code"] == "textbook_source_unavailable"
+    assert client.get(f"{base}/pages/{lesson['page_end'] + 50}", headers=student.headers).status_code == 404

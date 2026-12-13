@@ -36,7 +36,11 @@ Trên Render → **Environment**, sửa `CORS_ORIGINS` thành đúng địa ch�
 ## Giới hạn của bản demo
 
 - Backend ngủ sau 15 phút không có ai dùng, lần mở sau chờ khoảng 1 phút. Nên mở link trước khi trình bày vài phút.
-- Chưa có trang SGK và hình vở bài tập (cần file PDF gốc, không nằm trong git), chưa tải được ảnh bài học.
+- Trang SGK, file PDF bài học và hình Vở bài tập được cắt từ PDF gốc (không nằm trong git). Trên Render chỉ hiện được
+  sau khi người có thư mục PDF chạy `python scripts/upload_source_images.py --apply` trong thư mục `backend`
+  (cần migration 016). Chạy không có `--apply` trước để xem dung lượng sẽ lưu.
+- Key Gemini miễn phí chỉ cho 15 câu hỏi/phút cho mỗi model. Backend tự chuyển sang model kế tiếp trong
+  `GEMINI_FALLBACK_MODELS` khi hết lượt, đủ khoảng 60 câu/phút. Hạn mức theo ngày đặt lại lúc 15:00 giờ Việt Nam.
 - Dùng chung database với nhóm: tài khoản và bài làm trên web là dữ liệu thật trong database đó.
 
 ## Lỗi thường gặp
@@ -45,4 +49,6 @@ Trên Render → **Environment**, sửa `CORS_ORIGINS` thành đúng địa ch�
 |---|---|
 | "Không kết nối được máy chủ" | Chờ 1 phút rồi thử lại. Vẫn lỗi thì kiểm tra `CORS_ORIGINS` và `VITE_API_URL`. |
 | `/health/db` báo 503 | Kiểm tra `DATABASE_URL` trên Render. |
-| Chatbot không trả lời | Kiểm tra `GEMINI_API_KEY`, `GEMINI_MODEL` và xem **Logs** trên Render. |
+| Chatbot không trả lời | Kiểm tra `GEMINI_API_KEY`, `GEMINI_MODEL` và xem **Logs** trên Render (dòng `gemini_call_failed`). |
+| Trang SGK hoặc hình Vở bài tập không hiện | Chưa ai chụp sẵn ảnh từ PDF gốc vào database: xem mục Giới hạn ở trên. |
+| Ảnh bài học không hiện | Ảnh tải lên trước khi có bảng `lesson_images` chỉ nằm trên máy đã tải. Máy đó chạy `python scripts/upload_lesson_images.py --apply` trong thư mục `backend`. |

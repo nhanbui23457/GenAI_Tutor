@@ -122,6 +122,40 @@ def test_be_ad_09_approve_needs_knowledge_unit_and_three_hints(client, admin, le
     assert response.json()["review_status"] == "approved"
 
 
+def test_be_ad_09b_approve_needs_explanation(client, admin, lesson, unit):
+    """Tí Bot bỏ qua câu không có giải thích → không cho duyệt, kẻo admin tưởng câu đã luyện được."""
+    body = {**exercise_body(lesson["id"], unit), "explanation": "   "}
+    exercise = client.post(f"{ADMIN}/exercises", headers=admin.headers, json=body).json()
+    url = f"{ADMIN}/exercises/{exercise['id']}"
+    assert client.put(f"{url}/hints", headers=admin.headers, json={"hints": ["1", "2", "3"]}).status_code == 200
+    response = client.patch(url, headers=admin.headers, json={"review_status": "approved"})
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "exercise_explanation_missing"
+
+
+def test_be_ad_09c_read_saved_hints(client, admin, student, lesson, unit):
+    """Form Sửa câu hỏi đọc lại 3 gợi ý đã lưu, đúng thứ tự cấp 1→3; chỉ admin được đọc."""
+    exercise = client.post(f"{ADMIN}/exercises", headers=admin.headers, json=exercise_body(lesson["id"], unit)).json()
+    url = f"{ADMIN}/exercises/{exercise['id']}/hints"
+    assert client.get(url, headers=admin.headers).json()["hints"] == []
+    client.put(url, headers=admin.headers, json={"hints": ["Nhẹ", "Rõ hơn", "Gần đáp án"]})
+    response = client.get(url, headers=admin.headers)
+    assert response.status_code == 200, response.text
+    assert response.json()["hints"] == ["Nhẹ", "Rõ hơn", "Gần đáp án"]
+    assert client.get(url, headers=student.headers).status_code == 403
+    assert client.get(f"{ADMIN}/exercises/{uuid.uuid4()}/hints", headers=admin.headers).status_code == 404
+
+
+def test_be_ad_09d_admin_lesson_workbook_is_empty_not_404(client, admin, student, lesson):
+    """Bài admin tự thêm (không có trong sách gốc) chưa có câu vở bài tập → danh sách rỗng, không báo 'Không tìm thấy bài học'."""
+    url = f"{API}/workbook/lessons/3/CD/{lesson['code']}"
+    response = client.get(url, headers=student.headers)
+    assert response.status_code == 200, response.text
+    assert response.json() == []
+    detail = client.get(f"{API}/curriculum/3/CD/{lesson['code']}").json()
+    assert detail["workbook_question_count"] == 0
+
+
 def test_be_ad_10_editing_approved_exercise_returns_to_draft(client, admin, lesson, unit):
     exercise = client.post(f"{ADMIN}/exercises", headers=admin.headers, json=exercise_body(lesson["id"], unit)).json()
     url = f"{ADMIN}/exercises/{exercise['id']}"
@@ -298,3 +332,13 @@ def test_be_ad_24_edit_hide_restore_source_workbook_question(client, admin, stud
     assert target["id"] in {q["id"] for q in client.get(lesson_url, headers=student.headers).json()}
     assert client.get(f"{ADMIN}/workbook/source-questions/{uuid.uuid4()}", headers=admin.headers).status_code == 404
     assert client.get(url, headers=student.headers).status_code == 403
+
+
+def test_be_ad_25_uploaded_image_is_stored_in_database(client, admin, db):
+    """Ảnh lưu trong database nên mọi máy chạy backend (và Render) đều thấy, không phụ thuộc ổ đĩa."""
+    upload = client.post(f"{ADMIN}/uploads", headers=admin.headers, json={"data_base64": png_base64()})
+    assert upload.status_code == 201, upload.text
+    name = upload.json()["path"].split("/")[-1]
+    assert db.value("SELECT content_type FROM public.lesson_images WHERE name=%s", (name,)) == "image/png"
+    stored = bytes(db.value("SELECT data FROM public.lesson_images WHERE name=%s", (name,)))
+    assert client.get(upload.json()["url"]).content == stored

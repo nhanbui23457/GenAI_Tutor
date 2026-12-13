@@ -70,7 +70,14 @@ process.exitCode = await suite('student-study', (check) => {
     await page.getByText('Bài này chưa có câu hỏi vở bài tập trên web').waitFor()
   })
 
-  check('E2E-ST-05', 'Vở bài tập: nút Nộp bài khóa tới khi trả lời đủ; làm đúng cả 6 dạng câu → chấm đúng, xem lời giải', async ({ page, context }) => {
+  check('E2E-ST-04b', 'Vở bài tập: bài chưa có câu → thẻ "Luyện vở bài tập" bị khóa ở trang luyện tập', async ({ page, context }) => {
+    await student(context, page)
+    await go(page, '/learn/lesson-a1-2/practice')
+    await page.getByText('Bài này chưa có câu hỏi vở bài tập.', { exact: false }).waitFor()
+    assert.equal(await page.getByRole('link', { name: /Luyện vở bài tập/ }).count(), 0)
+  })
+
+  check('E2E-ST-05','Vở bài tập: nút Nộp bài khóa tới khi trả lời đủ; làm đúng cả 6 dạng câu → chấm đúng, xem lời giải', async ({ page, context }) => {
     const { api } = await student(context, page)
     await go(page, `${LESSON}/practice`)
     await page.getByRole('link', { name: /Luyện vở bài tập/ }).click()

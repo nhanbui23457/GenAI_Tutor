@@ -151,6 +151,7 @@ export const adminRoutes = [
     const touched = content.some((key) => key in body) || ('primary_knowledge_unit_id' in body && body.primary_knowledge_unit_id !== row.primary_knowledge_unit_id)
     if (body.review_status === 'approved') {
       const knowledge = 'primary_knowledge_unit_id' in body ? body.primary_knowledge_unit_id : row.primary_knowledge_unit_id
+      if (!(('explanation' in body ? body.explanation : row.explanation) ?? '').trim()) return error(send, 422, 'exercise_explanation_missing', 'Câu hỏi cần có giải thích trước khi duyệt.')
       if (!knowledge) return error(send, 422, 'exercise_knowledge_missing', 'Câu hỏi cần liên kết một kiến thức chính.')
       if ((db.hints.get(row.id) ?? []).length !== 3) return error(send, 422, 'exercise_hints_missing', 'Câu hỏi cần đủ ba gợi ý.')
     }
@@ -159,6 +160,7 @@ export const adminRoutes = [
     if (body.review_status === 'approved') row.is_reusable = true
     return send(200, row)
   })],
+  ['GET', /^\/admin\/exercises\/[^/]+\/hints$/, adminOnly(({ db, path, send }) => send(200, { exercise_id: idAt(path, 3), hints: db.hints.get(idAt(path, 3)) ?? [] }))],
   ['PUT', /^\/admin\/exercises\/[^/]+\/hints$/, adminOnly(({ db, path, body, send }) => {
     if (!Array.isArray(body.hints) || body.hints.length !== 3 || body.hints.some((h) => !h.trim())) return error(send, 422, 'exercise_hints_invalid', 'Gợi ý không hợp lệ.')
     db.hints.set(idAt(path, 3), body.hints)

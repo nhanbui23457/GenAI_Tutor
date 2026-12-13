@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import AdminGradeCard from '../components/admin/AdminGradeCard'
 import LessonContentEditor from '../components/admin/LessonContentEditor'
 import LessonContent from '../components/LessonContent'
-import { api, errorMessage, type AdminExercise, type AdminKnowledgeUnit, type AdminWorkbookQuestion, type CognitiveLevel, type ExerciseQuestionType, type LessonCatalogItem, type WorkbookSourceEdit, type WorkbookSourceRule } from '../lib/api'
+import { api, apiUrl, errorMessage, type AdminExercise, type AdminKnowledgeUnit, type AdminWorkbookQuestion, type CognitiveLevel, type ExerciseQuestionType, type LessonCatalogItem, type WorkbookSourceEdit, type WorkbookSourceRule } from '../lib/api'
 import { REVIEW_LABEL, blankForm, fromExercise, isImageChoice, isWorkbookRow, rawChoices, toExerciseInput, usesItems, usesOptions, validateForm, type QuestionForm } from '../lib/exerciseForm'
 import { uploadLessonImage } from '../lib/upload'
 import { GRADE_OPTIONS, isSupportedGrade } from '../lib/grades'
@@ -27,6 +27,12 @@ const TYPES: Record<ExerciseQuestionType, { label: string; icon: string; color: 
   scenario: { label: 'Tình huống', icon: '🎭', color: 'bg-teal-50 text-teal-700' },
 }
 const LEVELS: Record<CognitiveLevel, string> = { recognition: 'Nhận biết', understanding: 'Thông hiểu', application: 'Vận dụng' }
+/** Số câu mỗi mức một lượt luyện với Tí Bot cần (backend: database_practice.REQUIRED). */
+const PRACTICE_REQUIRED: Record<CognitiveLevel, number> = { recognition: 3, understanding: 3, application: 2 }
+/** Câu Tí Bot dùng được: đã duyệt, có mức độ và có giải thích (backend bỏ qua câu thiếu giải thích). */
+const usableForPractice = (row: AdminExercise) =>
+  row.is_active && row.review_status === 'approved' && row.is_reusable && row.auto_gradable !== false
+  && !!row.cognitive_level && !!row.explanation?.trim()
 
 const input = 'w-full rounded-xl border border-[#D8E5F7] bg-white px-4 py-3 text-base font-medium text-[#193456] outline-none transition focus:border-[#2465DE] focus:ring-2 focus:ring-blue-100'
 const smallInput = 'min-w-0 flex-1 rounded-xl border border-[#D8E5F7] bg-white px-3 py-2.5 text-base text-[#193456] outline-none transition focus:border-[#2465DE] focus:ring-2 focus:ring-blue-100'
@@ -125,13 +131,33 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel, kind = '
   lesson: LessonCatalogItem; initial: AdminExercise | null; units: AdminKnowledgeUnit[]
   onSaved: () => Promise<void>; onCancel: () => void; kind?: 'practice' | 'workbook'
 }) {
-  const start = initial ? (fromExercise(initial) ?? blankForm()) : blankForm()
+  const [start, setStart] = useState<QuestionForm>(() => initial ? (fromExercise(initial) ?? blankForm()) : blankForm())
   const [q, setQ] = useState<QuestionForm>(start)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [uploadingOption, setUploadingOption] = useState<number | null>(null)
+  // Sửa câu luyện tập: tải 3 gợi ý đã lưu để điền sẵn vào form.
+  const [hintsState, setHintsState] = useState<'idle' | 'loading' | 'failed'>(initial && kind === 'practice' ? 'loading' : 'idle')
   const set = <K extends keyof QuestionForm>(key: K, value: QuestionForm[K]) => { setQ((current) => ({ ...current, [key]: value })); setError('') }
   const dirty = JSON.stringify(q) !== JSON.stringify(start)
+
+  useEffect(() => {
+    if (!initial || kind !== 'practice') return
+    let alive = true
+    api.admin.hints(initial.id)
+      .then(({ hints }) => {
+        if (!alive) return
+        if (hints.length === 3) {
+          const saved = hints as QuestionForm['hints']
+          setStart((current) => ({ ...current, hints: saved }))
+          // Chỉ điền khi admin chưa gõ gì vào ô gợi ý.
+          setQ((current) => (current.hints.every((h) => !h) ? { ...current, hints: saved } : current))
+        }
+        setHintsState('idle')
+      })
+      .catch(() => { if (alive) setHintsState('failed') })
+    return () => { alive = false }
+  }, [initial, kind])
   const cancel = () => { if (!dirty || window.confirm('Bỏ các thay đổi chưa lưu?')) onCancel() }
 
   async function uploadOption(index: number, file: File) {
@@ -169,7 +195,8 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel, kind = '
       } else {
         id = (await (kind === 'workbook' ? api.admin.createWorkbookQuestion(body) : api.admin.createExercise(body))).id
       }
-      if (kind === 'practice' && id && q.hints.every((h) => h.trim())) await api.admin.replaceHints(id, q.hints.map((h) => h.trim()) as [string, string, string])
+      const hintsChanged = JSON.stringify(q.hints.map((h) => h.trim())) !== JSON.stringify(start.hints.map((h) => h.trim()))
+      if (kind === 'practice' && id && q.hints.every((h) => h.trim()) && (!initial || hintsChanged)) await api.admin.replaceHints(id, q.hints.map((h) => h.trim()) as [string, string, string])
       await onSaved()
     } catch (cause) {
       setError(errorMessage(cause))
@@ -221,7 +248,7 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel, kind = '
               onChange={(options) => setQ((current) => ({ ...current, options, correct: Math.min(current.correct, options.length - 1) }))}
               placeholder={(i) => `Lựa chọn ${String.fromCharCode(65 + i)}`}
               renderTail={q.type === 'image' ? (i) => <>
-                {isImageChoice(q.options[i] ?? '') && <img src={q.options[i]} alt={`Xem trước lựa chọn ${String.fromCharCode(65 + i)}`} className="h-12 w-12 rounded-lg border border-[#D8E5F7] object-contain" />}
+                {isImageChoice(q.options[i] ?? '') && <img src={apiUrl(q.options[i])} alt={`Xem trước lựa chọn ${String.fromCharCode(65 + i)}`} className="h-12 w-12 rounded-lg border border-[#D8E5F7] object-contain" />}
                 <label className="shrink-0 cursor-pointer rounded-xl border border-[#D8E5F7] px-3 py-2 text-sm font-bold text-[#2465DE] hover:bg-[#F4F8FF]">
                   {uploadingOption === i ? 'Đang tải…' : 'Chọn ảnh'}
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploadingOption !== null || busy} aria-label={`Chọn ảnh cho lựa chọn ${String.fromCharCode(65 + i)}`} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void uploadOption(i, file) }} />
@@ -272,7 +299,8 @@ function QuestionFormModal({ lesson, initial, units, onSaved, onCancel, kind = '
             <textarea rows={4} maxLength={4000} value={q.explanation} onChange={(event) => set('explanation', event.target.value)} placeholder="Vì sao đáp án này đúng?" className={`${input} resize-y`} />
           </Section>
           {kind === 'practice' && <Section title="🪜 Gợi ý 3 cấp (từ nhẹ đến rõ)">
-            {initial && <p className="text-sm text-[#5A7192]">Máy chủ chưa cho đọc lại gợi ý đã lưu. Để trống cả 3 ô = giữ nguyên; nhập đủ 3 ô = thay mới.</p>}
+            {hintsState === 'loading' && <p role="status" className="text-sm text-[#5A7192]">Đang tải gợi ý đã lưu…</p>}
+            {hintsState === 'failed' && <p role="alert" className="text-sm text-amber-700">Không tải được gợi ý đã lưu. Để trống cả 3 ô = giữ nguyên; nhập đủ 3 ô = thay mới.</p>}
             {q.hints.map((hint, index) => (
               <div key={index} className="flex items-center gap-2">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 font-black text-amber-700">{index + 1}</span>
@@ -316,7 +344,7 @@ function QuestionView({ row, index, onEdit, onClose }: { row: AdminExercise; ind
               {form.options.map((option, i) => (
                 <li key={i} className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${i === form.correct ? 'border-emerald-400 bg-emerald-50' : 'border-[#E0EAF8]'}`}>
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${i === form.correct ? 'bg-emerald-500 text-white' : 'bg-[#F1F5FC] text-[#526987]'}`}>{i === form.correct ? '✓' : String.fromCharCode(65 + i)}</span>
-                   {form.type === 'image' && isImageChoice(option) ? <img src={option} alt={`Lựa chọn ${String.fromCharCode(65 + i)}`} className="h-24 w-32 object-contain" /> : <span className="font-bold text-[#193456]">{option}</span>}
+                   {form.type === 'image' && isImageChoice(option) ? <img src={apiUrl(option)} alt={`Lựa chọn ${String.fromCharCode(65 + i)}`} className="h-24 w-32 object-contain" /> : <span className="font-bold text-[#193456]">{option}</span>}
                 </li>
               ))}
             </ul>
@@ -431,10 +459,17 @@ function PracticeQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalog
   const keyword = search.trim().toLocaleLowerCase('vi')
   const visible = rows.filter((row) => (typeFilter === 'all' || row.question_type === typeFilter) && (!keyword || plainText(row.prompt_text).toLocaleLowerCase('vi').includes(keyword)))
   const usedTypes = [...new Set(rows.map((row) => row.question_type))]
+  // Đếm như backend (database_practice.available_scopes): học sinh chỉ luyện được khi đủ 3/3/2 câu dùng được.
+  const usable = active.filter(usableForPractice)
+  const readiness = (Object.keys(PRACTICE_REQUIRED) as CognitiveLevel[]).map((level) => ({
+    level, have: usable.filter((row) => row.cognitive_level === level).length, need: PRACTICE_REQUIRED[level],
+  }))
+  const practiceOpen = readiness.every((item) => item.have >= item.need)
+  const missing = readiness.filter((item) => item.have < item.need).map((item) => `${item.need - item.have} câu ${LEVELS[item.level]}`)
   const stats = [
     { label: 'Câu hỏi', value: active.length, icon: '❓' },
     { label: 'Đã duyệt', value: active.filter((row) => row.review_status === 'approved').length, icon: '✅' },
-    { label: 'Luyện được với Tí Bot', value: active.filter((row) => row.review_status === 'approved' && row.is_reusable).length, icon: '🤖' },
+    { label: 'Học sinh luyện với Tí Bot', value: practiceOpen ? 'Đã mở' : 'Chưa mở', icon: '🤖' },
   ]
 
   return (
@@ -450,6 +485,27 @@ function PracticeQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalog
           </div>
         ))}
       </div>
+
+      <section aria-label="Điều kiện luyện với Tí Bot" className={`mb-6 rounded-3xl border p-5 shadow-sm ${practiceOpen ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}>
+        <p className={`font-bold ${practiceOpen ? 'text-emerald-800' : 'text-amber-900'}`}>
+          {practiceOpen
+            ? '✅ Đủ câu hỏi: học sinh đã luyện được bài này với Tí Bot.'
+            : `🔒 Học sinh chưa luyện được bài này với Tí Bot. Cần thêm ${missing.join(', ')} đã duyệt.`}
+        </p>
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {readiness.map((item) => (
+            <li key={item.level} className="rounded-2xl bg-white p-3">
+              <div className="flex items-center justify-between text-sm font-bold text-[#193456]">
+                <span>{LEVELS[item.level]}</span>
+                <span className={item.have >= item.need ? 'text-emerald-700' : 'text-amber-700'}>{item.have}/{item.need}</span>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EEF2F8]" aria-hidden="true">
+                <div className={`h-full rounded-full ${item.have >= item.need ? 'bg-emerald-500' : 'bg-amber-400'}`} style={{ width: `${Math.min(100, (item.have / item.need) * 100)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="rounded-3xl border border-[#D8E5F7] bg-white p-5 shadow-sm sm:p-7">
         <div className="mb-6 flex min-w-0 flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -485,6 +541,9 @@ function PracticeQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalog
                       <span className={`rounded-full px-2.5 py-1 ${type.color}`}>{type.icon} {type.label}</span>
                       {row.cognitive_level && <span className="rounded-full bg-[#F1F5FC] px-2.5 py-1 text-[#526987]">{LEVELS[row.cognitive_level]}</span>}
                       <span className={`rounded-full px-2.5 py-1 ${review.color}`}>{review.label}</span>
+                      {row.review_status === 'approved' && !usableForPractice(row) && (
+                        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">⚠️ Tí Bot chưa dùng được: {row.explanation?.trim() ? 'hãy Sửa rồi Duyệt lại' : 'thiếu giải thích'}</span>
+                      )}
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
@@ -502,7 +561,7 @@ function PracticeQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalog
             })}
           </ul>
         )}
-        <p className="mt-5 text-sm font-semibold text-[#91A2BA]">💡 Tí Bot chỉ dùng câu <b>Đã duyệt</b> cho phần luyện tập; mỗi bài cần ít nhất 3 câu Nhận biết, 3 Thông hiểu, 2 Vận dụng.</p>
+        <p className="mt-5 text-sm font-semibold text-[#91A2BA]">💡 Tí Bot chỉ dùng câu <b>Đã duyệt</b> có giải thích. Mỗi lượt luyện gồm 3 câu Nhận biết, 3 Thông hiểu, 2 Vận dụng, nên bài phải có đủ số câu này thì học sinh mới bấm <b>Bắt đầu luyện tập</b> được.</p>
       </section>
 
       {dialog?.kind === 'form' && <QuestionFormModal lesson={lesson} initial={dialog.row} units={units} onCancel={() => setDialog(null)} onSaved={async () => { await reload(); setDialog(null) }} />}
