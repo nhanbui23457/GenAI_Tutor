@@ -97,6 +97,32 @@ def _render(blob: bytes, region: tuple):
 
 
 def source_image(asset):
+    try:
+        return _source_image(asset)
+    except APIError as error:
+        # Without the PDF on this computer, use the crop pre-rendered into the database.
+        from app.services.source_images import MISSING_SOURCE, get, region_key
+        stored = (get(region_key(asset['pdf_source']['sha256'], asset['region']))
+                  if error.code in MISSING_SOURCE else None)
+        if stored is None:
+            raise
+        return stored
+
+
+def source_pdf(source: dict) -> bytes:
+    """Verified bytes of one VBT PDF from the local source folder."""
+    root = Path(get_settings().curriculum_source_dir or ROOT / 'tài liệu gốc sgk, vbt').resolve()
+    path = (root / source['path']).resolve()
+    if not path.is_relative_to(root) or not path.suffix.lower() == '.pdf':
+        raise APIError(404, 'workbook_image_missing', 'Không tìm thấy hình của câu hỏi.')
+    try:
+        stat = path.stat()
+        return _verified(str(path), stat.st_mtime_ns, stat.st_size, source['sha256'])
+    except OSError as exc:
+        raise APIError(503, 'workbook_source_unavailable', 'Chưa đọc được tài liệu bài tập gốc.') from exc
+
+
+def _source_image(asset):
     source = asset['pdf_source']
     root = Path(get_settings().curriculum_source_dir or ROOT / 'tài liệu gốc sgk, vbt').resolve()
     path = (root / source['path']).resolve()

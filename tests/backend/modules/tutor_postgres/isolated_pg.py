@@ -55,7 +55,7 @@ def postgres(*, bootstrap=True):
                       '009_week8_lesson_rag_bindings.sql', '010_week8_admin_content.sql',
                       '011_week8_private_data_api.sql', '012_week8_password_token_revocation.sql',
                       '013_week8_workbook_knowledge_map.sql',
-                      '015_lesson_images.sql']
+                      '015_lesson_images.sql', '016_source_images.sql']
         if bootstrap:
             for filename in migrations:
                 sql((ROOT / 'backend/db/migrations' / filename).read_text(encoding='utf-8'))
