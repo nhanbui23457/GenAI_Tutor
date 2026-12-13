@@ -340,6 +340,13 @@ def test_all_models_rate_limited_reports_quota():
     assert len(client.calls) == 3
 
 
+def test_sdk_returning_none_is_unavailable_fallback():
+    client = ModelClient({})
+    client.result = None
+    assert generate(fallback_provider(client), context()).reason == 'provider_unavailable'
+    assert len(client.calls) == 1
+
+
 @pytest.mark.parametrize('code,reason', [(400, 'provider_unavailable'), (403, 'provider_unavailable')])
 def test_request_or_key_errors_do_not_try_other_models(code, reason):
     client = ModelClient({TEST_MODEL: code})

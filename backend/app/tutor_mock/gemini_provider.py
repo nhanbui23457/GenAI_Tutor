@@ -138,6 +138,8 @@ class GeminiProvider:
         contents = json.dumps(payload, ensure_ascii=False)
         started = now = monotonic()
         response = model = None
+        # Defined even if no attempt reaches an except block (e.g. the SDK returns None).
+        reason = 'provider_unavailable'
         for model in self._models:
             remaining = budget - (now - started)
             if model != self._models[0] and remaining < MIN_ATTEMPT_SECONDS:
