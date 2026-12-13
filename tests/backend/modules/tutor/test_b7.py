@@ -140,7 +140,7 @@ def test_success_keeps_interface_and_shared_output_validation():
     assert factory.client.closed and len(factory.calls) == len(factory.client.calls) == 1
     options = factory.calls[0]['http_options']
     assert factory.calls[0]['vertexai'] is False
-    assert options.timeout == 15000 and options.retry_options.attempts == 1
+    assert options.timeout == 60000 and options.retry_options.attempts == 1
     config = factory.client.calls[0]['config']
     assert config.response_mime_type == 'application/json'
     assert config.automatic_function_calling.disable
@@ -248,10 +248,127 @@ def test_prompt_block_and_empty_response_are_fallbacks():
 
 
 def test_provider_wall_time_over_budget_discards_response(monkeypatch):
-    times = iter([10.0, 26.0])
+    times = iter([10.0, 71.0])
     monkeypatch.setattr(module, 'monotonic', lambda: next(times))
     factory = Factory()
     assert generate(create_provider(settings(), client_factory=factory), context()).reason == 'provider_timeout'
+
+
+def test_free_chat_response_after_fifteen_seconds_is_preserved(monkeypatch):
+    times = iter([10.0, 30.0])
+    monkeypatch.setattr(module, 'monotonic', lambda: next(times))
+    result = generate(create_provider(settings(), client_factory=Factory()), context())
+    assert result.generator == 'gemini' and result.reason is None
+
+
+def test_lesson_keeps_its_existing_fifteen_second_budget(monkeypatch):
+    from uuid import uuid4
+    times = iter([10.0, 26.0])
+    monkeypatch.setattr(module, 'monotonic', lambda: next(times))
+    factory = Factory()
+    provider = create_provider(settings(), client_factory=factory, curriculum_modes=True)
+    supplied = ProviderInput(mode='lesson', action='observe',
+        scope=Scope(grade_level=3, lesson_id=uuid4()),
+        knowledge=[Evidence(chunk_id='k1', text='Fixture knowledge')])
+    assert generate(provider, supplied).reason == 'provider_timeout'
+    assert factory.calls[0]['http_options'].timeout == 15000
+
+
+@pytest.mark.parametrize('elapsed,reply_mode', [(20, 'gemini'), (61, 'fallback')])
+def test_slow_freechat_event_keeps_lease_and_replays_without_regeneration(asgi_client, elapsed, reply_mode):
+    factory = Factory()
+    app = create_mock_app(builder([hit()]), provider_settings=settings(), gemini_client_factory=factory)
+    app.dependency_overrides[mock_owner] = lambda: OWNER
+    original = factory.client.generate_content
+
+    def slow_response(**kwargs):
+        app.state.tutor_mock.clock.advance(elapsed)
+        return original(**kwargs)
+
+    factory.client.generate_content = slow_response
+    with asgi_client(app) as client:
+        sid = client.post(PREFIX, json=session_body()).json()['session_id']
+        body = chat_body()
+        result = client.post(f'{PREFIX}/{sid}/events', json=body)
+        assert result.status_code == 200
+        data = result.json()
+        assert data['reply_mode'] == reply_mode
+        replay = client.post(f'{PREFIX}/{sid}/events', json=body)
+        assert replay.json()['messages'] == data['messages']
+        assert replay.json()['event']['replayed']
+        assert len(factory.client.calls) == 1
+
+
+@pytest.mark.parametrize('code,reason', [(429, 'provider_quota'), (503, 'provider_unavailable')])
+def test_freechat_gemini_errors_have_specific_feedback(code, reason):
+    factory = Factory(ClientDouble(error=errors.APIError(code, {'error': {'message': TEST_KEY}})))
+    result = generate(create_provider(settings(), client_factory=factory), context())
+    assert result.reason == reason
+    assert 'Backend' not in result.output.text_display
+    assert TEST_KEY not in result.output.text_display
+
+
+class ModelClient(ClientDouble):
+    """Fails with the given API error codes per model name; any other model answers."""
+    def __init__(self, failures):
+        super().__init__()
+        self.failures = failures
+
+    def generate_content(self, **kwargs):
+        self.calls.append(kwargs)
+        code = self.failures.get(kwargs['model'])
+        if code:
+            raise errors.APIError(code, {'error': {'message': 'fixture'}})
+        return self.result
+
+
+def fallback_provider(client, models=('fallback-a', 'fallback-b')):
+    return create_provider(settings(gemini_fallback_models=models), client_factory=Factory(client))
+
+
+@pytest.mark.parametrize('code', [429, 503, 404])
+def test_rate_limited_model_falls_back_to_next_model(code):
+    client = ModelClient({TEST_MODEL: code})
+    result = generate(fallback_provider(client), context())
+    assert result.generator == 'gemini' and result.reason is None
+    assert [call['model'] for call in client.calls] == [TEST_MODEL, 'fallback-a']
+
+
+def test_all_models_rate_limited_reports_quota():
+    client = ModelClient({TEST_MODEL: 429, 'fallback-a': 429, 'fallback-b': 429})
+    assert generate(fallback_provider(client), context()).reason == 'provider_quota'
+    assert len(client.calls) == 3
+
+
+@pytest.mark.parametrize('code,reason', [(400, 'provider_unavailable'), (403, 'provider_unavailable')])
+def test_request_or_key_errors_do_not_try_other_models(code, reason):
+    client = ModelClient({TEST_MODEL: code})
+    assert generate(fallback_provider(client), context()).reason == reason
+    assert len(client.calls) == 1
+
+
+def test_fallback_stops_when_budget_is_nearly_spent(monkeypatch):
+    times = iter([0.0, 58.0])
+    monkeypatch.setattr(module, 'monotonic', lambda: next(times))
+    client = ModelClient({TEST_MODEL: 429})
+    assert generate(fallback_provider(client), context()).reason == 'provider_quota'
+    assert len(client.calls) == 1
+
+
+def test_fallback_gets_only_the_remaining_budget(monkeypatch):
+    times = iter([0.0, 20.0, 25.0])
+    monkeypatch.setattr(module, 'monotonic', lambda: next(times))
+    factory = Factory(ModelClient({TEST_MODEL: 429}))
+    provider = create_provider(settings(gemini_fallback_models=('fallback-a',)), client_factory=factory)
+    assert generate(provider, context()).reason is None
+    assert [call['http_options'].timeout for call in factory.calls] == [60000, 40000]
+
+
+def test_fallback_models_setting_is_parsed(monkeypatch):
+    monkeypatch.setenv('GEMINI_FALLBACK_MODELS', ' a , b,,a ')
+    assert get_settings().gemini_fallback_models == ('a', 'b', 'a')
+    provider = GeminiProvider(api_key=TEST_KEY, model='a', fallback_models=('a', 'b', 'a'))
+    assert provider._models == ['a', 'b']
 
 
 @pytest.mark.parametrize('status', [200, 429])
