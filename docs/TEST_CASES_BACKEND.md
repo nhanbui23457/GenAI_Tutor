@@ -179,6 +179,9 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-07 | Sửa bản ghi không tồn tại | — | `PATCH /admin/lessons/{uuid}` | — | 404 | API | P3 | ✅ |
 | BE-AD-08 | Câu luyện tập mới là nháp | Có bài | `POST /admin/exercises` | Trắc nghiệm, đáp án B | 201, `review_status=draft`, có trong danh sách | API | P1 | ✅ |
 | BE-AD-09 | Duyệt câu hỏi | Câu nháp có kiến thức | Duyệt khi chưa có gợi ý; gửi 2 gợi ý; gửi 3 gợi ý rồi duyệt | — | Bị từ chối; 422; được duyệt | API | P1 | ✅ |
+| BE-AD-09b | Duyệt câu thiếu giải thích | Câu nháp có kiến thức và 3 gợi ý, giải thích trống | Duyệt | — | 422 `exercise_explanation_missing` (Tí Bot không dùng được câu thiếu giải thích) | API | P1 | ✅ |
+| BE-AD-09c | Đọc gợi ý đã lưu | Câu có 3 gợi ý | `GET /admin/exercises/:id/hints` | — | Trả 3 gợi ý đúng thứ tự; học sinh 403; câu không tồn tại 404 | API | P1 | ✅ |
+| BE-AD-09d | Vở bài tập của bài admin tự thêm | Bài không có trong sách gốc, chưa có câu | `GET /workbook/lessons/...` | — | 200, danh sách rỗng (không báo "Không tìm thấy bài học"); `workbook_question_count = 0` | API | P1 | ✅ |
 | BE-AD-10 | Sửa câu đã duyệt | Câu đã duyệt | Sửa đề | — | Trở về `draft` | API | P1 | ✅ |
 | BE-AD-11 | Xóa câu luyện tập | Có câu | `DELETE` | — | 204, câu không còn hoạt động | API | P2 | ✅ |
 | BE-AD-12 | Câu hỏi sai loại | — | `question_type` không tồn tại | — | 422 | API | P3 | ✅ |

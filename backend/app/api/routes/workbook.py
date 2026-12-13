@@ -5,12 +5,23 @@ from fastapi import APIRouter, Response
 
 from app.api.dependencies import CurrentStudent
 from app.core.errors import APIError
+from app.services.lesson_service import list_lessons
 from app.services.textbook_catalog import textbook
 from app.services.workbook_catalog import workbook_catalog_with_manual
 from app.services.workbook_service import (WorkbookEvent, WorkbookLessonSubmit, apply_event,
                                            apply_lesson_submit, lesson_workbook, learning_progress)
 
 router = APIRouter(prefix='/api/v1/workbook', tags=['workbook'])
+
+
+def _require_lesson(grade: int, series: str, code: str) -> None:
+    # Bài trong sách gốc hoặc bài admin tự thêm (đang hiện) đều mở được; bài chưa có câu thì trả danh sách rỗng.
+    book = textbook(grade, series)
+    if book and code in {item['lesson_code'] for item in book['lessons']}:
+        return
+    if any(row['code'] == code for row in list_lessons(grade, series)):
+        return
+    raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
 
 
 @router.get('/progress')
@@ -20,18 +31,14 @@ def progress(student: CurrentStudent):
 
 @router.get('/lessons/{grade}/{series}/{code}')
 def lesson(grade: int, series: Literal['CD', 'CTST', 'KNTT'], code: str, student: CurrentStudent):
-    book = textbook(grade, series)
-    if not book or code not in {l['lesson_code'] for l in book['lessons']}:
-        raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
+    _require_lesson(grade, series, code)
     return lesson_workbook(student['id'], grade, series, code)
 
 
 @router.post('/lessons/{grade}/{series}/{code}/submit')
 def submit_lesson(grade: int, series: Literal['CD', 'CTST', 'KNTT'], code: str,
                   body: WorkbookLessonSubmit, student: CurrentStudent):
-    book = textbook(grade, series)
-    if not book or code not in {lesson['lesson_code'] for lesson in book['lessons']}:
-        raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
+    _require_lesson(grade, series, code)
     return apply_lesson_submit(student['id'], grade, series, code, body)
 
 

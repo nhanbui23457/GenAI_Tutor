@@ -44,12 +44,39 @@ def source_bytes(book: dict) -> bytes:
         raise APIError(503, 'textbook_source_unavailable', 'Chưa đọc được tệp SGK của bài học.') from exc
 
 
+def book_page_indexes(book: dict) -> list[int]:
+    """Zero-based PDF page indexes of every lesson page in the catalog."""
+    return sorted({number + book['pdf_page_offset'] - 1 for lesson in book['lessons']
+                   for number in range(lesson['page_start'], lesson['page_end'] + 1)})
+
+
 def source_available(book: dict) -> bool:
     try:
         source_bytes(book)
         return True
     except APIError:
-        return False
+        pass
+    # Without the PDF, pages pre-rendered into the database still serve every lesson.
+    from app.services.source_images import page_key, stored_keys
+    keys = [page_key(book['sha256'], index) for index in book_page_indexes(book)]
+    return len(stored_keys(keys)) == len(keys)
+
+
+def _stored_page(book: dict, index: int, error: APIError) -> bytes:
+    """Pre-rendered page when only the PDF itself is missing; otherwise re-raise."""
+    from app.services.source_images import MISSING_SOURCE, get, page_key
+    stored = get(page_key(book['sha256'], index)) if error.code in MISSING_SOURCE else None
+    if stored is None:
+        raise error
+    return stored
+
+
+def _document_from_pages(title: str, pages: list[bytes]) -> bytes:
+    from PIL import Image
+    images = [Image.open(BytesIO(page)).convert('RGB') for page in pages]
+    output = BytesIO()
+    images[0].save(output, format='PDF', save_all=True, append_images=images[1:], title=title)
+    return output.getvalue()
 
 
 def lesson_document(grade: int, series: str, code: str) -> bytes:
@@ -58,9 +85,14 @@ def lesson_document(grade: int, series: str, code: str) -> bytes:
     if lesson is None:
         raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
     from pypdf import PdfReader, PdfWriter
-    reader = PdfReader(BytesIO(source_bytes(book)))
     first = lesson['page_start'] + book['pdf_page_offset'] - 1
     last = lesson['page_end'] + book['pdf_page_offset']
+    try:
+        blob = source_bytes(book)
+    except APIError as error:
+        return _document_from_pages(lesson['title'], [_stored_page(book, index, error)
+                                                      for index in range(first, last)])
+    reader = PdfReader(BytesIO(blob))
     if not 0 <= first < last <= len(reader.pages):
         raise APIError(503, 'textbook_pages_invalid', 'Trang SGK chưa khớp mục lục của bài học.')
     writer = PdfWriter()
@@ -91,4 +123,9 @@ def lesson_page(grade: int, series: str, code: str, number: int) -> bytes:
     lesson = next((item for item in book['lessons'] if item['lesson_code'] == code), None) if book else None
     if lesson is None or not lesson['page_start'] <= number <= lesson['page_end']:
         raise APIError(404, 'lesson_page_not_found', 'Không tìm thấy trang trong bài học.')
-    return _page_image(source_bytes(book), number + book['pdf_page_offset'] - 1)
+    index = number + book['pdf_page_offset'] - 1
+    try:
+        blob = source_bytes(book)
+    except APIError as error:
+        return _stored_page(book, index, error)
+    return _page_image(blob, index)

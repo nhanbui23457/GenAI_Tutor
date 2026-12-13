@@ -95,6 +95,7 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-ST-02 | Bài chưa có nội dung | curriculum không có content_md | Mở bài → Em sẵn sàng làm bài | — | "Nội dung bài học chưa được cập nhật"; vẫn sang được trang luyện tập | E2E | P2 | ✅ |
 | E2E-ST-03 | Hỏi gia sư trong bài | — | Tìm hiểu thêm với gia sư → gửi câu hỏi → Ẩn khung | "Chuột dùng để làm gì?" | Lời chào theo tên bài; có trả lời; set_context lớp 3 + bộ CD; ẩn được khung | E2E | P1 | ✅ |
 | E2E-ST-04 | Vở bài tập trống | Bài A1-B2 chưa có câu | Mở vở bài tập | — | "Bài này chưa có câu hỏi vở bài tập trên web" | E2E | P3 | ✅ |
+| E2E-ST-04b | Khóa vở bài tập | Bài A1-B2 chưa có câu | Mở trang luyện tập | — | Thẻ "Luyện vở bài tập" bị khóa, báo bài chưa có câu, không có link | E2E | P2 | ✅ |
 | E2E-ST-05 | Vở bài tập: làm đúng | 6 câu đủ dạng (chọn 1, chọn nhiều, sắp xếp, nối, điền, tự luận) | Luyện tập → Luyện vở bài tập → trả lời đủ → Nộp bài → Xem lời giải câu 1 | Điền "  Bàn Phím " | Nộp bài khóa tới khi đủ 6/6; "Đúng 5"; câu tự luận "không tự chấm"; lời giải hiện; đã nộp thì không sửa được; gửi đúng thứ tự sắp xếp và cặp nối | E2E | P1 | ✅ |
 | E2E-ST-06 | Vở bài tập: làm sai + F5 | — | Câu 1 chọn sai → Nộp → tải lại trang | — | "Đúng 4"; câu 1 "Chưa đúng"; F5 vẫn "Đã nộp bài", giữ đáp án đã chọn | E2E | P1 | ✅ |
 | E2E-ST-07 | Vở bài tập: lỗi 500 | submit trả 500 | Nộp → Kiểm tra lại bài đã gửi | — | Báo lỗi; bài làm còn nguyên; Nộp bài bị khóa; kiểm tra lại thì nộp xong | E2E | P1 | ✅ |
@@ -210,7 +211,7 @@ E2E-AD-06 (admin bị hạ quyền) nằm ở mục 3. Phân quyền.
 |---|---|---|---|---|---|---|---|---|
 | E2E-AD-05 | Câu hỏi | — | Mở /admin/questions | — | Hiện "Quản lý câu hỏi", không lỗi JS | E2E | P3 | ✅ |
 | E2E-AQ-01 | Điều hướng câu hỏi | Admin | Lớp 3 → Máy tính và em → Bài 1 | — | Hiện 2 loại: luyện tập / Vở bài tập; URL có lesson | E2E | P2 | ✅ |
-| E2E-AQ-02 | Danh sách luyện tập | 2 câu (nháp, đã duyệt) | Mở Câu hỏi luyện tập | — | Nhãn Bản nháp / Đã duyệt; Câu hỏi = 2, Đã duyệt = 1, Luyện được với Tí Bot = 1 | E2E | P2 | ✅ |
+| E2E-AQ-02 | Danh sách luyện tập | 2 câu (nháp, đã duyệt) | Mở Câu hỏi luyện tập | — | Nhãn Bản nháp / Đã duyệt; Câu hỏi = 2, Đã duyệt = 1, Học sinh luyện với Tí Bot = Chưa mở; tiến độ Thông hiểu 1/3, báo cần thêm câu từng mức | E2E | P2 | ✅ |
 | E2E-AQ-03 | Thêm trắc nghiệm + duyệt | — | Mức độ, kiến thức, đề, 3 lựa chọn, đáp án B, giải thích, 3 gợi ý → Lưu → Duyệt | — | POST đúng options/answer_key; PUT 3 gợi ý; Bản nháp → Đã duyệt; "Luyện được" tăng lên 2 | E2E | P1 | ✅ |
 | E2E-AQ-04 | Dạng Đúng / Sai | — | Chọn ❌ Sai → Lưu | — | answer_key boolean false | E2E | P1 | ✅ |
 | E2E-AQ-05 | Dạng Điền đáp án | — | Nhập đáp án | Bàn phím | answer_key short_text | E2E | P1 | ✅ |
@@ -222,6 +223,7 @@ E2E-AD-06 (admin bị hạ quyền) nằm ở mục 3. Phân quyền.
 | E2E-AQ-11 | Kiểm tra form câu hỏi | — | Lưu khi thiếu đề / 1 lựa chọn / 1 gợi ý | — | Báo đúng 3 lỗi; không gửi request | E2E | P1 | ✅ |
 | E2E-AQ-12 | Duyệt câu thiếu gợi ý | Câu nháp chưa có gợi ý | Bấm Duyệt | — | Báo "Câu hỏi cần đủ ba gợi ý."; vẫn Bản nháp | E2E | P1 | ✅ |
 | E2E-AQ-13 | Sửa câu đã duyệt | — | Sửa → đổi đề → Lưu | — | Không đổi được dạng câu; đáp án cũ được nạp; về Bản nháp; PATCH không có question_type | E2E | P1 | ✅ |
+| E2E-AQ-13b | Sửa câu: gợi ý đã lưu | Câu có 3 gợi ý g1, g2, g3 | Sửa → đổi đề → Lưu | — | 3 ô gợi ý điền sẵn g1, g2, g3; không đổi gợi ý thì không gọi PUT /hints | E2E | P1 | ✅ |
 | E2E-AQ-14 | Xem câu | — | Bấm Xem | — | Đánh dấu đáp án đúng; có giải thích | E2E | P3 | ✅ |
 | E2E-AQ-15 | Lọc / tìm câu | — | Lọc Đúng / Sai; tìm "gõ chữ" | — | Lọc đúng | E2E | P3 | ✅ |
 | E2E-AQ-16 | Xóa câu | — | Xóa → Hủy, rồi Xóa → Đồng ý | — | Hủy không gửi; đồng ý thì câu biến mất, số câu còn 1 | E2E | P1 | ✅ |

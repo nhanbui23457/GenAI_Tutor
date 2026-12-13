@@ -149,6 +149,15 @@ def fallback(context: ProviderInput, reason: str) -> Generation:
             'provider_not_configured': 'Gia sư AI chưa được cấu hình. Em thử lại sau nhé.',
             'provider_timeout': 'Gia sư AI trả lời quá lâu. Em thử lại nhé.',
             'provider_invalid_output': 'Gia sư AI chưa tạo được câu trả lời hợp lệ. Em thử lại nhé.',
+            'provider_quota': 'Gia sư AI đang đạt giới hạn lượt hỏi. Em chờ một lúc rồi thử lại nhé.',
+            'provider_unavailable': 'Chưa kết nối được với dịch vụ gia sư AI. Em thử lại sau nhé.',
+            'provider_sdk_unavailable': 'Dịch vụ gia sư AI chưa được cài đặt đầy đủ. Em báo thầy cô kiểm tra giúp nhé.',
+            'provider_blocked': 'Gia sư AI chưa thể trả lời câu này. Em thử diễn đạt lại câu hỏi nhé.',
+            # Lý do phát sinh ở bước dựng ngữ cảnh/RAG (trước khi gọi mô hình). Trước đây các
+            # lý do này rơi về câu chung "Kết quả đã được Backend xử lý", gây khó hiểu trong chat tự do.
+            'insufficient_context': 'Gia sư AI chưa tìm thấy nội dung sách phù hợp để trả lời câu này. Em chọn lớp, bộ sách hoặc hỏi cụ thể hơn nhé.',
+            'embedding_unavailable': 'Gia sư AI chưa tra cứu được tài liệu lúc này. Em thử lại sau nhé.',
+            'retrieval_unavailable': 'Gia sư AI chưa tra cứu được tài liệu lúc này. Em thử lại sau nhé.',
         }.get(reason, text)
     if context.solution_display:
         text = context.solution_display.answer_text + '\n' + context.solution_display.explanation
@@ -180,3 +189,4 @@ def generate(provider: Provider, context: ProviderInput, forbidden_fragments: tu
     except (ValidationError, ValueError, TypeError):
         logger.warning('provider_fallback code=provider_invalid_output')
         return fallback(context, 'provider_invalid_output')
+

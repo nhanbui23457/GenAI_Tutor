@@ -35,6 +35,9 @@ class Settings:
     freellm_model: str = field(default_factory=lambda: os.getenv("FREELLM_MODEL", "").strip())
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip(), repr=False)
     gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "").strip())
+    # Models tried in order when GEMINI_MODEL is rate-limited or unavailable (free-tier quota is per model).
+    gemini_fallback_models: tuple[str, ...] = field(default_factory=lambda: tuple(
+        name.strip() for name in os.getenv("GEMINI_FALLBACK_MODELS", "").split(",") if name.strip()))
     embedding_model: str = field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "").strip())
     embedding_dimensions: int = field(default_factory=lambda: int(os.getenv("EMBEDDING_DIMENSIONS", "0")))
     embedding_version: str = field(default_factory=lambda: os.getenv("EMBEDDING_VERSION", "").strip())

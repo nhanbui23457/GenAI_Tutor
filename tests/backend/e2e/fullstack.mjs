@@ -152,7 +152,8 @@ await check('E2E-BE-06', 'Hỏi Tí Bot → câu hỏi và câu trả lời hi�
   // Provider "fake": backend trả câu dự phòng, không gọi LLM thật.
   // Chờ đúng bong bóng trả lời của backend (provider "fake" trả câu dự phòng) rồi mới tải lại,
   // để chắc request "chat" đã xong.
-  await log.getByText('Chưa thể tạo phản hồi lúc này', { exact: false }).first().waitFor()
+  // Câu dự phòng nói rõ lý do (vd. "Gia sư AI chưa tìm thấy nội dung sách…"); câu chung cũ vẫn được chấp nhận.
+  await log.getByText(/Gia sư AI chưa|Chưa thể tạo phản hồi lúc này/).first().waitFor()
   await page.waitForResponse((r) => r.url().endsWith('/api/v1/week6/sessions') && r.request().method() === 'GET')
     .catch(() => {})
   await page.reload({ waitUntil: 'domcontentloaded' })
