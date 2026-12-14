@@ -11,14 +11,14 @@ Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#
 | Nhóm | Số case | ✅ | ❌ | ⛔ |
 |---|---|---|---|---|
 | Xác thực, hệ thống, hồ sơ (BE-AU, BE-HL, BE-PF) | 22 | 22 | 0 | 0 |
-| Bài học, giáo trình (BE-LS) | 11 | 11 | 0 | 0 |
+| Bài học, giáo trình (BE-LS, BE-CT) | 13 | 13 | 0 | 0 |
 | Lịch sử trò chuyện (BE-SS) | 11 | 11 | 0 | 0 |
 | Vở bài tập, điểm yếu (BE-WB) | 16 | 16 | 0 | 0 |
-| Gia sư Tí Bot (BE-TB) | 17 | 17 | 0 | 0 |
+| Gia sư Tí Bot (BE-TB) | 20 | 20 | 0 | 0 |
 | Truy xuất kiến thức (BE-RT) | 3 | 3 | 0 | 0 |
-| Quản trị (BE-AD) | 24 | 24 | 0 | 0 |
+| Quản trị (BE-AD) | 27 | 27 | 0 | 0 |
 | E2E thật FE ↔ BE ↔ DB (E2E-BE) | 12 | 12 | 0 | 0 |
-| **Tổng** | **116** | **116** | **0** | **0** |
+| **Tổng** | **124** | **124** | **0** | **0** |
 
 Lệnh: `cd tests/backend; python -m pytest` → `126 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
 
@@ -92,6 +92,8 @@ Luyện tập với Tí Bot đã được test trọn luồng khi DB có câu đ
 | BE-LS-09 | Đủ bài và đúng nội dung đã duyệt từng bộ sách | DB có đủ bài 5 bộ sách | `GET /curriculum` và chi tiết từng bài | Lớp 3 CD/CTST/KNTT, lớp 4 CD, lớp 5 CD | Đúng 33/16/16/33/33 bài, bài nào cũng có nội dung, nội dung khớp hash đã duyệt, chỉ có lý thuyết/tóm tắt | API | P1 | ✅ (5 bộ) |
 | BE-LS-11 | PDF và trang SGK gốc | — | `GET …/document`, `…/pages/{n}` | A1-B1 | Có PDF gốc: trả PDF và ảnh JPEG. Không có (máy test): 503 `textbook_source_unavailable`, không lộ đường dẫn. Trang ngoài bài hoặc bài sai: 404 | API | P2 | ✅ |
 | BE-LS-10 | Bộ sách chưa hỗ trợ | — | `GET /curriculum` | Lớp 4 CTST/KNTT, lớp 5 KNTT/CTST | Danh sách rỗng, chi tiết 404 | API | P3 | ✅ (4 bộ) |
+| BE-CT-01 | Chia chủ đề lớp 3 CTST, KNTT (migration 017) | 32 bài nằm trong chủ đề mã rỗng "Danh sách bài học" (như Supabase trước khi sửa) | Chạy 017 hai lần (trong transaction, hoàn tác sau test) | — | CTST: A–F, KNTT: 1–6, đúng bài từng chủ đề, có tên chủ đề; chủ đề mã rỗng bị ẩn; chạy lại không đổi | API | P1 | ✅ |
+| BE-CT-02 | Danh mục học sinh theo chủ đề | Đủ 5 bộ sách | `GET /lessons?grade_level=3&series_code=CTST` (và KNTT) | — | CTST có 6 chủ đề A–F, KNTT có 6 chủ đề 1–6; không còn "Danh sách bài học" | API | P1 | ✅ |
 
 ## 3. Lịch sử trò chuyện (`/learning-sessions`)
 
@@ -154,6 +156,9 @@ Provider `fake`: không kiểm tra nội dung câu trả lời, chỉ kiểm tra
 | BE-TB-14 | Danh sách phiên | — | `GET /week6/sessions` | — | Em A thấy phiên của mình, em B không thấy | API | P2 | ✅ |
 | BE-TB-16 | Luyện tập trọn bài | Admin tạo và duyệt 8 câu (3/3/2) qua API | `practice_start`; câu 1: sai → xin gợi ý → `retry_answer` → đúng; 7 câu còn lại đúng ngay; `next` | Đáp án B | 201; đề không lộ đáp án; sai thì tự mở gợi ý 1, xin thêm thì gợi ý 2; hoàn thành với 8 đúng, 7 đúng lần đầu, 9 lần trả lời; DB có 8 câu của phiên | API | P1 | ✅ |
 | BE-TB-17 | Thiếu câu đã duyệt | Chỉ duyệt 7 câu (thiếu 1 câu vận dụng) | Tạo phiên `practice` | — | 503 `practice_content_not_approved` | API | P2 | ✅ |
+| BE-TB-18 | Chấm ngay trên trang, không gọi AI | 8 câu đã duyệt (đáp án B, 3 gợi ý) | `practice_start` → sai → `retry_answer` → đúng | A rồi B | `instant_check.answer_digests` = SHA-256 của `"<mã câu>|[\"single_choice\",\"B\"]"`, không có đáp án thô/lời giải trong state; gửi sẵn đủ 3 gợi ý nguyên văn admin nhập (kể cả gợi ý có nhắc đáp án); xin gợi ý tới mức 3 thì tin nhắn Tí Bot đúng nguyên văn; `questions` đổi `not_started` → `in_progress` → `correct`; mọi tin nhắn Tí Bot có `generator = backend` | API | P1 | ✅ |
+| BE-TB-19 | Chuyển câu và nộp bài sớm | Như trên | `go_to` câu 3 → nộp sai → `go_to` câu 1 → đúng → `go_to` câu 8 đúng → `finish_practice` | — | Chuyển được khi chưa xong; câu 3 giữ lần sai; nộp cho câu không đang mở → 409 `assignment_not_current`; `go_to` câu đang mở → 409, mã lạ → 404; câu 8 đúng nhưng còn câu chưa xong thì phiên vẫn `active`; `finish_practice` → `completed`, 2 câu đúng / 3 lượt, không còn thao tác; DB `learning_sessions.status = completed` | API | P1 | ✅ |
+| BE-TB-20 | Admin gỡ duyệt câu đang có trong phiên | 1 phiên đã nộp, 1 phiên đang làm | Admin `PATCH review_status=rejected` câu 1 của phiên đang làm → mở lại 2 phiên → tạo phiên mới | — | Phiên đã nộp vẫn xem lại được (200, `completed`); phiên đang làm → 409 `practice_outdated`; phiên mới 503 vì bài còn 7 câu đã duyệt | API | P1 | ✅ |
 | BE-TB-15 | Cần đăng nhập, đúng phiên bản hợp đồng | — | Không token; `contract_version=week5` | — | 401; 422 | API | P2 | ✅ |
 
 ## 6. Truy xuất kiến thức (`/retrieval`)

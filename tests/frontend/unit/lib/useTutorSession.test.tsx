@@ -65,4 +65,31 @@ describe('useTutorSession', () => {
     expect(result.current.state?.state_version).toBe(5)
     expect(result.current.busy).toBe(false)
   })
+
+  it.each(['practice_outdated', 'data_revision_conflict'])('UT-TS-03: phiên luyện tập cũ báo %s → tự mở phiên mới với mã phiên khách mới', async (code) => {
+    const { ApiError } = await import('../../../../frontend/src/lib/api')
+    const outdated = new ApiError('Phiên cũ', 409)
+    outdated.code = code
+    mock.getTutorState.mockRejectedValue(outdated)
+    const practice = { ...state(), session_id: 's-new', mode: 'practice', context: { grade_level: 3, series_code: 'CD', lesson_id: 'L1' },
+      allowed_actions: ['practice_start'], learning: { phase: 'not_started' } }
+    mock.createTutorSession.mockResolvedValue(practice)
+
+    const { result } = renderHook(() => useTutorSession('practice', 'L1', 'Luyện tập', 's-old'))
+    await waitFor(() => expect(result.current.state?.session_id).toBe('s-new'))
+
+    expect(mock.getTutorState).toHaveBeenCalledWith('s-old')
+    expect(mock.createTutorSession).toHaveBeenCalledTimes(1)
+    const body = mock.createTutorSession.mock.calls[0][0]
+    expect(body).toMatchObject({ mode: 'practice', current_lesson_id: 'L1' })
+    expect(result.current.error).toBe('')
+  })
+
+  it('UT-TS-04: lỗi khác khi tải phiên luyện tập thì báo lỗi, không tự tạo phiên mới', async () => {
+    const { ApiError } = await import('../../../../frontend/src/lib/api')
+    mock.getTutorState.mockRejectedValue(new ApiError('Mất mạng', 0))
+    const { result } = renderHook(() => useTutorSession('practice', 'L1', 'Luyện tập', 's-old'))
+    await waitFor(() => expect(result.current.error).toBe('Mất mạng'))
+    expect(mock.createTutorSession).not.toHaveBeenCalled()
+  })
 })

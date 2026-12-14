@@ -21,7 +21,8 @@ from .store import Event, EventStore, FakeClock, SessionRecord
 logger = logging.getLogger('genai.tutor.orchestration')
 
 ACTIVE = {'queued', 'running'}
-LOCAL_ACTIONS = {'practice_start', 'next', 'retry_answer', 'set_context', 'ready_for_practice'}
+LOCAL_ACTIONS = {'practice_start', 'next', 'go_to', 'finish_practice', 'retry_answer', 'set_context',
+                 'ready_for_practice'}
 
 
 def fingerprint(request: TutorRequest) -> str:
@@ -85,8 +86,12 @@ class Claim:
 
 
 class MockOrchestrator:
-    def __init__(self, store: EventStore, clock: FakeClock, provider: Provider, context: ContextBuilder):
+    def __init__(self, store: EventStore, clock: FakeClock, provider: Provider, context: ContextBuilder,
+                 *, practice_ai: bool = True):
         self.store, self.clock, self.provider, self.context = store, clock, provider, context
+        # practice_ai=False (máy chủ thật): luyện tập không gọi AI, lời khen/giải thích lấy nguyên
+        # văn đáp án + giải thích đã duyệt nên trả về ngay. AI chỉ dùng cho "Gia sư của em".
+        self.practice_ai = practice_ai
 
     def provider_budget(self, mode: str) -> int:
         budget_for_mode = getattr(self.provider, 'time_budget_for', None)
@@ -241,8 +246,10 @@ class MockOrchestrator:
             # Fallback xảy ra TRƯỚC khi gọi mô hình: ghi log để biết vì sao không có câu trả lời AI.
             logger.warning('context_fallback mode=%s reason=%s', event.snapshot.mode, context.reason)
             generation = fallback(context.provider_input, context.reason)
-        elif not context.provider_input.provider_allowed:
-            # Do not even mark a dispatch for restricted practice feedback.
+        elif not context.provider_input.provider_allowed or (
+                context.provider_input.mode == 'practice' and not self.practice_ai):
+            # Do not even mark a dispatch for restricted practice feedback (or any practice
+            # feedback when practice_ai is off).
             generation = backend_feedback(context.provider_input)
         else:
             try:

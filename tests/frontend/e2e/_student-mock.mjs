@@ -2,9 +2,10 @@
 // vở bài tập (chấm theo đáp án, lời giải sau khi nộp), tiến độ (/workbook/progress), lịch sử phiên, điểm yếu.
 // Mô phỏng quy tắc chính của backend (chỉ đọc để đối chiếu, không sửa backend):
 //  - luyện tập: backend/app/tutor_mock/reducer.py (submit → resolved_correct / incorrect_feedback,
-//    sai lần 1–2 thì mở gợi ý mức kế tiếp, retry_answer → awaiting_answer, next, xong câu cuối → completed)
+//    sai lần 1–2 thì mở gợi ý mức kế tiếp, retry_answer → awaiting_answer, next, go_to chuyển câu bất kỳ,
+//    finish_practice nộp bài sớm, đúng hết các câu → completed; instant_check = mã băm đáp án + gợi ý)
 //  - vở bài tập: nộp cả bài một lần, câu tự luận needs_review, lời giải chỉ xem sau khi nộp.
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 const now = () => new Date().toISOString()
 const needLogin = (fn) => (ctx) => (ctx.me ? fn(ctx) : ctx.send(401, { detail: 'Not authenticated' }))
@@ -97,6 +98,19 @@ function workbookRows(db, userId) {
 /* Phiên Tí Bot (week6)                                                 */
 /* ------------------------------------------------------------------ */
 
+const HINTS = ['Nhìn kỹ các lựa chọn.', 'Nghĩ xem em dùng nó thế nào.', 'Đáp án liên quan tới việc gõ phím.']
+
+// Cùng quy tắc với backend/app/tutor_mock/domain.py answer_digest().
+function answerDigest(sessionExerciseId, key) {
+  const canonical = key.kind === 'single_choice' ? ['single_choice', key.option_id]
+    : key.kind === 'boolean' ? ['boolean', key.value]
+    : ['ordering', key.item_ids]
+  return createHash('sha256').update(`${sessionExerciseId}|${JSON.stringify(canonical)}`, 'utf8').digest('hex')
+}
+
+const questionStatus = (x) => x.phase === 'resolved_correct' ? 'correct' : x.phase === 'resolved_revealed' ? 'revealed'
+  : x.attempts.length || x.hint ? 'in_progress' : 'not_started'
+
 function practiceView(session) {
   const index = session.currentIndex
   const q = index === null ? { phase: null, attempts: [], hint: 0, show: false } : session.questions[index]
@@ -109,12 +123,14 @@ function practiceView(session) {
   const count = summary.correct_eventually_count + summary.revealed_count
   const plan = index === null ? null : session.plan[index]
   return {
-    phase: count === session.plan.length ? 'completed' : index === null ? 'not_started' : 'in_progress',
+    phase: count === session.plan.length || (index !== null && session.status === 'completed') ? 'completed' : index === null ? 'not_started' : 'in_progress',
     current_sequence_no: index === null ? null : index + 1, current_session_exercise_id: plan?.id ?? null, question_phase: q.phase,
     current_question: plan ? { session_exercise_id: plan.id, ...plan.public } : null, attempt_no: q.attempts.length, last_attempt: q.attempts.at(-1) ?? null,
     hint_level: q.hint, can_explain_solution: q.show, show_answer: q.show, reveal_eligible: false, permissions_reason: q.show ? 'answered_correctly' : 'none',
     last_hint_message_id: q.hintMessage ?? null, solution_display: plan && q.show ? { ...plan.solution, answer_view: null } : null,
     completed_count: count, practice_completion: count === session.plan.length, summary,
+    questions: index === null ? [] : session.plan.map((item, i) => ({ session_exercise_id: item.id, sequence_no: i + 1, status: questionStatus(session.questions[i]) })),
+    instant_check: plan && session.status === 'active' && !session.noInstantCheck ? { answer_digests: [answerDigest(plan.id, plan.key)], hints: HINTS.map((text, i) => `Gợi ý mức ${i + 1}: ${text}`) } : null,
   }
 }
 
@@ -124,8 +140,8 @@ function allowedActions(session) {
   if (session.mode === 'lesson') return ['explain_concept', 'give_example', 'ready_for_practice']
   if (session.currentIndex === null) return ['practice_start']
   const q = session.questions[session.currentIndex]
-  if (q.phase.startsWith('resolved_')) return session.currentIndex < session.plan.length - 1 ? ['next'] : []
-  return [q.phase === 'awaiting_answer' ? 'submit_answer' : 'retry_answer', ...(q.hint < 3 ? ['request_hint'] : [])]
+  if (q.phase.startsWith('resolved_')) return [...(session.currentIndex < session.plan.length - 1 ? ['next'] : []), 'go_to', 'finish_practice']
+  return [q.phase === 'awaiting_answer' ? 'submit_answer' : 'retry_answer', ...(q.hint < 3 ? ['request_hint'] : []), 'go_to', 'finish_practice']
 }
 
 export function tutorState(session) {
@@ -171,12 +187,19 @@ function reduce(session, body) {
     session.questions = session.plan.map(() => ({ phase: 'awaiting_answer', attempts: [], hint: 0, show: false }))
     return say('Mình bắt đầu luyện tập nhé!')
   }
+  if (body.action === 'finish_practice') { session.status = 'completed'; return say('Em đã nộp bài.') }
+  if (body.action === 'go_to') {
+    const target = session.plan.findIndex((item) => item.id === body.session_exercise_id)
+    if (target < 0 || target === session.currentIndex) return 'assignment_not_current'
+    session.currentIndex = target
+    return say(`Sang câu ${target + 1} nhé!`)
+  }
   const plan = session.plan[session.currentIndex]
   if (body.session_exercise_id !== plan.id) return 'assignment_not_current'
   const q = session.questions[session.currentIndex]
   const hint = (level) => {
     q.hint = level
-    const added = say(`Gợi ý mức ${level}: ${['Nhìn kỹ các lựa chọn.', 'Nghĩ xem em dùng nó thế nào.', 'Đáp án liên quan tới việc gõ phím.'][level - 1]}`,
+    const added = say(`Gợi ý mức ${level}: ${HINTS[level - 1]}`,
       { action: 'provide_hint', metadata: { session_exercise_id: plan.id, hint_level: level } })
     q.hintMessage = added[0].id
     return added
@@ -187,7 +210,7 @@ function reduce(session, body) {
     q.phase = correct ? 'resolved_correct' : 'incorrect_feedback'
     if (correct) {
       q.show = true
-      if (session.currentIndex === session.plan.length - 1) session.status = 'completed'
+      if (session.questions.every((x) => x.phase.startsWith('resolved_'))) session.status = 'completed'
       return say('Chính xác!', { action: 'congratulate' })
     }
     // Như backend: sai lần 1–2 thì mở gợi ý mức max(mức hiện tại, số lần làm) nếu cao hơn mức đang mở.
