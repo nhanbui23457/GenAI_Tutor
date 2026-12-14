@@ -163,7 +163,8 @@ class ContextBuilder:
             return ContextResult(base, None if hint else 'hint_data_unavailable', forbidden)
         if allow_solution:
             return ContextResult(base, None, forbidden)
-        if request.action in {'practice_start', 'next', 'retry_answer', 'set_context', 'ready_for_practice'}:
+        if request.action in {'practice_start', 'next', 'go_to', 'finish_practice', 'retry_answer',
+                              'set_context', 'ready_for_practice'}:
             return ContextResult(base, None, forbidden)
         if state.context.grade_level is None:
             return ContextResult(base, 'insufficient_context', forbidden)

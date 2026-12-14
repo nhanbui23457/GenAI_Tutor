@@ -15,7 +15,7 @@ QuestionType = Literal['multiple_choice', 'true_false', 'image', 'matching',
 Action = Literal['explain_concept', 'give_example', 'observe', 'reflect', 'deepen',
                  'recap', 'rephrase', 'ready_for_practice', 'practice_start',
                  'submit_answer', 'retry_answer', 'request_hint', 'reveal_answer',
-                 'next', 'chat', 'set_context']
+                 'next', 'go_to', 'finish_practice', 'chat', 'set_context']
 Count = Annotated[int, Field(strict=True, ge=0)]
 Text = Annotated[str, Field(strict=True, min_length=1, max_length=4000)]
 ItemID = Annotated[str, Field(strict=True, min_length=1, max_length=128)]
@@ -33,7 +33,7 @@ MODE_ACTIONS = {
     'lesson': {'explain_concept', 'give_example', 'observe', 'reflect', 'deepen',
                'recap', 'rephrase', 'ready_for_practice'},
     'practice': {'practice_start', 'submit_answer', 'retry_answer', 'request_hint',
-                 'rephrase', 'reveal_answer', 'next'},
+                 'rephrase', 'reveal_answer', 'next', 'go_to', 'finish_practice'},
     'free_chat': {'chat', 'set_context'},
 }
 
@@ -172,7 +172,8 @@ class TutorRequest(DTO):
             if present != required or (present and getattr(self, field) is None):
                 raise ValueError(f'{field} does not match action')
         # rephrase may target a lesson hint (no assignment) or a practice hint.
-        needs_assignment = self.action in MODE_ACTIONS['practice'] - {'practice_start', 'rephrase'}
+        # go_to mang mã câu muốn chuyển tới; finish_practice nộp cả bài nên không gắn câu nào.
+        needs_assignment = self.action in MODE_ACTIONS['practice'] - {'practice_start', 'rephrase', 'finish_practice'}
         present = 'session_exercise_id' in self.model_fields_set
         if present and self.session_exercise_id is None:
             raise ValueError('Null assignment is not allowed')
@@ -277,6 +278,19 @@ class LessonView(DTO):
     navigation_intent: Navigation | None
 
 
+class QuestionStatus(DTO):
+    session_exercise_id: UUID
+    sequence_no: Annotated[int, Field(strict=True, ge=1, le=8)]
+    status: Literal['not_started', 'in_progress', 'correct', 'revealed']
+
+
+class InstantCheck(DTO):
+    """Để trang tự chấm ngay: chỉ có mã băm một chiều của đáp án (không phải đáp án thô)
+    và các gợi ý đã duyệt của câu đang làm."""
+    answer_digests: Annotated[list[Annotated[str, Field(pattern=r'^[0-9a-f]{64}$')]], Field(min_length=1, max_length=50)]
+    hints: Annotated[list[Text], Field(max_length=3)] = []
+
+
 class PracticeView(DTO):
     phase: Literal['not_started', 'in_progress', 'completed']
     current_sequence_no: int | None
@@ -295,6 +309,8 @@ class PracticeView(DTO):
     completed_count: Count
     practice_completion: StrictBool
     summary: Summary
+    questions: list[QuestionStatus] = []
+    instant_check: InstantCheck | None = None
 
 
 class FreeChatView(DTO):

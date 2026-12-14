@@ -10,10 +10,10 @@ Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md
 
 | Nhóm | Số case | ✅ | ❌ | ⛔ |
 |---|---|---|---|---|
-| Unit/Component (mới) | 51 | 51 | 0 | 0 |
+| Unit/Component (mới) | 60 | 60 | 0 | 0 |
 | Unit/Component (có sẵn) | 60 | 60 | 0 | 0 |
-| E2E | 135 | 135 | 0 | 0 |
-| **Tổng** | **246** | **246** | **0** | **0** |
+| E2E | 137 | 137 | 0 | 0 |
+| **Tổng** | **257** | **257** | **0** | **0** |
 
 Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked by backend**: API `/week6/sessions` chế độ practice trả 503 `practice_content_not_approved` vì DB thiếu câu hỏi đã duyệt. Phía frontend đã được kiểm tra trọn luồng (bắt đầu → sai/đúng, gợi ý → kết quả) với API giả lập mô phỏng `backend/app/tutor_mock/reducer.py`: E2E-ST-10 đến ST-13. E2E-LN-06 và LN-07 kiểm tra frontend báo đúng khi backend trả 503.
 
@@ -101,9 +101,12 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-ST-07 | Vở bài tập: lỗi 500 | submit trả 500 | Nộp → Kiểm tra lại bài đã gửi | — | Báo lỗi; bài làm còn nguyên; Nộp bài bị khóa; kiểm tra lại thì nộp xong | E2E | P1 | ✅ |
 | E2E-ST-08 | Vở bài tập: mất mạng | submit bị ngắt kết nối | Nộp → Kiểm tra lại bài đã gửi | — | Không nộp trùng; gửi lại cùng event_id | E2E | P1 | ✅ |
 | E2E-ST-09 | Bài đã học | — | Nộp đủ vở bài tập → mở trang chủ đề | — | "Đã học 1/2 bài", bài có nhãn "✓ Đã học" | E2E | P2 | ✅ |
-| E2E-ST-10 | Luyện tập trọn bài | Bài có câu đã duyệt | Học bài → Em sẵn sàng → Bắt đầu → câu 1 sai rồi đúng → câu 2 → câu 3 sắp xếp → kết quả → Xem tiến độ | — | Gợi ý mức 1 tự mở, sai mở mức 2; đúng hiện đáp án + giải thích; kết quả 3 câu / đúng ngay 2 / thử lại 1 / 4 lượt / 67% "Làm tốt lắm!" | E2E | P1 | ✅ |
+| E2E-ST-10 | Luyện tập trọn bài | Bài có câu đã duyệt | Học bài → Em sẵn sàng → Bắt đầu → câu 1 sai 2 lần rồi đúng → câu 2 → câu 3 sắp xếp → kết quả → Xem tiến độ | — | Chưa mở gợi ý nào; sai lần 1 mở mức 1, sai lần 2 mở mức 2, mức 3 vẫn khóa; đúng hiện đáp án + giải thích; kết quả 3 câu / đúng ngay 2 / thử lại 1 / 5 lượt / 67% "Làm tốt lắm!" | E2E | P1 | ✅ |
+| E2E-ST-10b | Luyện tập khi máy chủ chậm | Mỗi thao tác lưu lên máy chủ chậm 1,5 giây | Chọn sai → bấm lại đúng lựa chọn đó → chọn đáp án đúng | — | Dưới 0,5 giây đã hiện "Chưa đúng" + gợi ý mức 1 (trang tự chấm bằng mã băm đáp án, không có dòng "đang chấm"); bấm lại lựa chọn vừa sai không tính thêm lần sai; chọn đúng hiện "Chính xác!" ngay; máy chủ nhận đủ 2 lần nộp theo thứ tự rồi hiện lời giải thích | E2E | P1 | ✅ |
+| E2E-ST-10c | Luyện tập: hàng số câu 1–8 | Bài có câu đã duyệt | Chưa trả lời bấm "Câu tiếp theo" → câu 2 làm sai → bấm số 3 → bấm số 1 làm đúng → "Câu tiếp theo" | — | Sang câu khác được khi chưa xong; ô số đổi màu/nhãn "chưa làm" → "đang làm" → "đã đúng"; "Câu tiếp theo" nhảy tới câu chưa xong kế tiếp; quay lại câu 2 vẫn còn gợi ý mức 1; "Đã xong 1/3 câu"; 4 lần `go_to` | E2E | P1 | ✅ |
+| E2E-ST-10d | Luyện tập: nộp bài sớm | Làm đúng câu 1, còn 2 câu | Bấm "Nộp bài" → "Làm tiếp" → bấm lại "Nộp bài" → "Nộp bài" | — | Hộp hỏi "Em còn 2 câu chưa làm xong"; Làm tiếp thì ở lại, chưa gửi gì; Nộp bài gửi `finish_practice` một lần, sang trang kết quả: "Đã hoàn thành 1/3 câu", "Chưa làm xong 2 câu", tỉ lệ 33% (câu chưa xong tính là chưa đạt) | E2E | P1 | ✅ |
 | E2E-ST-11 | Luyện tập dở dang | Làm xong câu 1 rồi rời đi | Mở /progress → bấm phiên luyện tập | — | "1/3 câu", nhãn "Đang học"; mở lại đúng câu đang làm, đi tiếp được câu 2 | E2E | P1 | ✅ |
-| E2E-ST-12 | Luyện tập: lỗi khi nộp | events trả 500 một lần | Chọn đáp án → Thử lại | — | Báo lỗi; Thử lại gửi lại đáp án đã chọn và chấm đúng | E2E | P2 | ✅ |
+| E2E-ST-12 | Luyện tập: lỗi khi nộp | events trả 500 một lần | Chọn đáp án → Thử lại | — | Trang vẫn hiện "Chính xác!" ngay; báo lỗi lưu; Thử lại gửi lại đáp án đã chọn, máy chủ lưu xong thì hiện lời giải thích | E2E | P2 | ✅ |
 | E2E-ST-13 | Kết quả không có phiên | — | Mở /practice/result trực tiếp → Học bài tiếp theo | — | "Chưa có kết quả luyện tập"; về trang chủ đề | E2E | P3 | ✅ |
 | UT (có sẵn) | LessonKnowledge, WorkbookPractice, exerciseForm, lessonSections | — | — | — | Xem các file trong `tests/frontend/unit` | Component | P1 | ✅ |
 
@@ -116,6 +119,7 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-AI-03 | Câu gợi ý | Vừa mở trang | Bấm "Internet là gì?" ngay khi nút bật | — | Gửi đúng câu đó | E2E | P2 | ✅ |
 | UT-TS-01 | Không khởi tạo lại phiên | Phiên vừa tạo | URL nhận `session_id` của chính phiên đó → gửi tin | — | Không gọi lại API phiên; `act()` gửi được | Unit | P2 | ✅ |
 | UT-TS-02 | Thử lại | Phiên đã mở | Gọi `retry()` | — | Vẫn tải lại phiên từ máy chủ | Unit | P2 | ✅ |
+| UT-IC-01…09 | Chấm ngay trên trang (`lib/instantCheck.ts`) | — | Mã băm tham chiếu tính bằng `domain.answer_digest()` | 5 dạng câu; cặp nối đảo thứ tự; chữ thừa khoảng trắng / hoa thường / tổ hợp | Băm giống hệt backend; đáp án khác hoặc câu khác ra mã khác | Unit | P1 | ✅ (9 test) |
 | E2E-AI-04 | Lịch sử + F5 | — | Gửi → F5 | — | Cuộc trò chuyện có trong lịch sử, tên theo câu đầu; F5 vẫn còn tin nhắn | E2E | P1 | ✅ |
 | E2E-AI-05 | Cuộc trò chuyện mới | Đã có 1 cuộc | Bấm "Cuộc trò chuyện mới" → mở lại cuộc cũ | — | Khung trống; mở lại thấy tin cũ | E2E | P2 | ✅ |
 | E2E-AI-06 | Lỗi máy chủ | `/events` trả 500 | Gửi câu hỏi | — | "Dịch vụ tạm thời không khả dụng…", có nút Thử lại | E2E | P1 | ✅ |

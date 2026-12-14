@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from hashlib import sha256
+import json
 from uuid import UUID
 
-from .schemas import (Answer, PublicQuestion, Scope, SolutionDisplay, LastAttempt,
-                      MatchingAnswer, OrderingAnswer, TextAnswer, normalized_text)
+from .schemas import (Answer, BooleanAnswer, ChoiceAnswer, PublicQuestion, Scope, SolutionDisplay,
+                      LastAttempt, MatchingAnswer, OrderingAnswer, TextAnswer, normalized_text)
 
 
 class TutorError(Exception):
@@ -153,3 +155,45 @@ def validate_plan(state: LearningState) -> None:
 def reveal_eligible(question: QuestionState, policy: FixturePolicy) -> bool:
     return (question.phase == 'incorrect_feedback' and len(question.attempts) >= policy.reveal_after_attempts
             and question.hint_level == 3 and question.wrong_after_hint3)
+
+
+def _canonical(answer: Answer) -> list:
+    if isinstance(answer, ChoiceAnswer):
+        return ['single_choice', answer.option_id]
+    if isinstance(answer, BooleanAnswer):
+        return ['boolean', answer.value]
+    if isinstance(answer, MatchingAnswer):
+        return ['matching', sorted([p.left_id, p.right_id] for p in answer.pairs)]
+    if isinstance(answer, OrderingAnswer):
+        return ['ordering', list(answer.item_ids)]
+    return ['short_text', text_key(answer.text)]
+
+
+def answer_digest(session_exercise_id: UUID, answer: Answer) -> str:
+    """Mã băm một chiều của đáp án; trang luyện tập băm lựa chọn của em theo cùng quy tắc
+    (frontend/src/lib/instantCheck.ts) để biết đúng/sai ngay mà không nhận đáp án thô."""
+    body = json.dumps(_canonical(answer), ensure_ascii=False, separators=(',', ':'))
+    return sha256(f'{session_exercise_id}|{body}'.encode('utf-8')).hexdigest()
+
+
+def answer_digests(exercise: PrivateExercise) -> list[str]:
+    sid, key = exercise.public.session_exercise_id, exercise.answer_key
+    answers = [key]
+    if isinstance(key, TextAnswer):
+        answers += [TextAnswer(kind='short_text', text=t) for t in exercise.accepted_texts if t.strip()]
+    elif isinstance(key, OrderingAnswer):
+        answers += [OrderingAnswer(kind='ordering', item_ids=list(o)) for o in exercise.alternative_orders]
+    return list(dict.fromkeys(answer_digest(sid, a) for a in answers))
+
+
+def instant_hints(exercise: PrivateExercise) -> list[str]:
+    """Gợi ý gửi sẵn cho trang; bỏ hết từ mức đầu tiên có chứa đáp án/lời giải (như context.py)."""
+    secret = [exercise.grading_rubric, exercise.solution.answer_text, exercise.solution.explanation]
+    if isinstance(exercise.answer_key, TextAnswer):
+        secret += [exercise.answer_key.text, *exercise.accepted_texts]
+    result = []
+    for hint in exercise.hints[:3]:
+        if any(part and part.casefold() in hint.casefold() for part in secret):
+            break
+        result.append(hint)
+    return result

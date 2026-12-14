@@ -5,10 +5,11 @@ from copy import deepcopy
 from dataclasses import dataclass
 from uuid import UUID
 
-from .domain import (FixturePolicy, LearningState, QuestionState, TutorError, grade,
-                     reveal_eligible, validate_plan)
-from .schemas import (MODE_ACTIONS, EventSummary, FreeChatView, LastAttempt, LessonView,
-                      Navigation, PracticeView, Scope, Summary, TutorRequest, TutorStateView)
+from .domain import (FixturePolicy, LearningState, QuestionState, TutorError, answer_digests,
+                     grade, instant_hints, reveal_eligible, validate_plan)
+from .schemas import (MODE_ACTIONS, EventSummary, FreeChatView, InstantCheck, LastAttempt,
+                      LessonView, Navigation, PracticeView, QuestionStatus, Scope, Summary,
+                      TutorRequest, TutorStateView)
 
 
 def allowed_actions(state: LearningState, policy: FixturePolicy) -> list[str]:
@@ -26,8 +27,10 @@ def allowed_actions(state: LearningState, policy: FixturePolicy) -> list[str]:
     if state.current_index is None:
         return ['practice_start']
     q = state.questions[state.current_index]
+    # Em được chuyển sang câu khác (go_to) và nộp bài (finish_practice) bất cứ lúc nào,
+    # kể cả khi câu đang làm chưa xong.
     if q.phase.startswith('resolved_'):
-        return ['next'] if state.current_index < 7 else []
+        return (['next'] if state.current_index < 7 else []) + ['go_to', 'finish_practice']
     actions = ['submit_answer'] if q.phase == 'awaiting_answer' else ['retry_answer']
     if q.hint_level < 3:
         actions.append('request_hint')
@@ -35,7 +38,15 @@ def allowed_actions(state: LearningState, policy: FixturePolicy) -> list[str]:
         actions.append('rephrase')
     if reveal_eligible(q, policy):
         actions.append('reveal_answer')
-    return actions
+    return actions + ['go_to', 'finish_practice']
+
+
+def _question_status(q: QuestionState) -> str:
+    if q.phase == 'resolved_correct':
+        return 'correct'
+    if q.phase == 'resolved_revealed':
+        return 'revealed'
+    return 'in_progress' if q.attempts or q.hint_level else 'not_started'
 
 
 def public_state(state: LearningState, policy: FixturePolicy,
@@ -57,8 +68,10 @@ def public_state(state: LearningState, policy: FixturePolicy,
             revealed_count=sum(x.phase == 'resolved_revealed' for x in state.questions),
             total_attempts=sum(len(x.attempts) for x in state.questions))
         count = summary.correct_eventually_count + summary.revealed_count
+        finished = count == 8 or (index is not None and state.session_status == 'completed')
+        current = state.plan[index] if index is not None else None
         view = PracticeView(
-            phase='completed' if count == 8 else ('not_started' if index is None else 'in_progress'),
+            phase='completed' if finished else ('not_started' if index is None else 'in_progress'),
             current_sequence_no=index + 1 if index is not None else None,
             current_session_exercise_id=state.plan[index].public.session_exercise_id if index is not None else None,
             question_phase=q.phase if index is not None else None,
@@ -68,7 +81,12 @@ def public_state(state: LearningState, policy: FixturePolicy,
             show_answer=q.show_answer, reveal_eligible=reveal_eligible(q, policy),
             permissions_reason=q.permissions_reason, last_hint_message_id=q.last_hint_message_id,
             solution_display=deepcopy(state.plan[index].solution) if index is not None and q.show_answer and q.can_explain_solution else None,
-            completed_count=count, practice_completion=count == 8, summary=summary)
+            completed_count=count, practice_completion=count == 8, summary=summary,
+            questions=[QuestionStatus(session_exercise_id=e.public.session_exercise_id, sequence_no=i + 1,
+                                      status=_question_status(x))
+                       for i, (e, x) in enumerate(zip(state.plan, state.questions))],
+            instant_check=InstantCheck(answer_digests=answer_digests(current), hints=instant_hints(current))
+            if current is not None and state.session_status == 'active' else None)
     return TutorStateView(session_id=state.session_id, mode=state.mode, state_version=state.version,
         session_status=state.session_status, context=state.context,
         context_ready=state.context.grade_level is not None,
@@ -100,7 +118,15 @@ def reduce(state: LearningState, request: TutorRequest, policy: FixturePolicy, *
         raise TutorError('action_invalid_phase')
     if state.mode != 'practice' and request.session_exercise_id is not None:
         raise TutorError('unexpected_assignment', 422)
-    if state.mode == 'practice' and action != 'practice_start':
+    target_index = None
+    if state.mode == 'practice' and action == 'go_to':
+        ids = [e.public.session_exercise_id for e in state.plan]
+        if request.session_exercise_id not in ids:
+            raise TutorError('assignment_not_found', 404)
+        target_index = ids.index(request.session_exercise_id)
+        if target_index == state.current_index:
+            raise TutorError('assignment_already_current')
+    elif state.mode == 'practice' and action not in {'practice_start', 'finish_practice'}:
         if request.session_exercise_id != state.plan[state.current_index].public.session_exercise_id:
             raise TutorError('assignment_not_current')
     new = deepcopy(state)
@@ -161,9 +187,14 @@ def reduce(state: LearningState, request: TutorRequest, policy: FixturePolicy, *
     elif action == 'next':
         new.current_index += 1
         applied = True
+    elif action == 'go_to':
+        new.current_index, applied = target_index, True
+    elif action == 'finish_practice':
+        # Nộp bài khi chưa xong hết: câu chưa giải được tính là chưa đạt.
+        new.session_status, applied = 'completed', True
     if target and delivered:
         q.hint_level, q.last_hint_message_id = target, message_id
         applied = True
-    if new.current_index == 7 and new.questions[7].phase.startswith('resolved_'):
+    if all(x.phase.startswith('resolved_') for x in new.questions):
         new.session_status = 'completed'
     return Effect(new, applied, correct, target)

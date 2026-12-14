@@ -168,8 +168,11 @@ def fallback(context: ProviderInput, reason: str) -> Generation:
 def backend_feedback(context: ProviderInput) -> Generation:
     """Deterministic pre-reveal feedback: do not let a model infer or expand a hint."""
     text = context.hint_text or 'Backend đã ghi nhận thao tác. Em có thể tiếp tục theo hướng dẫn.'
+    if context.solution_display:
+        text = context.solution_display.answer_text + '\n' + context.solution_display.explanation
     return Generation(ProviderOutput(text_display=text, tts_text=text, emotion='encouraging',
-                                     used_evidence_ids=[]), 'backend', None, bool(context.hint_text))
+                                     used_evidence_ids=[]), 'backend', None,
+                      bool(context.hint_text or context.solution_display))
 
 
 def generate(provider: Provider, context: ProviderInput, forbidden_fragments: tuple[str, ...] = ()) -> Generation:

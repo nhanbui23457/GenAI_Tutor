@@ -184,10 +184,12 @@ await check('E2E-BE-11', 'Luyện tập với Tí Bot: 8 câu đã duyệt, sai 
   for (let n = 1; n <= 8; n += 1) {
     await page.getByText(`Câu ${n}`, { exact: true }).waitFor()
     if (n === 1) {
-      await hints.getByText('Nhìn vào các phím.').waitFor()
+      // Chưa mở gợi ý nào; sai lần 1 mới mở gợi ý mức 1 (mức 2 vẫn khóa).
+      await hints.getByText('🔒 Mở khi em trả lời sai lần 1').waitFor()
       await page.getByRole('radio', { name: /Chuột/ }).and(page.locator(':enabled')).click()
       await page.getByText('Chưa đúng rồi, em thử suy nghĩ thêm nhé.').waitFor()
-      await hints.getByText('Thiết bị có chữ cái.').waitFor()
+      await hints.getByText('Nhìn vào các phím.').waitFor()
+      assert.equal(await hints.getByText('Thiết bị có chữ cái.').count(), 0)
     }
     await page.getByRole('radio', { name: /Bàn phím/ }).and(page.locator(':enabled')).click()
     if (n === 8) break  // câu cuối: giao diện chuyển thẳng sang trang kết quả

@@ -203,6 +203,90 @@ def test_be_tb_16_practice_full_flow_with_hints(client, db, admin, student, prac
     assert saved == 8
 
 
+def _digest(qid, canonical):
+    import hashlib
+    import json
+    body = json.dumps(canonical, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(f"{qid}|{body}".encode("utf-8")).hexdigest()
+
+
+def _practice(client, admin, student, practice_lesson):
+    approve_exercises(client, admin, practice_lesson["id"], practice_lesson["unit"],
+                      {"recognition": 3, "understanding": 3, "application": 2})
+    state = create(client, student, mode="practice", lesson=practice_lesson["id"]).json()
+    box = {"state": state, "messages": []}
+
+    def act(action, expect=200, **fields):
+        response = event(client, student, box["state"], action, **fields)
+        assert response.status_code == expect, (action, response.text)
+        if expect == 200:
+            box["state"] = response.json()["state_after"]
+            box["messages"] += response.json()["messages"]
+            return box["state"]["learning"]
+        return response.json()
+    return act, box
+
+
+def test_be_tb_18_practice_instant_check_without_raw_answer_or_ai(client, db, admin, student, practice_lesson):
+    """Trang tự chấm ngay: state có mã băm đáp án + 3 gợi ý, không có đáp án thô; luyện tập không gọi AI."""
+    act, box = _practice(client, admin, student, practice_lesson)
+    learning = act("practice_start")
+    qid = learning["current_session_exercise_id"]
+    check = learning["instant_check"]
+    assert check["answer_digests"] == [_digest(qid, ["single_choice", "B"])]
+    assert _digest(qid, ["single_choice", "A"]) not in check["answer_digests"]
+    # Gợi ý mức 3 "Đó là bàn phím." nói thẳng đáp án nên không gửi sẵn (giống luật gợi ý của backend).
+    assert check["hints"] == ["Nhìn vào các phím.", "Thiết bị có chữ cái."]
+    raw = str(box["state"])
+    assert "answer_key" not in raw and "'option_id': 'B'" not in raw and "explanation" not in raw
+    assert [q["status"] for q in learning["questions"]] == ["not_started"] * 8
+    assert [q["sequence_no"] for q in learning["questions"]] == list(range(1, 9))
+    learning = act("submit_answer", session_exercise_id=qid, student_answer={"kind": "single_choice", "option_id": "A"})
+    assert learning["questions"][0]["status"] == "in_progress"
+    learning = act("retry_answer", session_exercise_id=qid)
+    learning = act("submit_answer", session_exercise_id=qid, student_answer={"kind": "single_choice", "option_id": "B"})
+    assert learning["questions"][0]["status"] == "correct" and learning["solution_display"]
+    # Lời khen + giải thích lấy nguyên văn từ dữ liệu đã duyệt, không qua AI.
+    assistant = [m for m in box["messages"] if m["role"] == "assistant" and m.get("tutor")]
+    assert assistant and {m["tutor"]["generator"] for m in assistant} == {"backend"}
+
+
+def test_be_tb_19_practice_go_to_and_finish_early(client, db, admin, student, practice_lesson):
+    """Chuyển câu khi chưa xong, quay lại câu cũ, nộp bài sớm: câu chưa xong tính là chưa đạt."""
+    act, box = _practice(client, admin, student, practice_lesson)
+    learning = act("practice_start")
+    ids = [q["session_exercise_id"] for q in learning["questions"]]
+    assert {"go_to", "finish_practice"} <= set(box["state"]["allowed_actions"])
+    # Câu 1 chưa trả lời vẫn chuyển được sang câu 3.
+    learning = act("go_to", session_exercise_id=ids[2])
+    assert learning["current_sequence_no"] == 3 and learning["question_phase"] == "awaiting_answer"
+    assert learning["instant_check"]["answer_digests"] == [_digest(ids[2], ["single_choice", "B"])]
+    learning = act("submit_answer", session_exercise_id=ids[2], student_answer={"kind": "single_choice", "option_id": "A"})
+    # Đang sai dở câu 3 vẫn quay lại câu 1 được; câu 3 giữ nguyên lần sai.
+    learning = act("go_to", session_exercise_id=ids[0])
+    assert learning["current_sequence_no"] == 1
+    assert [q["status"] for q in learning["questions"][:3]] == ["not_started", "not_started", "in_progress"]
+    # Không nộp cho câu khác câu đang mở; không chuyển tới câu đang mở hoặc câu không thuộc phiên.
+    assert act("submit_answer", expect=409, session_exercise_id=ids[2],
+               student_answer={"kind": "single_choice", "option_id": "B"})["detail"]["code"] == "assignment_not_current"
+    assert act("go_to", expect=409, session_exercise_id=ids[0])["detail"]["code"] == "assignment_already_current"
+    assert act("go_to", expect=404, session_exercise_id=str(uuid.uuid4()))["detail"]["code"] == "assignment_not_found"
+    learning = act("submit_answer", session_exercise_id=ids[0], student_answer={"kind": "single_choice", "option_id": "B"})
+    learning = act("go_to", session_exercise_id=ids[2])
+    assert learning["question_phase"] == "incorrect_feedback" and learning["attempt_no"] == 1
+    # Câu cuối đúng nhưng các câu khác chưa xong thì phiên chưa kết thúc.
+    learning = act("go_to", session_exercise_id=ids[7])
+    learning = act("submit_answer", session_exercise_id=ids[7], student_answer={"kind": "single_choice", "option_id": "B"})
+    assert learning["phase"] == "in_progress" and box["state"]["session_status"] == "active"
+    learning = act("finish_practice")
+    assert learning["phase"] == "completed" and box["state"]["session_status"] == "completed"
+    assert learning["completed_count"] == 2 and learning["practice_completion"] is False
+    assert learning["summary"] == {"correct_eventually_count": 2, "correct_first_attempt_count": 2,
+                                   "revealed_count": 0, "total_attempts": 3}
+    assert box["state"]["allowed_actions"] == [] and learning["instant_check"] is None
+    assert db.value("SELECT status FROM public.learning_sessions WHERE id=%s", (box["state"]["session_id"],)) == "completed"
+
+
 def test_be_tb_17_practice_needs_complete_approved_plan(client, admin, student, practice_lesson):
     """Thiếu 1 câu vận dụng (chỉ 7 câu đã duyệt) thì vẫn chưa mở luyện tập."""
     approve_exercises(client, admin, practice_lesson["id"], practice_lesson["unit"],

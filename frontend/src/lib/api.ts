@@ -188,7 +188,7 @@ export type TutorAction =
   | 'explain_concept' | 'give_example' | 'observe' | 'reflect' | 'deepen'
   | 'recap' | 'rephrase' | 'ready_for_practice' | 'practice_start'
   | 'submit_answer' | 'retry_answer' | 'request_hint' | 'reveal_answer'
-  | 'next' | 'chat' | 'set_context'
+  | 'next' | 'go_to' | 'finish_practice' | 'chat' | 'set_context'
 
 export type TutorItem = { id: string; text: string }
 export type TutorQuestion = {
@@ -222,7 +222,11 @@ export type TutorMessage = {
 }
 export type TutorPendingEvent = { client_event_id: string; status: string; replayed: boolean; accepted_state_version: number }
 export type LessonTutorState = { step: string; hint_level: number; last_hint_message_id: string | null; navigation_intent: { kind: 'start_practice'; lesson_id: string } | null }
-export type PracticeTutorState = { phase: 'not_started' | 'in_progress' | 'completed'; current_sequence_no: number | null; current_session_exercise_id: string | null; question_phase: string | null; current_question: TutorQuestion | null; attempt_no: number; last_attempt: { id: string; attempt_no: number; is_correct: boolean; student_answer: TutorAnswer } | null; hint_level: number; can_explain_solution: boolean; show_answer: boolean; reveal_eligible: boolean; permissions_reason: string; last_hint_message_id: string | null; solution_display: { answer_text: string; explanation: string; answer_view: TutorAnswer | null } | null; completed_count: number; practice_completion: boolean; summary: { correct_eventually_count: number; correct_first_attempt_count: number; revealed_count: number; total_attempts: number } }
+// Trạng thái từng câu (hàng số câu 1–8) và dữ liệu để trang tự chấm ngay: chỉ có mã băm
+// một chiều của đáp án đúng (không phải đáp án thô) cùng 3 mức gợi ý đã duyệt của câu đang làm.
+export type PracticeQuestionStatus = { session_exercise_id: string; sequence_no: number; status: 'not_started' | 'in_progress' | 'correct' | 'revealed' }
+export type PracticeInstantCheck = { answer_digests: string[]; hints: string[] }
+export type PracticeTutorState = { phase: 'not_started' | 'in_progress' | 'completed'; current_sequence_no: number | null; current_session_exercise_id: string | null; question_phase: string | null; current_question: TutorQuestion | null; attempt_no: number; last_attempt: { id: string; attempt_no: number; is_correct: boolean; student_answer: TutorAnswer } | null; hint_level: number; can_explain_solution: boolean; show_answer: boolean; reveal_eligible: boolean; permissions_reason: string; last_hint_message_id: string | null; solution_display: { answer_text: string; explanation: string; answer_view: TutorAnswer | null } | null; completed_count: number; practice_completion: boolean; summary: { correct_eventually_count: number; correct_first_attempt_count: number; revealed_count: number; total_attempts: number }; questions?: PracticeQuestionStatus[]; instant_check?: PracticeInstantCheck | null }
 type TutorSessionCommon = {
   contract_version: 'week6.v1'
   session_id: string
