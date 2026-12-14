@@ -235,14 +235,20 @@ def test_be_tb_18_practice_instant_check_without_raw_answer_or_ai(client, db, ad
     check = learning["instant_check"]
     assert check["answer_digests"] == [_digest(qid, ["single_choice", "B"])]
     assert _digest(qid, ["single_choice", "A"]) not in check["answer_digests"]
-    # Gợi ý mức 3 "Đó là bàn phím." nói thẳng đáp án nên không gửi sẵn (giống luật gợi ý của backend).
-    assert check["hints"] == ["Nhìn vào các phím.", "Thiết bị có chữ cái."]
+    # Gợi ý admin nhập hiện nguyên văn, kể cả mức 3 "Đó là bàn phím." có nhắc đáp án.
+    assert check["hints"] == ["Nhìn vào các phím.", "Thiết bị có chữ cái.", "Đó là bàn phím."]
     raw = str(box["state"])
     assert "answer_key" not in raw and "'option_id': 'B'" not in raw and "explanation" not in raw
     assert [q["status"] for q in learning["questions"]] == ["not_started"] * 8
     assert [q["sequence_no"] for q in learning["questions"]] == list(range(1, 9))
     learning = act("submit_answer", session_exercise_id=qid, student_answer={"kind": "single_choice", "option_id": "A"})
     assert learning["questions"][0]["status"] == "in_progress"
+    act("request_hint", session_exercise_id=qid)
+    learning = act("request_hint", session_exercise_id=qid)
+    assert learning["hint_level"] == 3
+    hints = {m["tutor"]["metadata"]["hint_level"]: m["content"] for m in box["messages"]
+             if m.get("tutor") and m["tutor"]["response"]["pedagogical_action"] == "provide_hint"}
+    assert hints == {1: "Nhìn vào các phím.", 2: "Thiết bị có chữ cái.", 3: "Đó là bàn phím."}
     learning = act("retry_answer", session_exercise_id=qid)
     learning = act("submit_answer", session_exercise_id=qid, student_answer={"kind": "single_choice", "option_id": "B"})
     assert learning["questions"][0]["status"] == "correct" and learning["solution_display"]

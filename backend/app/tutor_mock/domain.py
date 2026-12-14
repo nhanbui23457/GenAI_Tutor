@@ -187,7 +187,10 @@ def answer_digests(exercise: PrivateExercise) -> list[str]:
 
 
 def instant_hints(exercise: PrivateExercise) -> list[str]:
-    """Gợi ý gửi sẵn cho trang; bỏ hết từ mức đầu tiên có chứa đáp án/lời giải (như context.py)."""
+    """Gợi ý gửi sẵn cho trang. Câu admin soạn và duyệt (db_approved_v1): gửi nguyên văn cả 3 mức.
+    Dữ liệu thử nghiệm: bỏ từ mức đầu tiên có chứa đáp án/lời giải (như context.py)."""
+    if exercise.provenance == 'db_approved_v1':
+        return list(exercise.hints[:3])
     secret = [exercise.grading_rubric, exercise.solution.answer_text, exercise.solution.explanation]
     if isinstance(exercise.answer_key, TextAnswer):
         secret += [exercise.answer_key.text, *exercise.accepted_texts]

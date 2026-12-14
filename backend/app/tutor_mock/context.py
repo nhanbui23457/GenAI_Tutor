@@ -120,7 +120,8 @@ class ContextBuilder:
         if ex and request.action == 'rephrase':
             level = state.questions[state.current_index].hint_level
             hint = ex.hints[level - 1] if level and len(ex.hints) >= level else None
-        if hint and contains_private(hint, forbidden):
+        # Gợi ý admin soạn và duyệt (câu trong DB) hiện nguyên văn; chỉ dữ liệu thử nghiệm mới bị lọc.
+        if hint and ex.provenance != 'db_approved_v1' and contains_private(hint, forbidden):
             hint = None
         if state.mode == 'practice' and not allow_solution:
             # Even question + a wrong answer on a binary item reveals the other answer.

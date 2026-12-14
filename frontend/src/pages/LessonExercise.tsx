@@ -404,7 +404,7 @@ export default function LessonExercise() {
                   {!hasQuestion || navigating ? (
                     <p className="mt-2 text-sm font-semibold text-[#B49A5E]">Chưa có gợi ý</p>
                   ) : opened ? (
-                    <p className="mt-2 text-base font-semibold leading-6 text-[#193456]">{text ?? 'Tí Bot đang chuẩn bị lời gợi ý…'}</p>
+                    <p className="mt-2 text-base font-semibold leading-6 text-[#193456]">{text ?? (learning?.instant_check ? 'Câu này chưa có gợi ý cho mức này.' : 'Tí Bot đang chuẩn bị lời gợi ý…')}</p>
                   ) : (
                     <p className="mt-2 text-sm font-semibold text-[#B49A5E]">🔒 Mở khi em trả lời sai lần {level}</p>
                   )}
