@@ -60,7 +60,7 @@ class FreeChatService:
         self.practice_catalog = practice_catalog if practice_catalog is not None else configured_practice_catalog()
         self.store = PostgresStore(catalog_loader=self.practice_catalog.load if self.practice_catalog else None)
         self.orchestrator = MockOrchestrator(self.store, WallClock(), create_provider(curriculum_modes=True),
-            context if context is not None else configured_context())
+            context if context is not None else configured_context(), practice_ai=False)
 
     def get_state(self, sid: UUID, owner: UUID):
         view = self.orchestrator.get_state(sid, owner)

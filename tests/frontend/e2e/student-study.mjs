@@ -171,13 +171,18 @@ process.exitCode = await suite('student-study', (check) => {
     await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
     await expectPath(page, `${LESSON}/practice/play`)
 
-    // Câu 1: gợi ý mức 1 tự mở; chọn sai → mở mức 2, được chọn lại; chọn đúng → đáp án + giải thích.
+    // Câu 1: chưa mở gợi ý nào; sai lần 1 → mở mức 1, sai lần 2 → mở mức 2 (mức 3 vẫn khóa);
+    // chọn đúng → đáp án + giải thích.
     await page.getByText('Câu 1', { exact: true }).waitFor()
     const hints = page.getByRole('region', { name: 'Gợi ý' })
-    await hints.getByText('Gợi ý mức 1: Nhìn kỹ các lựa chọn.').waitFor()
+    for (const level of [1, 2, 3]) await hints.getByText(`🔒 Mở khi em trả lời sai lần ${level}`).waitFor()
     await page.getByRole('radio', { name: /Chuột/ }).click()
     await page.getByText('Chưa đúng rồi, em thử suy nghĩ thêm nhé.').waitFor()
+    await hints.getByText('Gợi ý mức 1: Nhìn kỹ các lựa chọn.').waitFor()
+    assert.equal(await hints.getByText('Gợi ý mức 2: Nghĩ xem em dùng nó thế nào.').count(), 0)
+    await page.getByRole('radio', { name: /Loa/ }).and(page.locator(':enabled')).click()
     await hints.getByText('Gợi ý mức 2: Nghĩ xem em dùng nó thế nào.').waitFor()
+    await hints.getByText('🔒 Mở khi em trả lời sai lần 3').waitFor()
     await page.getByRole('radio', { name: /Bàn phím/ }).and(page.locator(':enabled')).click()
     await page.getByText('Chính xác! Em giỏi lắm!').waitFor()
     await page.getByText('B. Bàn phím').waitFor()
@@ -201,7 +206,7 @@ process.exitCode = await suite('student-study', (check) => {
     assert.match(await stat('Đã hoàn thành').textContent(), /^3/)
     assert.match(await stat('Đúng ngay lần đầu').textContent(), /^2/)
     assert.match(await stat('Đúng sau khi thử lại').textContent(), /^1/)
-    assert.match(await stat('Số lần trả lời').textContent(), /^4/)
+    assert.match(await stat('Số lần trả lời').textContent(), /^5/)  // câu 1 sai 2 lần rồi đúng
     assert.equal(await page.getByRole('progressbar', { name: 'Tỉ lệ đúng ngay lần đầu' }).getAttribute('aria-valuenow'), '67')
     const answers = api.calls.filter((c) => c.body?.action === 'submit_answer').map((c) => c.body.student_answer)
     assert.deepEqual(answers.at(-1), { kind: 'ordering', item_ids: ['S1', 'S2', 'S3'] })
@@ -225,24 +230,107 @@ process.exitCode = await suite('student-study', (check) => {
     await item.getByText('Đang học').waitFor()
     await item.click()
     await page.waitForURL((url) => url.pathname === `${LESSON}/practice/play`)
-    await page.getByText('✅ Đã xong 1 câu').waitFor()
+    await page.getByText('✅ Đã xong 1/3 câu').waitFor()
     await page.getByRole('button', { name: /Câu tiếp theo/ }).click()
     await page.getByText('Câu 2', { exact: true }).waitFor()
   })
 
-  check('E2E-ST-12', 'Luyện tập: lỗi máy chủ khi nộp đáp án → báo lỗi; Thử lại gửi lại đáp án đã chọn', async ({ page, context }) => {
+  check('E2E-ST-10b', 'Luyện tập khi máy chủ chậm: bấm là biết đúng/sai và mở gợi ý ngay, máy chủ lưu ngầm phía sau', async ({ page, context }) => {
+    const { api } = await student(context, page, { practice: true })
+    await go(page, `${LESSON}/practice`)
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await page.getByText('Câu 1', { exact: true }).waitFor()
+    // Từ đây mỗi thao tác lưu lên máy chủ chậm 1,5 giây (như web demo lúc đông).
+    await page.route('**/api/v1/week6/sessions/*/events', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.fallback() })
+    const hints = page.getByRole('region', { name: 'Gợi ý' })
+    // Bấm sai: trang tự chấm, không chờ máy chủ, không còn dòng "đang chấm".
+    await page.getByRole('radio', { name: /Chuột/ }).click()
+    await page.getByText('Chưa đúng rồi, em thử suy nghĩ thêm nhé.').waitFor({ timeout: 500 })
+    await hints.getByText('Gợi ý mức 1: Nhìn kỹ các lựa chọn.').waitFor({ timeout: 500 })
+    assert.equal(await page.getByText(/đang chấm|Đang kiểm tra/).count(), 0)
+    assert.equal(await page.getByRole('radio', { name: /Chuột/ }).getAttribute('aria-checked'), 'true')
+    // Bấm lại đúng lựa chọn vừa sai: không tính thêm lần sai.
+    await page.getByRole('radio', { name: /Chuột/ }).click()
+    assert.equal(await hints.getByText('Gợi ý mức 2: Nghĩ xem em dùng nó thế nào.').count(), 0)
+    // Chọn đáp án đúng khi máy chủ còn đang lưu lần sai: vẫn biết "Chính xác" ngay.
+    await page.getByRole('radio', { name: /Bàn phím/ }).click()
+    await page.getByText('Chính xác! Em giỏi lắm!').waitFor({ timeout: 500 })
+    // Máy chủ lưu xong theo đúng thứ tự rồi mới hiện lời giải thích.
+    await page.getByText('Bàn phím có các phím chữ để gõ.').waitFor({ timeout: 15000 })
+    const answers = api.calls.filter((c) => c.body?.action === 'submit_answer').map((c) => c.body.student_answer.option_id)
+    assert.deepEqual(answers, ['A', 'B'])
+  })
+
+  check('E2E-ST-10c', 'Luyện tập: hàng số câu — bỏ qua câu chưa làm, quay lại câu cũ, màu theo trạng thái', async ({ page, context }) => {
+    const { api } = await student(context, page, { practice: true })
+    await go(page, `${LESSON}/practice`)
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await page.getByText('Câu 1', { exact: true }).waitFor()
+    const nav = page.getByRole('navigation', { name: 'Chọn câu hỏi' })
+    await nav.getByRole('button', { name: 'Câu 1, chưa làm' }).waitFor()
+    assert.equal(await nav.getByRole('button', { name: /^Câu 1,/ }).getAttribute('aria-current'), 'step')
+    // Chưa trả lời vẫn sang được câu tiếp theo.
+    await page.getByRole('button', { name: /Câu tiếp theo/ }).click()
+    await page.getByText('Câu 2', { exact: true }).waitFor()
+    // Câu 2 làm sai → ô số 2 thành "đang làm"; bấm số 3 để nhảy tới câu 3.
+    await page.getByRole('button', { name: /Sai/ }).and(page.locator(':enabled')).first().click()
+    await page.getByText('Chưa đúng rồi, em thử suy nghĩ thêm nhé.').waitFor()
+    await nav.getByRole('button', { name: 'Câu 2, đang làm' }).waitFor()
+    await nav.getByRole('button', { name: 'Câu 3, chưa làm' }).click()
+    await page.getByText('Câu 3', { exact: true }).waitFor()
+    // Quay lại câu 1 làm đúng → ô số 1 thành "đã đúng"; câu tiếp theo là câu chưa xong kế tiếp (câu 2).
+    await nav.getByRole('button', { name: 'Câu 1, chưa làm' }).click()
+    await page.getByText('Câu 1', { exact: true }).waitFor()
+    await page.getByRole('radio', { name: /Bàn phím/ }).click()
+    await nav.getByRole('button', { name: 'Câu 1, đã đúng' }).waitFor()
+    await page.getByRole('button', { name: /Câu tiếp theo/ }).click()
+    await page.getByText('Câu 2', { exact: true }).waitFor()
+    // Câu 2 vẫn nhớ lần sai trước: gợi ý mức 1 đã mở.
+    await page.getByRole('region', { name: 'Gợi ý' }).getByText('Gợi ý mức 1: Nhìn kỹ các lựa chọn.').waitFor()
+    await page.getByText('✅ Đã xong 1/3 câu').waitFor()
+    const moves = api.calls.filter((c) => c.body?.action === 'go_to').length
+    assert.equal(moves, 4)
+  })
+
+  check('E2E-ST-10d', 'Luyện tập: nộp bài khi chưa làm hết → hỏi lại; Làm tiếp ở lại, Nộp bài sang trang kết quả có số câu chưa xong', async ({ page, context }) => {
+    const { api } = await student(context, page, { practice: true })
+    await go(page, `${LESSON}/practice`)
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await page.getByText('Câu 1', { exact: true }).waitFor()
+    await page.getByRole('radio', { name: /Bàn phím/ }).click()
+    await page.getByText('Chính xác! Em giỏi lắm!').waitFor()
+    await page.getByRole('button', { name: /Nộp bài/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'Nộp bài' })
+    await dialog.getByText(/Em còn\s*2 câu\s*chưa làm xong/).waitFor()
+    await dialog.getByRole('button', { name: 'Làm tiếp' }).click()
+    assert.equal(await page.getByRole('dialog').count(), 0)
+    assert.equal(api.calls.filter((c) => c.body?.action === 'finish_practice').length, 0)
+    await page.getByRole('button', { name: /Nộp bài/ }).click()
+    await dialog.getByRole('button', { name: 'Nộp bài' }).click()
+    await page.waitForURL((url) => url.pathname === `${LESSON}/practice/result`)
+    const stat = (label) => page.locator('article').filter({ hasText: label }).locator('p').first()
+    assert.match(await stat('Đã hoàn thành').textContent(), /^1\s*\/3/)
+    assert.match(await stat('Chưa làm xong').textContent(), /^2/)
+    // Câu chưa xong tính là chưa đạt: 1 câu đúng ngay / 3 câu = 33%.
+    assert.equal(await page.getByRole('progressbar', { name: 'Tỉ lệ đúng ngay lần đầu' }).getAttribute('aria-valuenow'), '33')
+    assert.equal(api.calls.filter((c) => c.body?.action === 'finish_practice').length, 1)
+  })
+
+  check('E2E-ST-12','Luyện tập: lỗi máy chủ khi nộp đáp án → báo lỗi; Thử lại gửi lại đáp án đã chọn', async ({ page, context }) => {
     await student(context, page, { practice: true })
     await go(page, `${LESSON}/practice`)
     await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
     await page.getByText('Câu 1', { exact: true }).waitFor()
-    await page.getByRole('region', { name: 'Gợi ý' }).getByText('Gợi ý mức 1').waitFor()
+    await page.getByRole('region', { name: 'Gợi ý' }).getByText('🔒 Mở khi em trả lời sai lần 1').waitFor()
     await page.route('**/api/v1/week6/sessions/*/events', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"detail":"boom"}' }), { times: 1 })
     await page.getByRole('radio', { name: /Bàn phím/ }).click()
+    // Trang đã tự chấm "Chính xác" ngay; lỗi lưu lên máy chủ vẫn được báo để em bấm Thử lại.
+    await page.getByText('Chính xác! Em giỏi lắm!').waitFor()
     const alert = page.getByRole('alert')
     await alert.waitFor()
     await alert.getByRole('button', { name: 'Thử lại' }).click()
     // Thử lại gửi lại đúng câu trả lời vừa chọn, em không phải chọn lại.
-    await page.getByText('Chính xác! Em giỏi lắm!').waitFor()
+    await page.getByText('Bàn phím có các phím chữ để gõ.').waitFor()
     await page.getByText('Câu 1', { exact: true }).waitFor()
     assert.equal(await page.getByRole('alert').count(), 0)
   })

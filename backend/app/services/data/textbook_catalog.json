@@ -731,112 +731,128 @@
       "lessons": [
         {
           "lesson_code": "B1",
-          "topic_code": "",
+          "topic_code": "A",
+          "topic_title": "Máy tính và em",
           "title": "Thông tin và quyết định",
           "page_start": 5,
           "page_end": 6
         },
         {
           "lesson_code": "B2",
-          "topic_code": "",
+          "topic_code": "A",
+          "topic_title": "Máy tính và em",
           "title": "Xử lí thông tin",
           "page_start": 7,
           "page_end": 10
         },
         {
           "lesson_code": "B3",
-          "topic_code": "",
+          "topic_code": "A",
+          "topic_title": "Máy tính và em",
           "title": "Máy tính – những người bạn mới",
           "page_start": 11,
           "page_end": 15
         },
         {
           "lesson_code": "B4",
-          "topic_code": "",
+          "topic_code": "A",
+          "topic_title": "Máy tính và em",
           "title": "Làm việc với máy tính",
           "page_start": 16,
           "page_end": 23
         },
         {
           "lesson_code": "B5",
-          "topic_code": "",
+          "topic_code": "A",
+          "topic_title": "Máy tính và em",
           "title": "Tập gõ bàn phím",
           "page_start": 24,
           "page_end": 29
         },
         {
           "lesson_code": "B6",
-          "topic_code": "",
+          "topic_code": "B",
+          "topic_title": "Mạng máy tính và Internet",
           "title": "Xem tin và giải trí trên Internet",
           "page_start": 30,
           "page_end": 34
         },
         {
           "lesson_code": "B7",
-          "topic_code": "",
+          "topic_code": "C",
+          "topic_title": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
           "title": "Sắp xếp để dễ tìm",
           "page_start": 35,
           "page_end": 38
         },
         {
           "lesson_code": "B8",
-          "topic_code": "",
+          "topic_code": "C",
+          "topic_title": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
           "title": "Làm quen với thư mục, lưu trữ thông tin trong máy tính",
           "page_start": 39,
           "page_end": 46
         },
         {
           "lesson_code": "B9",
-          "topic_code": "",
+          "topic_code": "D",
+          "topic_title": "Đạo đức, pháp luật và văn hoá trong môi trường số",
           "title": "Lưu trữ, trao đổi, bảo vệ thông tin của em và gia đình",
           "page_start": 47,
           "page_end": 50
         },
         {
           "lesson_code": "B10",
-          "topic_code": "",
+          "topic_code": "E",
+          "topic_title": "Ứng dụng tin học",
           "title": "Trang trình chiếu của em",
           "page_start": 51,
           "page_end": 58
         },
         {
           "lesson_code": "B11A",
-          "topic_code": "",
+          "topic_code": "E",
+          "topic_title": "Ứng dụng tin học",
           "title": "Hệ Mặt Trời",
           "page_start": 59,
           "page_end": 63
         },
         {
           "lesson_code": "B11B",
-          "topic_code": "",
+          "topic_code": "E",
+          "topic_title": "Ứng dụng tin học",
           "title": "Luyện tập sử dụng chuột máy tính",
           "page_start": 64,
           "page_end": 68
         },
         {
           "lesson_code": "B12",
-          "topic_code": "",
+          "topic_code": "F",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Thực hiện công việc theo các bước",
           "page_start": 69,
           "page_end": 71
         },
         {
           "lesson_code": "B13",
-          "topic_code": "",
+          "topic_code": "F",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Chia việc lớn thành việc nhỏ để giải quyết",
           "page_start": 72,
           "page_end": 73
         },
         {
           "lesson_code": "B14",
-          "topic_code": "",
+          "topic_code": "F",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Thực hiện công việc theo điều kiện",
           "page_start": 74,
           "page_end": 76
         },
         {
           "lesson_code": "B15",
-          "topic_code": "",
+          "topic_code": "F",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Nhiệm vụ của em và sự trợ giúp của máy tính",
           "page_start": 77,
           "page_end": 82
@@ -852,112 +868,128 @@
       "lessons": [
         {
           "lesson_code": "B1",
-          "topic_code": "",
+          "topic_code": "1",
+          "topic_title": "Máy tính và em",
           "title": "Thông tin và quyết định",
           "page_start": 5,
           "page_end": 8
         },
         {
           "lesson_code": "B2",
-          "topic_code": "",
+          "topic_code": "1",
+          "topic_title": "Máy tính và em",
           "title": "Xử lí thông tin",
           "page_start": 9,
           "page_end": 12
         },
         {
           "lesson_code": "B3",
-          "topic_code": "",
+          "topic_code": "1",
+          "topic_title": "Máy tính và em",
           "title": "Máy tính và em",
           "page_start": 13,
           "page_end": 17
         },
         {
           "lesson_code": "B4",
-          "topic_code": "",
+          "topic_code": "1",
+          "topic_title": "Máy tính và em",
           "title": "Làm việc với máy tính",
           "page_start": 18,
           "page_end": 24
         },
         {
           "lesson_code": "B5",
-          "topic_code": "",
+          "topic_code": "1",
+          "topic_title": "Máy tính và em",
           "title": "Sử dụng bàn phím",
           "page_start": 25,
           "page_end": 29
         },
         {
           "lesson_code": "B6",
-          "topic_code": "",
+          "topic_code": "2",
+          "topic_title": "Mạng máy tính và Internet",
           "title": "Khám phá thông tin trên Internet",
           "page_start": 30,
           "page_end": 33
         },
         {
           "lesson_code": "B7",
-          "topic_code": "",
+          "topic_code": "3",
+          "topic_title": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
           "title": "Sắp xếp để dễ tìm",
           "page_start": 34,
           "page_end": 37
         },
         {
           "lesson_code": "B8",
-          "topic_code": "",
+          "topic_code": "3",
+          "topic_title": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
           "title": "Sơ đồ hình cây. Tổ chức thông tin trong máy tính",
           "page_start": 38,
           "page_end": 41
         },
         {
           "lesson_code": "B9",
-          "topic_code": "",
+          "topic_code": "3",
+          "topic_title": "Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
           "title": "Thực hành với tệp và thư mục trong máy tính",
           "page_start": 42,
           "page_end": 45
         },
         {
           "lesson_code": "B10",
-          "topic_code": "",
+          "topic_code": "4",
+          "topic_title": "Đạo đức, pháp luật và văn hoá trong môi trường số",
           "title": "Bảo vệ thông tin khi dùng máy tính",
           "page_start": 46,
           "page_end": 49
         },
         {
           "lesson_code": "B11",
-          "topic_code": "",
+          "topic_code": "5",
+          "topic_title": "Ứng dụng tin học",
           "title": "Bài trình chiếu của em",
           "page_start": 50,
           "page_end": 54
         },
         {
           "lesson_code": "B12",
-          "topic_code": "",
+          "topic_code": "5",
+          "topic_title": "Ứng dụng tin học",
           "title": "Tìm hiểu về thế giới tự nhiên",
           "page_start": 55,
           "page_end": 58
         },
         {
           "lesson_code": "B13",
-          "topic_code": "",
+          "topic_code": "5",
+          "topic_title": "Ứng dụng tin học",
           "title": "Luyện tập sử dụng chuột",
           "page_start": 59,
           "page_end": 62
         },
         {
           "lesson_code": "B14",
-          "topic_code": "",
+          "topic_code": "6",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Em thực hiện công việc như thế nào?",
           "page_start": 63,
           "page_end": 66
         },
         {
           "lesson_code": "B15",
-          "topic_code": "",
+          "topic_code": "6",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Công việc được thực hiện theo điều kiện",
           "page_start": 67,
           "page_end": 70
         },
         {
           "lesson_code": "B16",
-          "topic_code": "",
+          "topic_code": "6",
+          "topic_title": "Giải quyết vấn đề với sự trợ giúp của máy tính",
           "title": "Công việc của em và sự trợ giúp của máy tính",
           "page_start": 71,
           "page_end": 74

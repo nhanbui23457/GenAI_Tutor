@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ExerciseQuestionRenderer from '../components/exercises/ExerciseQuestionRenderer'
 import LessonContent from '../components/LessonContent'
 import type { ExerciseAnswer, ExerciseQuestion } from '../components/exercises/types'
-import type { TutorAnswer, TutorQuestion } from '../lib/api'
+import type { PracticeQuestionStatus, TutorAnswer, TutorQuestion } from '../lib/api'
+import { answerDigest, instantCheckSupported } from '../lib/instantCheck'
 import { paths } from '../lib/routes'
 import { useLesson } from '../lib/useLesson'
 import { useTutorSession } from '../lib/useTutorSession'
@@ -58,6 +59,24 @@ function toBackendAnswer(question: TutorQuestion, answer: ExerciseAnswer): Tutor
   }
 }
 
+// Việc cần gửi lên máy chủ, xếp hàng theo thứ tự em bấm. Kết quả đúng/sai đã hiện ngay trên
+// trang; hàng đợi chỉ lưu lại tiến độ nên em không phải chờ.
+type Op =
+  | { kind: 'answer'; exerciseId: string; value: ExerciseAnswer }
+  | { kind: 'goto'; exerciseId: string }
+  | { kind: 'finish' }
+// Các lần em trả lời câu này mà máy chủ có thể chưa lưu xong. base = số lần máy chủ đã biết lúc em
+// bấm lần đầu, nên "đang chờ lưu" khi base + results.length > attempt_no của máy chủ.
+type LocalAttempts = { baseAttempts: number; baseWrong: number; results: boolean[]; lastValue: string }
+
+const STATUS_STYLE: Record<PracticeQuestionStatus['status'], { cls: string; label: string }> = {
+  correct: { cls: 'border-[#7FCFA0] bg-[#E7F5ED] text-[#24734B]', label: 'đã đúng' },
+  revealed: { cls: 'border-[#7FCFA0] bg-[#E7F5ED] text-[#24734B]', label: 'đã xem đáp án' },
+  in_progress: { cls: 'border-[#F3D48A] bg-[#FFF5DC] text-[#9A6B00]', label: 'đang làm' },
+  not_started: { cls: 'border-[#D8E5F7] bg-white text-[#5A7192]', label: 'chưa làm' },
+}
+const isDone = (status: PracticeQuestionStatus['status']) => status === 'correct' || status === 'revealed'
+
 export default function LessonExercise() {
   const { lessonId = '' } = useParams<{ lessonId: string }>()
   const navigate = useNavigate()
@@ -72,7 +91,6 @@ export default function LessonExercise() {
   const question = learning?.current_question ? toQuestion(learning.current_question) : null
   const currentExerciseId = learning?.current_session_exercise_id ?? null
   const answer = answerState.exerciseId === currentExerciseId ? answerState.value : undefined
-  const setAnswer = (value: ExerciseAnswer) => setAnswerState({ exerciseId: currentExerciseId, value })
   const allowed = (action: Parameters<typeof act>[0]) => !!tutor.state?.can_send && tutor.state.allowed_actions.includes(action) && !tutor.busy
   const canStart = allowed('practice_start')
 
@@ -94,52 +112,142 @@ export default function LessonExercise() {
       resultOpened.current = true
       navigate(paths.practiceResult(lessonId, tutor.state.session_id), {
         replace: true,
-        state: { backendSummary: learning.summary, completedCount: learning.completed_count },
+        state: { backendSummary: learning.summary, completedCount: learning.completed_count, totalCount: learning.questions?.length || undefined },
       })
     }
   }, [learning, lessonId, navigate, tutor.state])
 
   const retryPending = () => void tutor.retry()
-  const submit = (value: ExerciseAnswer | undefined = answer) => {
-    if (!question || !learning?.current_session_exercise_id) return
-    const studentAnswer = toBackendAnswer(learning.current_question!, value ?? '')
-    if (!studentAnswer) return
-    void tutor.act('submit_answer', { session_exercise_id: learning.current_session_exercise_id, student_answer: studentAnswer })
-  }
   // Câu một lựa chọn / đúng–sai / chọn hình: chọn là nộp luôn. Nối cặp, sắp xếp, điền chữ
   // vẫn cần nút gửi vì em phải làm xong cả câu mới nộp được.
   const instantSubmit = !!learning?.current_question && ['single_choice', 'boolean'].includes(learning.current_question.response_mode)
-  const chooseAnswer = (value: ExerciseAnswer) => {
-    setAnswer(value)
-    if (instantSubmit && allowed('submit_answer')) submit(value)
+  const serverResolved = !!learning?.question_phase?.startsWith('resolved_')
+  const serverWrong = learning ? Math.max(0, learning.attempt_no - (learning.last_attempt?.is_correct ? 1 : 0)) : 0
+
+  const [queue, setQueue] = useState<Op[]>([])
+  const [local, setLocal] = useState<Record<string, LocalAttempts>>({})
+  const [grading, setGrading] = useState(false)
+  const [confirmFinish, setConfirmFinish] = useState(false)
+  const hashing = useRef(false)
+  // Có mã băm đáp án thì trang tự chấm ngay; không có (máy chủ cũ / trình duyệt thiếu Web Crypto)
+  // thì để máy chủ chấm và hiện "đang kiểm tra" như trước.
+  const digests = learning?.instant_check?.answer_digests
+  const instant = !!digests?.length && instantCheckSupported()
+
+  const mine = currentExerciseId ? local[currentExerciseId] : undefined
+  const pendingLocal = !!mine && learning ? mine.baseAttempts + mine.results.length > learning.attempt_no : false
+  const lastCorrect = pendingLocal ? mine!.results.at(-1)! : learning?.last_attempt?.is_correct
+  const hasResult = pendingLocal || !!learning?.last_attempt
+  const wrongCount = pendingLocal ? mine!.baseWrong + mine!.results.filter((ok) => !ok).length : serverWrong
+  const resolved = serverResolved || (pendingLocal && lastCorrect === true)
+  const pendingGoto = [...queue].reverse().find((op) => op.kind === 'goto')
+  const finishing = queue.some((op) => op.kind === 'finish')
+  const navigating = !!pendingGoto || finishing
+  // Chế độ máy chủ chấm: câu trả lời đang chờ của câu này.
+  const serverChecking = !instant && (grading || queue.some((op) => op.kind === 'answer' && op.exerciseId === currentExerciseId))
+
+  // Hàng số câu 1–8: lấy trạng thái từ máy chủ, câu đang làm thì lấy kết quả vừa chấm trên trang.
+  const statuses: PracticeQuestionStatus[] = (learning?.questions ?? []).map((item) => {
+    if (item.session_exercise_id !== currentExerciseId || !pendingLocal) return item
+    return { ...item, status: lastCorrect ? 'correct' : 'in_progress' }
+  })
+  const unfinished = statuses.filter((item) => !isDone(item.status)).length
+  const navTarget = pendingGoto?.kind === 'goto' ? pendingGoto.exerciseId : currentExerciseId
+  // "Câu tiếp theo": câu chưa xong kế tiếp (quay vòng); không còn câu nào khác thì ẩn nút.
+  const nextTarget = (() => {
+    const index = statuses.findIndex((item) => item.session_exercise_id === navTarget)
+    if (index < 0) return null
+    for (let step = 1; step < statuses.length; step += 1) {
+      const item = statuses[(index + step) % statuses.length]
+      if (!isDone(item.status)) return item
+    }
+    return null
+  })()
+
+  const enqueue = (op: Op) => setQueue((items) => {
+    // Bấm chuyển câu liên tiếp: chỉ giữ lần chuyển cuối cùng.
+    if (op.kind === 'goto' && items.at(-1)?.kind === 'goto') return [...items.slice(0, -1), op]
+    return [...items, op]
+  })
+  const goTo = (exerciseId: string) => {
+    if (finishing || exerciseId === navTarget) return
+    enqueue({ kind: 'goto', exerciseId })
   }
 
-  // Gợi ý tự mở theo số lần sai: mức 1 mở sẵn, sai lần 1 mở mức 2, sai lần 2 mở mức 3.
-  // Sau mỗi lần sai, tự cho em chọn lại (retry_answer).
-  const autoActing = useRef(false)
+  const submit = (value: ExerciseAnswer | undefined = answer) => {
+    const exerciseId = currentExerciseId
+    const current = learning?.current_question
+    if (!exerciseId || !current || !learning || resolved || navigating) return
+    const studentAnswer = toBackendAnswer(current, value ?? '')
+    if (!studentAnswer) return
+    if (!instant) {
+      if (serverChecking) return
+      enqueue({ kind: 'answer', exerciseId, value: value ?? '' })
+      return
+    }
+    const key = JSON.stringify(value)
+    // Bấm lại đúng lựa chọn vừa sai thì không tính thêm một lần sai.
+    if (hashing.current || (pendingLocal && mine?.lastValue === key && !lastCorrect)) return
+    if (!pendingLocal && learning.last_attempt && !learning.last_attempt.is_correct && JSON.stringify(learning.last_attempt.student_answer) === JSON.stringify(studentAnswer)) return
+    hashing.current = true
+    void answerDigest(exerciseId, studentAnswer).then((digest) => {
+      const correct = digests!.includes(digest)
+      setLocal((all) => {
+        const before = all[exerciseId]
+        const base = before ?? { baseAttempts: learning.attempt_no, baseWrong: serverWrong, results: [], lastValue: '' }
+        return { ...all, [exerciseId]: { ...base, results: [...base.results, correct], lastValue: key } }
+      })
+      enqueue({ kind: 'answer', exerciseId, value: value ?? '' })
+    }).finally(() => { hashing.current = false })
+  }
+  const chooseAnswer = (value: ExerciseAnswer) => {
+    if (resolved || navigating || serverChecking) return
+    setAnswerState({ exerciseId: currentExerciseId, value })
+    if (instantSubmit) submit(value)
+  }
+
+  // Một hàng đợi duy nhất gửi lên máy chủ, mỗi lúc một thao tác: (1) mở gợi ý tới mức em đã có
+  // trên trang (sai lần 1 → mức 1, sai lần 2 → mức 2, sai lần 3 → mức 3); (2) cho chọn lại sau lần
+  // sai (retry_answer); (3) gửi câu trả lời / chuyển câu / nộp bài theo đúng thứ tự em bấm.
+  const acting = useRef(false)
   useEffect(() => {
-    const exerciseId = learning?.current_session_exercise_id
-    if (!learning?.current_question || !exerciseId || autoActing.current || !tutor.state?.can_send || tutor.busy) return
-    if (learning.question_phase?.startsWith('resolved_')) return
-    const wrong = Math.max(0, learning.attempt_no - (learning.last_attempt?.is_correct ? 1 : 0))
-    const wantedLevel = Math.min(3, 1 + wrong)
+    if (!learning || acting.current || !tutor.state?.can_send || tutor.busy || learning.phase !== 'in_progress') return
+    const exerciseId = learning.current_session_exercise_id
     const actions = tutor.state.allowed_actions
-    const action = learning.hint_level < wantedLevel && actions.includes('request_hint')
-      ? 'request_hint'
-      : actions.includes('retry_answer') ? 'retry_answer' : null
-    if (!action) return
-    autoActing.current = true
-    void act(action, { session_exercise_id: exerciseId }).finally(() => { autoActing.current = false })
-  }, [act, learning, tutor.busy, tutor.state])
+    const head = queue[0]
+    const pop = () => setQueue((items) => (items[0] === head ? items.slice(1) : items))
+    let run: (() => Promise<unknown>) | null = null
+    if (learning.current_question && exerciseId && !serverResolved && learning.hint_level < Math.min(3, serverWrong) && actions.includes('request_hint')) {
+      run = () => act('request_hint', { session_exercise_id: exerciseId })
+    } else if (head?.kind === 'answer') {
+      const studentAnswer = learning.current_question ? toBackendAnswer(learning.current_question, head.value) : null
+      if (head.exerciseId !== exerciseId || serverResolved || !studentAnswer) run = async () => pop()
+      else if (actions.includes('retry_answer')) run = () => act('retry_answer', { session_exercise_id: exerciseId! })
+      else if (actions.includes('submit_answer')) run = async () => {
+        pop()
+        setGrading(true)
+        try { await act('submit_answer', { session_exercise_id: exerciseId!, student_answer: studentAnswer }) } finally { setGrading(false) }
+      }
+    } else if (head?.kind === 'goto') {
+      if (head.exerciseId === exerciseId) run = async () => pop()
+      else if (actions.includes('go_to')) run = async () => { pop(); await act('go_to', { session_exercise_id: head.exerciseId }) }
+    } else if (head?.kind === 'finish') {
+      if (actions.includes('finish_practice')) run = async () => { pop(); await act('finish_practice') }
+    }
+    if (!run) return
+    acting.current = true
+    void run().finally(() => { acting.current = false })
+  }, [act, learning, queue, serverResolved, serverWrong, tutor.busy, tutor.state])
 
   const sessionId = learning?.current_session_exercise_id ?? undefined
   const questionNo = learning ? learning.current_sequence_no ?? learning.completed_count + 1 : null
+  const targetNo = statuses.find((item) => item.session_exercise_id === navTarget)?.sequence_no ?? questionNo
   // Đang tải bài học, hoặc phiên luyện tập chưa sẵn sàng mà cũng chưa báo lỗi.
   const loading = lessonLoading || (!!lesson && !tutor.state && !tutor.error)
   const noQuestion = !loading && !question && !learning?.practice_completion
-  // Gợi ý 3 mức của câu đang làm (Backend chỉ mở mức kế tiếp). Lời gợi ý mỗi mức lấy từ
-  // tin nhắn Tí Bot có metadata đúng câu + đúng mức; "giải thích cách khác" thay lời cũ.
-  const hintLevel = learning?.hint_level ?? 0
+  // Gợi ý 3 mức: lấy sẵn từ instant_check (mở ngay khi em sai); không có thì lấy từ tin nhắn
+  // Tí Bot có metadata đúng câu + đúng mức.
+  const hintLevel = Math.max(learning?.hint_level ?? 0, Math.min(3, wrongCount))
   const hintTexts: Record<number, string> = {}
   for (const message of tutor.messages) {
     const meta = message.tutor?.metadata as { session_exercise_id?: string; hint_level?: number } | undefined
@@ -148,14 +256,17 @@ export default function LessonExercise() {
       hintTexts[meta.hint_level] = message.content
     }
   }
+  learning?.instant_check?.hints.forEach((text, index) => { hintTexts[index + 1] = text })
   const hasQuestion = !!question && !!learning?.current_question
   const HINT_LEVELS = [
     { level: 1, name: 'Quan sát' },
     { level: 2, name: 'Nghĩ thử' },
     { level: 3, name: 'Gợi mở' },
   ]
+  const useStatuses = statuses.length > 0
 
   const primary = 'inline-flex min-h-[56px] items-center gap-2 rounded-2xl bg-[#2465DE] px-7 text-lg font-extrabold text-white transition hover:bg-[#1954C5] disabled:cursor-not-allowed disabled:opacity-50'
+  const secondary = 'inline-flex min-h-[56px] items-center gap-2 rounded-2xl border border-[#D8E5F7] bg-white px-6 text-lg font-extrabold text-[#2465DE] transition hover:bg-[#EAF2FF] disabled:cursor-not-allowed disabled:opacity-50'
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 pb-8 pt-6 sm:px-8 lg:px-12">
@@ -170,6 +281,23 @@ export default function LessonExercise() {
 
       <div>
       <div className="min-w-0 space-y-5">
+      {useStatuses && !loading && (
+        <nav aria-label="Chọn câu hỏi" className="flex flex-wrap items-center gap-2 rounded-[22px] border border-[#D8E5F7] bg-white p-3 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:px-5">
+          {statuses.map((item) => {
+            const style = STATUS_STYLE[item.status]
+            const active = item.session_exercise_id === navTarget
+            return (
+              <button key={item.session_exercise_id} type="button" onClick={() => goTo(item.session_exercise_id)} disabled={finishing}
+                aria-current={active ? 'step' : undefined} aria-label={`Câu ${item.sequence_no}, ${style.label}`}
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl border-2 text-lg font-black transition hover:-translate-y-0.5 disabled:cursor-not-allowed ${style.cls} ${active ? 'ring-4 ring-[#2465DE]/40 ring-offset-1' : ''}`}>
+                {isDone(item.status) ? '✓' : item.sequence_no}
+              </button>
+            )
+          })}
+          <span className="ml-auto text-base font-extrabold text-[#5A7192]">✅ Đã xong {statuses.length - unfinished}/{statuses.length} câu</span>
+        </nav>
+      )}
+
       <section className="min-w-0 rounded-[26px] border border-[#D8E5F7] bg-white p-5 shadow-[0_5px_18px_rgba(30,65,115,0.05)] sm:p-8">
         {loading && (
           <div aria-busy="true" aria-label="Đang chuẩn bị câu hỏi">
@@ -191,7 +319,7 @@ export default function LessonExercise() {
           </div>
         )}
 
-        {!loading && learning?.practice_completion && !question && (
+        {!loading && (learning?.practice_completion || learning?.phase === 'completed') && (
           <div className="flex min-h-[260px] flex-col items-center justify-center text-center">
             <p className="text-6xl" aria-hidden="true">🏆</p>
             <p className="mt-4 text-2xl font-black text-[#193456]">Em đã làm xong bài luyện tập!</p>
@@ -199,24 +327,37 @@ export default function LessonExercise() {
           </div>
         )}
 
-        {question && learning?.current_question && (
+        {!loading && navigating && learning?.phase !== 'completed' && (
+          <div role="status" className="flex min-h-[260px] flex-col items-center justify-center gap-4 text-center">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-[#2465DE] border-t-transparent" aria-hidden="true" />
+            <p className="text-xl font-black text-[#193456]">{finishing ? 'Đang nộp bài…' : `Đang mở câu ${targetNo}…`}</p>
+          </div>
+        )}
+
+        {question && learning?.current_question && !navigating && learning.phase !== 'completed' && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex rounded-full bg-[#EAF2FF] px-4 py-2 text-base font-black text-[#2465DE]">Câu {questionNo}</span>
-              <span className="text-base font-extrabold text-[#5A7192]">✅ Đã xong {learning.completed_count} câu</span>
+              {!useStatuses && <span className="text-base font-extrabold text-[#5A7192]">✅ Đã xong {learning.completed_count} câu</span>}
             </div>
             <section aria-label="Đề bài" className="mt-4 [&_p]:text-2xl [&_p]:font-black [&_p]:leading-snug sm:[&_p]:text-[28px]">
               <LessonContent content={question.title} />
             </section>
 
             <div className="mt-6 text-lg">
-              <ExerciseQuestionRenderer question={question} value={answer} onChange={chooseAnswer} disabled={!allowed("submit_answer")} />
+              <ExerciseQuestionRenderer question={question} value={answer} onChange={chooseAnswer}
+                disabled={resolved || serverChecking || (!instant && !tutor.state?.can_send)} />
             </div>
 
-            {learning.last_attempt && (
-              <p className={`mt-6 flex items-center gap-3 rounded-2xl p-4 text-lg font-extrabold ${learning.last_attempt.is_correct ? 'bg-[#E7F5ED] text-[#24734B]' : 'bg-[#FFF5DC] text-[#9A6B00]'}`}>
-                <span className="text-2xl" aria-hidden="true">{learning.last_attempt.is_correct ? '🎉' : '🤔'}</span>
-                {learning.last_attempt.is_correct ? 'Chính xác! Em giỏi lắm!' : 'Chưa đúng rồi, em thử suy nghĩ thêm nhé.'}
+            {serverChecking ? (
+              <p role="status" className="mt-6 flex items-center gap-3 rounded-2xl bg-[#EAF2FF] p-4 text-lg font-extrabold text-[#2465DE]">
+                <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-[#2465DE] border-t-transparent" aria-hidden="true" />
+                Đang kiểm tra câu trả lời của em…
+              </p>
+            ) : hasResult && (
+              <p role="status" className={`mt-6 flex items-center gap-3 rounded-2xl p-4 text-lg font-extrabold ${lastCorrect ? 'bg-[#E7F5ED] text-[#24734B]' : 'bg-[#FFF5DC] text-[#9A6B00]'}`}>
+                <span className="text-2xl" aria-hidden="true">{lastCorrect ? '🎉' : '🤔'}</span>
+                {lastCorrect ? 'Chính xác! Em giỏi lắm!' : 'Chưa đúng rồi, em thử suy nghĩ thêm nhé. Xem gợi ý bên dưới rồi chọn lại.'}
               </p>
             )}
 
@@ -228,10 +369,17 @@ export default function LessonExercise() {
               </div>
             )}
 
-            <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-[#E7EEF8] pt-6">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E7EEF8] pt-6">
+              {useStatuses ? (
+                <button type="button" onClick={() => (unfinished > 0 ? setConfirmFinish(true) : enqueue({ kind: 'finish' }))} className={secondary}>
+                  <span aria-hidden="true">📤</span> Nộp bài
+                </button>
+              ) : <span />}
               <div className="flex flex-wrap gap-3 sm:justify-end">
-                {!instantSubmit && learning.question_phase === 'awaiting_answer' && <button type="button" onClick={() => submit()} disabled={!allowed('submit_answer') || !toBackendAnswer(learning.current_question, answer ?? '')} className={primary}>Gửi câu trả lời</button>}
-                {allowed('next') && <button type="button" onClick={() => void tutor.act('next', { session_exercise_id: sessionId! })} className={primary}>Câu tiếp theo <span aria-hidden="true">→</span></button>}
+                {!instantSubmit && !resolved && <button type="button" onClick={() => submit()} disabled={serverChecking || (!instant && !tutor.state?.can_send) || !toBackendAnswer(learning.current_question, answer ?? '')} className={primary}>{serverChecking ? 'Đang kiểm tra…' : 'Gửi câu trả lời'}</button>}
+                {useStatuses
+                  ? nextTarget && <button type="button" onClick={() => goTo(nextTarget.session_exercise_id)} className={resolved ? primary : secondary}>Câu tiếp theo <span aria-hidden="true">→</span></button>
+                  : allowed('next') && <button type="button" onClick={() => void tutor.act('next', { session_exercise_id: sessionId! })} className={primary}>Câu tiếp theo <span aria-hidden="true">→</span></button>}
               </div>
             </div>
           </>
@@ -253,12 +401,12 @@ export default function LessonExercise() {
                     <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${opened ? 'bg-[#FFC957] text-[#8A4B00]' : 'bg-[#F6E7BF] text-[#9A6B00]'}`}>{level}</span>
                     Mức {level} · {name}
                   </p>
-                  {!hasQuestion ? (
+                  {!hasQuestion || navigating ? (
                     <p className="mt-2 text-sm font-semibold text-[#B49A5E]">Chưa có gợi ý</p>
                   ) : opened ? (
-                    <p className="mt-2 text-base font-semibold leading-6 text-[#193456]">{text ?? 'Tí Bot đang chuẩn bị lời gợi ý…'}</p>
+                    <p className="mt-2 text-base font-semibold leading-6 text-[#193456]">{text ?? (learning?.instant_check ? 'Câu này chưa có gợi ý cho mức này.' : 'Tí Bot đang chuẩn bị lời gợi ý…')}</p>
                   ) : (
-                    <p className="mt-2 text-sm font-semibold text-[#B49A5E]">🔒 Mở khi em trả lời sai lần {level - 1}</p>
+                    <p className="mt-2 text-sm font-semibold text-[#B49A5E]">🔒 Mở khi em trả lời sai lần {level}</p>
                   )}
                 </div>
               )
@@ -268,6 +416,20 @@ export default function LessonExercise() {
       )}
       </div>
       </div>
+
+      {confirmFinish && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2340]/40 p-4" onClick={() => setConfirmFinish(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Nộp bài" onClick={(event) => event.stopPropagation()} className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl sm:p-8">
+            <p className="text-5xl" aria-hidden="true">📤</p>
+            <p className="mt-3 text-2xl font-black text-[#193456]">Em muốn nộp bài?</p>
+            <p className="mt-2 text-lg font-semibold text-[#5A7192]">Em còn <b className="text-[#9A6B00]">{unfinished} câu</b> chưa làm xong. Câu chưa xong sẽ tính là chưa đạt. Em có chắc muốn nộp bài không?</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <button type="button" autoFocus onClick={() => setConfirmFinish(false)} className={secondary}>Làm tiếp</button>
+              <button type="button" onClick={() => { setConfirmFinish(false); enqueue({ kind: 'finish' }) }} className={primary}>Nộp bài</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

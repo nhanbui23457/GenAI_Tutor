@@ -259,6 +259,10 @@ class PostgresStore:
         if parent['mode'] == 'practice':
             if self.catalog_loader is None:
                 raise TutorError('practice_catalog_not_ready')
+            # Phiên đang làm dở mà admin đã gỡ/sửa câu: báo để trang mở phiên mới với bộ câu hiện tại.
+            outdated = getattr(getattr(self.catalog_loader, '__self__', None), 'outdated', None)
+            if parent['status'] == 'active' and outdated is not None and outdated(cursor, sid):
+                raise TutorError('practice_outdated')
             plan = tuple(self.catalog_loader(sid, deepcopy(revisions)))
         if _digest(plan) != revisions['plan_hash']:
             raise TutorError('data_revision_conflict')
