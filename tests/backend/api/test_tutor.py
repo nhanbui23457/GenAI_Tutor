@@ -293,6 +293,32 @@ def test_be_tb_19_practice_go_to_and_finish_early(client, db, admin, student, pr
     assert db.value("SELECT status FROM public.learning_sessions WHERE id=%s", (box["state"]["session_id"],)) == "completed"
 
 
+def test_be_tb_20_admin_unapproves_question_used_by_sessions(client, db, admin, student, practice_lesson):
+    """Admin gỡ duyệt câu đang có trong phiên: phiên đã nộp vẫn xem lại được; phiên đang làm báo
+    practice_outdated (trang sẽ mở phiên mới); phiên mới không còn câu bị gỡ."""
+    act, box = _practice(client, admin, student, practice_lesson)
+    learning = act("practice_start")
+    act("finish_practice")
+    done_id = box["state"]["session_id"]
+    # Phiên thứ hai (mã phiên khách mới), còn đang làm.
+    active = client.post(f"{API}/week6/sessions", headers=student.headers, json={
+        "mode": "practice", "current_lesson_id": practice_lesson["id"], "title": "Lần 2",
+        "tutor_config": config()}).json()
+    assert event(client, student, active, "practice_start").status_code == 200
+    exercise = db.value("SELECT exercise_id FROM public.session_exercises WHERE session_id=%s AND sequence_no=1",
+                        (active["session_id"],))
+    response = client.patch(f"{API}/admin/exercises/{exercise}", headers=admin.headers, json={"review_status": "rejected"})
+    assert response.status_code == 200, response.text
+    done = client.get(f"{API}/week6/sessions/{done_id}", headers=student.headers)
+    assert done.status_code == 200 and done.json()["learning"]["phase"] == "completed"
+    stale = client.get(f"{API}/week6/sessions/{active['session_id']}", headers=student.headers)
+    assert stale.status_code == 409 and stale.json()["detail"]["code"] == "practice_outdated"
+    # Bài giờ chỉ còn 7 câu đã duyệt nên phiên mới chưa mở được (thiếu 1 câu nhận biết).
+    fresh = client.post(f"{API}/week6/sessions", headers=student.headers, json={
+        "mode": "practice", "current_lesson_id": practice_lesson["id"], "title": "Lần 3", "tutor_config": config()})
+    assert fresh.status_code == 503
+
+
 def test_be_tb_17_practice_needs_complete_approved_plan(client, admin, student, practice_lesson):
     """Thiếu 1 câu vận dụng (chỉ 7 câu đã duyệt) thì vẫn chưa mở luyện tập."""
     approve_exercises(client, admin, practice_lesson["id"], practice_lesson["unit"],

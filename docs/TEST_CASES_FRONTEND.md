@@ -10,10 +10,10 @@ Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md
 
 | Nhóm | Số case | ✅ | ❌ | ⛔ |
 |---|---|---|---|---|
-| Unit/Component (mới) | 60 | 60 | 0 | 0 |
+| Unit/Component (mới) | 63 | 63 | 0 | 0 |
 | Unit/Component (có sẵn) | 60 | 60 | 0 | 0 |
 | E2E | 137 | 137 | 0 | 0 |
-| **Tổng** | **257** | **257** | **0** | **0** |
+| **Tổng** | **260** | **260** | **0** | **0** |
 
 Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked by backend**: API `/week6/sessions` chế độ practice trả 503 `practice_content_not_approved` vì DB thiếu câu hỏi đã duyệt. Phía frontend đã được kiểm tra trọn luồng (bắt đầu → sai/đúng, gợi ý → kết quả) với API giả lập mô phỏng `backend/app/tutor_mock/reducer.py`: E2E-ST-10 đến ST-13. E2E-LN-06 và LN-07 kiểm tra frontend báo đúng khi backend trả 503.
 
@@ -119,6 +119,7 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-AI-03 | Câu gợi ý | Vừa mở trang | Bấm "Internet là gì?" ngay khi nút bật | — | Gửi đúng câu đó | E2E | P2 | ✅ |
 | UT-TS-01 | Không khởi tạo lại phiên | Phiên vừa tạo | URL nhận `session_id` của chính phiên đó → gửi tin | — | Không gọi lại API phiên; `act()` gửi được | Unit | P2 | ✅ |
 | UT-TS-02 | Thử lại | Phiên đã mở | Gọi `retry()` | — | Vẫn tải lại phiên từ máy chủ | Unit | P2 | ✅ |
+| UT-TS-03, 04 | Phiên luyện tập cũ không dùng được | Phiên cũ trên URL | Tải phiên trả 409 `practice_outdated` / `data_revision_conflict`; hoặc lỗi mạng | — | 409: tự tạo phiên luyện tập mới (mã phiên khách mới), không báo lỗi; lỗi khác: báo lỗi, không tạo phiên | Unit | P1 | ✅ (3 test) |
 | UT-IC-01…09 | Chấm ngay trên trang (`lib/instantCheck.ts`) | — | Mã băm tham chiếu tính bằng `domain.answer_digest()` | 5 dạng câu; cặp nối đảo thứ tự; chữ thừa khoảng trắng / hoa thường / tổ hợp | Băm giống hệt backend; đáp án khác hoặc câu khác ra mã khác | Unit | P1 | ✅ (9 test) |
 | E2E-AI-04 | Lịch sử + F5 | — | Gửi → F5 | — | Cuộc trò chuyện có trong lịch sử, tên theo câu đầu; F5 vẫn còn tin nhắn | E2E | P1 | ✅ |
 | E2E-AI-05 | Cuộc trò chuyện mới | Đã có 1 cuộc | Bấm "Cuộc trò chuyện mới" → mở lại cuộc cũ | — | Khung trống; mở lại thấy tin cũ | E2E | P2 | ✅ |
