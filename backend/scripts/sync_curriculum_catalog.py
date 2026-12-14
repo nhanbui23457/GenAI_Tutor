@@ -69,9 +69,10 @@ def sync_catalog(connection):
                                       'WHERE textbook_edition_id=%s AND code=%s', (eid, topic_code))
                     if tid is None:
                         tid = uuid5(NAMESPACE_URL, f'genai:topic:{grade}:{code}:{topic_code}')
-                        # The source catalog has no topic titles. Keep existing
-                        # reviewed titles; expose the code for new CD topics.
-                        title = topic_code or 'Danh sách bài học'
+                        # CD lessons carry no topic title: keep existing reviewed
+                        # titles and expose the code for new CD topics. CTST/KNTT
+                        # lessons carry topic_title (same as migration 017).
+                        title = lesson.get('topic_title') or topic_code or 'Danh sách bài học'
                         cursor.execute('INSERT INTO public.curriculum_topics '
                                        '(id,textbook_edition_id,code,title,sort_order) VALUES (%s,%s,%s,%s,%s)',
                                        (tid,eid,topic_code,title,len(topics)+1))
