@@ -111,11 +111,15 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
       return true
     } catch (cause) {
       // 4xx means this exact payload was rejected. 409/5xx/timeouts keep it for safe replay.
-      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && cause.status !== 409) {
+      // practice_outdated: phiên này không dùng được nữa, gửi lại cũng vô ích.
+      const outdated = cause instanceof ApiError && cause.code === 'practice_outdated'
+      if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500 && (cause.status !== 409 || outdated)) {
         currentRecord.pendingEvent = null
         saveStored(key, currentRecord)
       }
-      setError(cause instanceof ApiError && cause.status === 503 && cause.code === 'practice_content_not_approved'
+      setError(outdated
+        ? 'Bài luyện tập vừa được thầy cô cập nhật câu hỏi. Em bấm “Thử lại” để làm bài mới nhé.'
+        : cause instanceof ApiError && cause.status === 503 && cause.code === 'practice_content_not_approved'
         ? 'Nội dung luyện tập chưa được backend bật. Bài tập sẽ không chuyển sang chấm điểm giả lập.'
         : errorMessage(cause))
       return false
@@ -156,9 +160,27 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
       record.current = stored
       saveStored(key, stored)
 
-      let current: TutorSessionState
-      if (stored.sessionId) current = await api.getTutorState(stored.sessionId)
-      else {
+      let current: TutorSessionState | null = null
+      if (stored.sessionId) {
+        try {
+          current = await api.getTutorState(stored.sessionId)
+        } catch (cause) {
+          // Phiên luyện tập dở dang có câu admin đã gỡ/sửa: bỏ phiên cũ, mở phiên mới với bộ câu
+          // hiện tại (client_session_id mới, vì cùng mã sẽ trả lại đúng phiên cũ).
+          if (mode !== 'practice' || !(cause instanceof ApiError) || cause.status !== 409
+            || !['practice_outdated', 'data_revision_conflict'].includes(cause.code ?? '')) throw cause
+          stored = {
+            ...stored,
+            createBody: { ...stored.createBody, tutor_config: { ...stored.createBody.tutor_config, client_session_id: crypto.randomUUID() } },
+            sessionId: null,
+            pendingEvent: null,
+            messages: [],
+          }
+          record.current = stored
+          saveStored(key, stored)
+        }
+      }
+      if (!current) {
         current = await api.createTutorSession(stored.createBody)
         stored = { ...stored, sessionId: current.session_id }
         record.current = stored

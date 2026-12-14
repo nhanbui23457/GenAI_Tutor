@@ -42,10 +42,12 @@ def _rows(cursor, *, lesson_id=None, session_id=None):
             JOIN public.exercises e ON e.id=se.exercise_id
             WHERE se.session_id=%s ORDER BY se.sequence_no""", (session_id,))
         exercises = cursor.fetchall()
-    return _validated_rows(cursor, exercises)
+    # Phiên đã tạo giữ nguyên bộ câu lúc bắt đầu: admin gỡ duyệt câu sau đó không làm hỏng phiên
+    # (trang kết quả vẫn mở được). Phiên còn đang làm thì PostgresStore báo practice_outdated.
+    return _validated_rows(cursor, exercises, require_approved=lesson_id is not None)
 
 
-def _validated_rows(cursor, exercises):
+def _validated_rows(cursor, exercises, *, require_approved=True):
     if not exercises:
         return []
     cursor.execute("""SELECT exercise_id,hint_level,hint_text,review_status
@@ -57,10 +59,12 @@ def _validated_rows(cursor, exercises):
     result = []
     for row in exercises:
         hints = by_id.get(row['id'], [])
-        if (row['review_status'] != 'approved' or not row['is_active'] or not row['is_reusable']
+        approved = (row['review_status'] == 'approved' and row['is_active'] and row['is_reusable']
+                    and all(h['review_status'] == 'approved' for h in hints))
+        if ((require_approved and not approved)
                 or not row['auto_gradable'] or row['cognitive_level_source'] != 'human_reviewed'
                 or [h['hint_level'] for h in hints] != [1, 2, 3]
-                or any(h['review_status'] != 'approved' or not h['hint_text'].strip() for h in hints)
+                or any(not h['hint_text'].strip() for h in hints)
                 or not row['explanation']):
             continue
         try:
@@ -101,6 +105,14 @@ class DatabasePracticeCatalog:
         # initialize() and PostgresStore.initialize() share a transaction. A
         # second connection cannot see its assignments until commit.
         self._pending = ContextVar('practice_pending_plan', default=None)
+
+    @staticmethod
+    def outdated(cursor, session_id) -> bool:
+        """Có câu trong phiên đã bị admin gỡ duyệt / sửa / ẩn kể từ lúc tạo phiên."""
+        cursor.execute("""SELECT count(*) AS n FROM public.session_exercises se
+            JOIN public.exercises e ON e.id=se.exercise_id
+            WHERE se.session_id=%s AND (e.review_status<>'approved' OR NOT e.is_active)""", (session_id,))
+        return cursor.fetchone()['n'] > 0
 
     @staticmethod
     def revision_fields():
