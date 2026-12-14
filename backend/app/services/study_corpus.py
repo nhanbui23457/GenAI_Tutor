@@ -15,7 +15,7 @@ from app.services.retrieval_catalog import ApprovedCorpus
 DATA = Path(__file__).with_name('data')
 PINS = {
     'study_notes.json': 'a0586843fc3db67c7e8d46f21d504a27dd4e4a1135dd63a778e8df57d7f6e3e4',
-    'textbook_catalog.json': '2cff4f45c39870be10b989b9835d1df486a6b0a1fc51f794be06c4296e1400cb',
+    'textbook_catalog.json': 'f43b0f1f0e769d37f71bb1df7386caa4074c6035ff9978292464a97012cf9008',
 }
 
 

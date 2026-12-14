@@ -17,7 +17,9 @@ router = APIRouter(prefix='/api/v1/workbook', tags=['workbook'])
 def _require_lesson(grade: int, series: str, code: str) -> None:
     # Bài trong sách gốc hoặc bài admin tự thêm (đang hiện) đều mở được; bài chưa có câu thì trả danh sách rỗng.
     book = textbook(grade, series)
-    if book and code in {item['lesson_code'] for item in book['lessons']}:
+    if not book:  # lớp/bộ sách không hỗ trợ: không cần hỏi DB
+        raise APIError(404, 'lesson_not_found', 'Không tìm thấy bài học.')
+    if code in {item['lesson_code'] for item in book['lessons']}:
         return
     if any(row['code'] == code for row in list_lessons(grade, series)):
         return

@@ -232,7 +232,8 @@ def all_books(database):
         for order, lesson in enumerate(textbook(grade, series)["lessons"]):
             topic = db.value("INSERT INTO public.curriculum_topics(textbook_edition_id, code, title) VALUES (%s, %s, %s) "
                              "ON CONFLICT (textbook_edition_id, code) DO UPDATE SET code=EXCLUDED.code RETURNING id",
-                             (edition, lesson["topic_code"] or "CHUNG", lesson["topic_code"] or "Chung"))
+                             (edition, lesson["topic_code"] or "CHUNG",
+                              lesson.get("topic_title") or lesson["topic_code"] or "Chung"))
             exists = db.value("SELECT 1 FROM public.lessons l JOIN public.curriculum_topics t ON t.id=l.curriculum_topic_id "
                               "WHERE t.textbook_edition_id=%s AND l.code=%s", (edition, lesson["lesson_code"]))
             if not exists:
