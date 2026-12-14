@@ -49,12 +49,15 @@ export default function ExerciseResult() {
   }, [sessionId])
 
   const practice = state?.mode === 'practice' ? state.learning : null
-  const navState = location.state as { backendSummary?: Summary; completedCount?: number } | null
+  const navState = location.state as { backendSummary?: Summary; completedCount?: number; totalCount?: number } | null
   const summary: Summary | undefined = demo ? DEMO.summary : practice?.summary ?? navState?.backendSummary
   const completedCount = demo ? DEMO.completed : practice?.completed_count ?? navState?.completedCount ?? 0
   const firstTry = summary?.correct_first_attempt_count ?? 0
   const afterRetry = Math.max(0, (summary?.correct_eventually_count ?? 0) - firstTry)
-  const rate = completedCount ? Math.round((firstTry / completedCount) * 100) : 0
+  // Em được nộp bài khi chưa làm hết: câu chưa xong tính là chưa đạt nên tỉ lệ chia cho cả bài.
+  const totalCount = Math.max(completedCount, demo ? 8 : practice?.questions?.length || navState?.totalCount || completedCount)
+  const skipped = totalCount - completedCount
+  const rate = totalCount ? Math.round((firstTry / totalCount) * 100) : 0
   const message = verdict(rate)
   const topicLink = lesson ? paths.topic(lesson.grade_level, lesson.topic_code, lesson.series_code) : paths.home
 
@@ -88,10 +91,11 @@ export default function ExerciseResult() {
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat icon="📝" value={completedCount} unit="câu" label="Đã hoàn thành" tone="bg-[#EAF2FF]" />
+          <div className={`mt-8 grid grid-cols-2 gap-4 ${skipped ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+            <Stat icon="📝" value={completedCount} unit={skipped ? `/${totalCount} câu` : 'câu'} label="Đã hoàn thành" tone="bg-[#EAF2FF]" />
             <Stat icon="🎯" value={firstTry} unit="câu" label="Đúng ngay lần đầu" tone="bg-[#E7F5ED]" />
             <Stat icon="💪" value={afterRetry} unit="câu" label="Đúng sau khi thử lại" tone="bg-[#FFF5DC]" />
+            {skipped > 0 && <Stat icon="⏭️" value={skipped} unit="câu" label="Chưa làm xong" tone="bg-[#F1F5FC]" />}
             <Stat icon="🔁" value={summary.total_attempts} unit="lượt" label="Số lần trả lời" tone="bg-[#F0ECFC]" />
           </div>
         </>}
