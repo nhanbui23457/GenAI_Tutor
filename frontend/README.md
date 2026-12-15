@@ -74,7 +74,7 @@ Khách ──► /about (Giới thiệu) ──► /register ──► /login
 | Bài học của em | `/lessons/:grade` | Về danh sách chủ đề của lớp đã chọn |
 | Tiến độ | `/progress` | Số bài đã học, câu đã luyện, tỉ lệ đúng ngay lần đầu, chuỗi ngày học, biểu đồ 14 ngày, tiến độ theo chủ đề, hoạt động gần đây |
 | Ôn luyện | `/review` | **Bài học cần luyện tập** (chưa làm xong, phải xem đáp án, hoặc đúng ngay lần đầu dưới 70%), bài yếu nhất ở đầu, nút **Luyện lại →**; cuối trang là các bài đã vững |
-| Gia sư của em | `/ai-tutor` | Hỏi đáp tự do về Tin học, có sẵn câu hỏi gợi ý; lưu lịch sử các cuộc trò chuyện |
+| Gia sư của em | `/ai-tutor` | Hỏi đáp tự do về Tin học, có sẵn câu hỏi gợi ý; lưu lịch sử các cuộc trò chuyện (đổi tên được); mở trang là vào cuộc gần nhất |
 | Menu tài khoản | `/profile`, `/about` | Hồ sơ (sửa tên hiển thị, đổi lớp, thành tích), Quản trị (chỉ admin), Giới thiệu, Đăng xuất |
 
 ### 2.3. Quản trị viên (admin)

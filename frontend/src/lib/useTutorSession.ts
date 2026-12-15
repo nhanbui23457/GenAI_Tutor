@@ -52,6 +52,9 @@ function saveStored(key: string, value: StoredSession) {
   }
 }
 
+// Bài chưa đủ câu luyện tập đã duyệt (backend trả 503 practice_content_not_approved): báo cho học sinh hiểu.
+const PRACTICE_NOT_READY = 'Bài này đang được thầy cô chuẩn bị câu hỏi luyện tập. Em làm vở bài tập hoặc quay lại sau nhé!'
+
 function appendMessages(previous: TutorMessage[], incoming: TutorMessage[]) {
   return [...new Map([...previous, ...incoming].map((message) => [message.id, message])).values()]
 }
@@ -120,7 +123,7 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
       setError(outdated
         ? 'Bài luyện tập vừa được thầy cô cập nhật câu hỏi. Em bấm “Thử lại” để làm bài mới nhé.'
         : cause instanceof ApiError && cause.status === 503 && cause.code === 'practice_content_not_approved'
-        ? 'Nội dung luyện tập chưa được backend bật. Bài tập sẽ không chuyển sang chấm điểm giả lập.'
+        ? PRACTICE_NOT_READY
         : errorMessage(cause))
       return false
     }
@@ -204,7 +207,7 @@ export function useTutorSession(mode: TutorMode, lessonId: string, title: string
       }
     } catch (cause) {
       setError(cause instanceof ApiError && cause.status === 503 && cause.code === 'practice_content_not_approved'
-        ? 'Nội dung luyện tập chưa được backend bật. Bài tập sẽ không chuyển sang chấm điểm giả lập.'
+        ? PRACTICE_NOT_READY
         : errorMessage(cause))
     } finally {
       locked.current = false

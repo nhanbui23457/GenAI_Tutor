@@ -294,10 +294,13 @@ export const studentRoutes = [
 
   /* ----- Lịch sử phiên ----- */
   ['GET', /^\/learning-sessions$/, studentOnly(({ state, me, url, send }) => send(200,
-    page([...state.sessions.values()].filter((s) => s.owner === me.id && (s.mode !== 'free_chat' || s.messages.length)).sort(byNewest).map(toListItem), url)))],
+    // Như backend: mặc định trả mọi phiên; skip_empty_chats=true bỏ cuộc trò chuyện chưa hỏi câu nào.
+    page([...state.sessions.values()].filter((s) => s.owner === me.id
+      && (url.searchParams.get('skip_empty_chats') !== 'true' || s.mode !== 'free_chat' || s.messages.length)).sort(byNewest).map(toListItem), url)))],
   ['PATCH', /^\/learning-sessions\/([^/]+)\/title$/, studentOnly(({ state, path, body, send }) => {
     const session = state.sessions.get(path.split('/')[2])
-    if (session) session.title = body.title
+    // Như backend: đổi tên tính là hoạt động mới (updated_at tăng).
+    if (session) { session.title = body.title; session.updated = now() }
     return send(200, { id: path.split('/')[2], title: body.title })
   })],
 

@@ -505,7 +505,9 @@ export const api = {
   }, false),
   me: (signal?: AbortSignal) => request<Student>('/auth/me', { signal }),
   adminMe: (signal?: AbortSignal) => request<Student>('/auth/admin', { signal }),
-  sessions: (cursor?: string | null, signal?: AbortSignal) => request<Page<LearningSession>>(`/learning-sessions${pageQuery(20, cursor)}`, { signal }),
+  /** skipEmptyChats: bỏ cuộc trò chuyện Gia sư chưa hỏi câu nào (trang Tiến độ không tính là phiên học). */
+  sessions: (cursor?: string | null, signal?: AbortSignal, skipEmptyChats = false) =>
+    request<Page<LearningSession>>(`/learning-sessions${pageQuery(20, cursor)}${skipEmptyChats ? '&skip_empty_chats=true' : ''}`, { signal }),
   session: (id: string, signal?: AbortSignal) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}`, { signal }),
   createSession: (title?: string) => request<LearningSession>('/learning-sessions', { method: 'POST', body: JSON.stringify({ mode: 'free_chat', title }) }),
   renameSession: (id: string, title: string) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}/title`, { method: 'PATCH', body: JSON.stringify({ title }) }),

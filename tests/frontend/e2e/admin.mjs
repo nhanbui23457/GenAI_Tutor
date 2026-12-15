@@ -31,6 +31,34 @@ process.exitCode = await suite('admin', (check) => {
     for (const path of ['GET /admin/topics', 'GET /admin/lessons', 'GET /admin/students']) assert.ok(api.requests.includes(path), `Thiếu ${path}`)
   })
 
+  check('E2E-AD-02b', 'Tổng quan: học sinh chưa chọn lớp có dòng riêng, "Tổng cộng" khớp ô số học sinh', async ({ page, context }) => {
+    const { api } = await loggedIn(context, page, { role: 'admin' })
+    addUser(api, { name: 'Học sinh lớp 3', grade: 3 })
+    addUser(api, { name: 'Học sinh lớp 5', grade: 5 })
+    addUser(api, { name: 'Học sinh mới', grade: null })
+    await page.reload()
+    const metrics = page.getByRole('region', { name: 'Số liệu tổng' })
+    await metrics.getByText('học sinh', { exact: true }).waitFor()
+    await page.waitForLoadState('networkidle')
+    const row = page.getByRole('row', { name: /Chưa chọn lớp/ })
+    await row.waitFor()
+    assert.match((await row.innerText()).replace(/\s+/g, ' '), /Chưa chọn lớp — — 1$/)
+    const studentsMetric = (await metrics.innerText()).match(/(\d+)\s*học sinh/)?.[1]
+    const totalCells = await page.getByRole('row', { name: /Tổng cộng/ }).getByRole('cell').allInnerTexts()
+    assert.equal(studentsMetric, '3')
+    assert.equal(totalCells.at(-1), '3')
+  })
+
+  check('E2E-AD-02c', 'Tổng quan: mọi học sinh đã chọn lớp → không có dòng "Chưa chọn lớp"', async ({ page, context }) => {
+    const { api } = await loggedIn(context, page, { role: 'admin' })
+    addUser(api, { name: 'Học sinh lớp 4', grade: 4 })
+    await page.reload()
+    await page.getByRole('row', { name: /Tổng cộng/ }).waitFor()
+    await page.waitForLoadState('networkidle')
+    assert.equal(await page.getByRole('row', { name: /Chưa chọn lớp/ }).count(), 0)
+    assert.equal((await page.getByRole('row', { name: /Tổng cộng/ }).getByRole('cell').allInnerTexts()).at(-1), '1')
+  })
+
   check('E2E-AD-03', 'Quản lý học sinh: hiện danh sách, tìm theo tên', async ({ page, context }) => {
     const { api } = await loggedIn(context, page, { role: 'admin' })
     addUser(api, { name: 'Trần Minh Khang', grade: 3 })
