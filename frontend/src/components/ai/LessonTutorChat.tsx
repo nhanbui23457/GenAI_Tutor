@@ -29,6 +29,15 @@ const ACTION_TEXT: Record<string, string> = {
   next: '➡️ Sang câu tiếp theo',
 }
 
+// Thao tác backend trả lời bằng câu cố định, không gọi Tí Bot (LOCAL_ACTIONS trong
+// backend/app/tutor_mock/orchestration.py): không có gì để em đọc trong khung chat.
+const BACKEND_ACTIONS = new Set(['set_context', 'ready_for_practice', 'practice_start', 'next', 'go_to', 'finish_practice', 'retry_answer'])
+
+function isBackendAction(content: string) {
+  const match = /^Thao tác:\s*(\w+)$/.exec(content.trim())
+  return !!match && BACKEND_ACTIONS.has(match[1])
+}
+
 function studentText(content: string) {
   const match = /^Thao tác:\s*(\w+)$/.exec(content.trim())
   return match ? ACTION_TEXT[match[1]] ?? content : content
@@ -80,11 +89,12 @@ export default function LessonTutorChat({
       setAsked(null)
     }
   }
-  // Ẩn thao tác đặt ngữ cảnh (lời "Thao tác: set_context" và câu trả lời đi kèm).
-  const hiddenEvents = new Set(messages.filter((m) => m.role === 'user' && /^Thao tác:\s*set_context$/.test(m.content.trim())).map((m) => m.event_id))
+  // Ẩn các thao tác backend tự xử lý (lời "Thao tác: <mã>" và câu trả lời cố định
+  // "Backend đã xử lý thao tác." đi kèm), ví dụ đặt ngữ cảnh hay nút "Em sẵn sàng làm bài".
+  const hiddenEvents = new Set(messages.filter((m) => m.role === 'user' && isBackendAction(m.content)).map((m) => m.event_id))
   const visible = messages.filter((m) => !hiddenEvents.has(m.event_id))
   const lastId = visible.at(-1)?.id
-  const lastBot = [...messages].reverse().find((message) => message.role === 'assistant')?.content ?? greeting
+  const lastBot = [...visible].reverse().find((message) => message.role === 'assistant')?.content ?? greeting
 
   useEffect(() => {
     const box = scrollRef.current

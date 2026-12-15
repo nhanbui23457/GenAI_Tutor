@@ -91,7 +91,7 @@ Khu quản trị có khung riêng: menu sáng bên trái (Tổng quan, Lớp h�
 4. **Câu hỏi** (`/admin/questions`): Lớp → Chủ đề → Bài học → danh sách câu hỏi của bài.
    - Lọc theo dạng, tìm kiếm, **+ Thêm câu hỏi**; mỗi câu có **Xem** (hiện như học sinh thấy, đáp án tô xanh), **Sửa**, **Xóa**.
    - Form câu hỏi: chọn 1 trong 8 dạng, mức độ, trạng thái duyệt (Nháp / Chờ duyệt / Đã duyệt), đề bài (có chèn ảnh), phần đáp án đổi theo dạng, giải thích và gợi ý 3 cấp.
-5. **Học sinh** (`/admin/students`): 4 ô thống kê, khung **Cần quan tâm**, thẻ từng học sinh (tiến độ, điểm, sao, lần học gần nhất); lọc theo lớp / tình trạng, tìm tên hoặc email, sắp xếp. **Xem chi tiết** để ghi chú, đánh dấu cần hỗ trợ, khóa / mở khóa tài khoản.
+5. **Học sinh** (`/admin/students`): 4 ô thống kê, khung **Cần quan tâm**, thẻ từng học sinh (tiến độ, điểm, sao, lần học gần nhất); lọc theo lớp / tình trạng, tìm tên hoặc email, sắp xếp. **Xem chi tiết** để đặt lại mật khẩu, khóa / mở khóa tài khoản.
 
 > **Lưu ý:** ở khu quản trị, danh sách lớp / chủ đề / bài học và nội dung bài là dữ liệu thật. Mọi thao tác thêm, sửa, xóa và trang Học sinh (dữ liệu mẫu) **chưa lưu vào CSDL** vì backend chưa có API ghi — tải lại trang là mất.
 

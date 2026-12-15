@@ -229,10 +229,12 @@ export default function LessonExercise() {
         try { await act('submit_answer', { session_exercise_id: exerciseId!, student_answer: studentAnswer }) } finally { setGrading(false) }
       }
     } else if (head?.kind === 'goto') {
+      // Chỉ bỏ thao tác khỏi hàng SAU khi máy chủ trả lời: trong lúc chờ trang vẫn hiện
+      // "Đang mở câu…", không hiện lại câu cũ (em tưởng bấm hỏng rồi bấm lần nữa).
       if (head.exerciseId === exerciseId) run = async () => pop()
-      else if (actions.includes('go_to')) run = async () => { pop(); await act('go_to', { session_exercise_id: head.exerciseId }) }
+      else if (actions.includes('go_to')) run = async () => { try { await act('go_to', { session_exercise_id: head.exerciseId }) } finally { pop() } }
     } else if (head?.kind === 'finish') {
-      if (actions.includes('finish_practice')) run = async () => { pop(); await act('finish_practice') }
+      if (actions.includes('finish_practice')) run = async () => { try { await act('finish_practice') } finally { pop() } }
     }
     if (!run) return
     acting.current = true

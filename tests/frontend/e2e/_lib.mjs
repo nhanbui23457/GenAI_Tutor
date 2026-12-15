@@ -123,7 +123,7 @@ export async function mockApi(context, options = {}) {
 
 export function addUser(state, { name = 'Học sinh E2E', email = uniqueEmail(), password = 'MatKhau123!', role = 'student', grade = null } = {}) {
   const student = makeStudent(name, email, role)
-  state.users.set(email, { student, password, active: true, note: null })
+  state.users.set(email, { student, password, active: true })
   state.profiles.set(student.id, { name, grade_level: grade, school: '' })
   return { student, email, password }
 }

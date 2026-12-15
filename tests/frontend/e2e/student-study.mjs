@@ -292,6 +292,25 @@ process.exitCode = await suite('student-study', (check) => {
     assert.equal(moves, 4)
   })
 
+  check('E2E-ST-10e', 'Luyện tập khi máy chủ chậm: bấm "Câu tiếp theo" → hiện "Đang mở câu 2…" tới khi mở xong, không hiện lại câu cũ', async ({ page, context }) => {
+    const { api } = await student(context, page, { practice: true })
+    await go(page, `${LESSON}/practice`)
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await page.getByText('Câu 1', { exact: true }).waitFor()
+    await page.getByRole('radio', { name: /Bàn phím/ }).click()
+    await page.getByText('Bàn phím có các phím chữ để gõ.').waitFor()
+    await page.route('**/api/v1/week6/sessions/*/events', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.fallback() })
+    await page.getByRole('button', { name: /Câu tiếp theo/ }).click()
+    await page.getByText('Đang mở câu 2…').waitFor({ timeout: 500 })
+    // Giữa lúc chờ máy chủ: vẫn là màn "đang mở", không có lại Câu 1 và nút "Câu tiếp theo".
+    await page.waitForTimeout(800)
+    assert.equal(await page.getByText('Đang mở câu 2…').count(), 1)
+    assert.equal(await page.getByText('Câu 1', { exact: true }).count(), 0)
+    assert.equal(await page.getByRole('button', { name: /Câu tiếp theo/ }).count(), 0)
+    await page.getByText('Câu 2', { exact: true }).waitFor({ timeout: 15000 })
+    assert.equal(api.calls.filter((c) => c.body?.action === 'go_to').length, 1)
+  })
+
   check('E2E-ST-10d', 'Luyện tập: nộp bài khi chưa làm hết → hỏi lại; Làm tiếp ở lại, Nộp bài sang trang kết quả có số câu chưa xong', async ({ page, context }) => {
     const { api } = await student(context, page, { practice: true })
     await go(page, `${LESSON}/practice`)

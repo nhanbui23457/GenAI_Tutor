@@ -95,6 +95,16 @@ def test_be_ad_06_hidden_lesson_disappears_for_students(client, admin, student, 
     assert client.get(f"{API}/lessons/{lesson['id']}", headers=student.headers).status_code == 404
 
 
+def test_be_ad_06b_restore_hidden_lesson(client, admin, student, lesson):
+    """Nút "Khôi phục" gửi PATCH {is_active: true}: bài hiện lại cho học sinh, nội dung giữ nguyên."""
+    assert client.delete(f"{ADMIN}/lessons/{lesson['id']}", headers=admin.headers).status_code == 204
+    response = client.patch(f"{ADMIN}/lessons/{lesson['id']}", headers=admin.headers, json={"is_active": True})
+    assert response.status_code == 200, response.text
+    assert response.json()["is_active"] is True
+    assert response.json()["title"] == lesson["title"] and response.json()["content_md"] == lesson["content_md"]
+    assert client.get(f"{API}/lessons/{lesson['id']}", headers=student.headers).status_code == 200
+
+
 def test_be_ad_07_update_unknown_record_is_404(client, admin):
     response = client.patch(f"{ADMIN}/lessons/{uuid.uuid4()}", headers=admin.headers, json={"title": "X"})
     assert response.status_code == 404
@@ -186,10 +196,10 @@ def test_be_ad_13_list_students_without_private_fields(client, admin, student):
     assert not {"pin_hash", "password", "recovery_code_hash"} & set(row)
 
 
-def test_be_ad_14_admin_note_and_disable_student(client, admin, student):
-    response = client.patch(f"{ADMIN}/students/{student.id}", headers=admin.headers,
-                            json={"admin_note": "Cần hỗ trợ thêm", "is_active": False})
+def test_be_ad_14_disable_and_enable_student(client, admin, student):
+    response = client.patch(f"{ADMIN}/students/{student.id}", headers=admin.headers, json={"is_active": False})
     assert response.status_code == 200, response.text
+    assert response.json() == {"id": str(student.id), "is_active": False}
     assert login(client, student["email"]).status_code == 401
     client.patch(f"{ADMIN}/students/{student.id}", headers=admin.headers, json={"is_active": True})
     assert login(client, student["email"]).status_code == 200

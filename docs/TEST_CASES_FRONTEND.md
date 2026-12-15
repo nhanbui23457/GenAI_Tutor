@@ -10,10 +10,10 @@ Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md
 
 | Nhóm | Số case | ✅ | ❌ | ⛔ |
 |---|---|---|---|---|
-| Unit/Component (mới) | 63 | 63 | 0 | 0 |
+| Unit/Component (mới) | 66 | 66 | 0 | 0 |
 | Unit/Component (có sẵn) | 60 | 60 | 0 | 0 |
-| E2E | 137 | 137 | 0 | 0 |
-| **Tổng** | **260** | **260** | **0** | **0** |
+| E2E | 138 | 138 | 0 | 0 |
+| **Tổng** | **264** | **264** | **0** | **0** |
 
 Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked by backend**: API `/week6/sessions` chế độ practice trả 503 `practice_content_not_approved` vì DB thiếu câu hỏi đã duyệt. Phía frontend đã được kiểm tra trọn luồng (bắt đầu → sai/đúng, gợi ý → kết quả) với API giả lập mô phỏng `backend/app/tutor_mock/reducer.py`: E2E-ST-10 đến ST-13. E2E-LN-06 và LN-07 kiểm tra frontend báo đúng khi backend trả 503.
 
@@ -104,6 +104,7 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-ST-10 | Luyện tập trọn bài | Bài có câu đã duyệt | Học bài → Em sẵn sàng → Bắt đầu → câu 1 sai 2 lần rồi đúng → câu 2 → câu 3 sắp xếp → kết quả → Xem tiến độ | — | Chưa mở gợi ý nào; sai lần 1 mở mức 1, sai lần 2 mở mức 2, mức 3 vẫn khóa; đúng hiện đáp án + giải thích; kết quả 3 câu / đúng ngay 2 / thử lại 1 / 5 lượt / 67% "Làm tốt lắm!" | E2E | P1 | ✅ |
 | E2E-ST-10b | Luyện tập khi máy chủ chậm | Mỗi thao tác lưu lên máy chủ chậm 1,5 giây | Chọn sai → bấm lại đúng lựa chọn đó → chọn đáp án đúng | — | Dưới 0,5 giây đã hiện "Chưa đúng" + gợi ý mức 1 (trang tự chấm bằng mã băm đáp án, không có dòng "đang chấm"); bấm lại lựa chọn vừa sai không tính thêm lần sai; chọn đúng hiện "Chính xác!" ngay; máy chủ nhận đủ 2 lần nộp theo thứ tự rồi hiện lời giải thích | E2E | P1 | ✅ |
 | E2E-ST-10c | Luyện tập: hàng số câu 1–8 | Bài có câu đã duyệt | Chưa trả lời bấm "Câu tiếp theo" → câu 2 làm sai → bấm số 3 → bấm số 1 làm đúng → "Câu tiếp theo" | — | Sang câu khác được khi chưa xong; ô số đổi màu/nhãn "chưa làm" → "đang làm" → "đã đúng"; "Câu tiếp theo" nhảy tới câu chưa xong kế tiếp; quay lại câu 2 vẫn còn gợi ý mức 1; "Đã xong 1/3 câu"; 4 lần `go_to` | E2E | P1 | ✅ |
+| E2E-ST-10e | Luyện tập: chuyển câu khi máy chủ chậm | Làm đúng câu 1; máy chủ chậm 1,5 giây | Bấm "Câu tiếp theo" | — | Hiện "Đang mở câu 2…" suốt lúc chờ, không hiện lại câu 1 và nút "Câu tiếp theo"; mở câu 2 với đúng 1 lần `go_to` | E2E | P1 | ✅ |
 | E2E-ST-10d | Luyện tập: nộp bài sớm | Làm đúng câu 1, còn 2 câu | Bấm "Nộp bài" → "Làm tiếp" → bấm lại "Nộp bài" → "Nộp bài" | — | Hộp hỏi "Em còn 2 câu chưa làm xong"; Làm tiếp thì ở lại, chưa gửi gì; Nộp bài gửi `finish_practice` một lần, sang trang kết quả: "Đã hoàn thành 1/3 câu", "Chưa làm xong 2 câu", tỉ lệ 33% (câu chưa xong tính là chưa đạt) | E2E | P1 | ✅ |
 | E2E-ST-11 | Luyện tập dở dang | Làm xong câu 1 rồi rời đi | Mở /progress → bấm phiên luyện tập | — | "1/3 câu", nhãn "Đang học"; mở lại đúng câu đang làm, đi tiếp được câu 2 | E2E | P1 | ✅ |
 | E2E-ST-12 | Luyện tập: lỗi khi nộp | events trả 500 một lần | Chọn đáp án → Thử lại | — | Trang vẫn hiện "Chính xác!" ngay; báo lỗi lưu; Thử lại gửi lại đáp án đã chọn, máy chủ lưu xong thì hiện lời giải thích | E2E | P2 | ✅ |
@@ -125,6 +126,9 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-AI-05 | Cuộc trò chuyện mới | Đã có 1 cuộc | Bấm "Cuộc trò chuyện mới" → mở lại cuộc cũ | — | Khung trống; mở lại thấy tin cũ | E2E | P2 | ✅ |
 | E2E-AI-06 | Lỗi máy chủ | `/events` trả 500 | Gửi câu hỏi | — | "Dịch vụ tạm thời không khả dụng…", có nút Thử lại | E2E | P1 | ✅ |
 | E2E-AI-07 | Ô nhập rỗng | — | Bấm Gửi khi trống | — | Không gửi request | E2E | P3 | ✅ |
+| UT-CH-01 | Khung chat ẩn thao tác backend | Phiên học bài có "Thao tác: ready_for_practice" + "Backend đã xử lý thao tác." | Mở khung chat (Tìm hiểu thêm với gia sư) | — | Không hiện "Em sẵn sàng làm bài" và "Backend đã xử lý thao tác."; hiện lời chào | Component | P1 | ✅ |
+| UT-CH-02 | Vẫn hiện hội thoại thật | Có set_context + một câu hỏi/trả lời | Mở khung chat | — | Hiện câu hỏi và câu trả lời; ẩn thao tác đặt ngữ cảnh | Component | P1 | ✅ |
+| UT-CH-03 | Đọc to | Câu trả lời thật rồi tới thao tác ẩn | Bấm nút loa | — | Đọc câu trả lời thật gần nhất, không đọc "Backend đã xử lý thao tác." | Component | P2 | ✅ |
 | E2E-SM-01 | Lịch sử dài | 22 cuộc trò chuyện | Mở /ai-tutor → Xem thêm | — | Hiện 20 cuộc mới nhất; Xem thêm tải cuộc cũ, hết thì ẩn nút | E2E | P2 | ✅ |
 | E2E-SM-02 | Mở cuộc cũ | 1 cuộc có tin nhắn | Bấm cuộc trong lịch sử | — | Hiện đúng tin nhắn cũ | E2E | P2 | ✅ |
 | E2E-SM-03 | Lỗi tải lịch sử | /week6/sessions trả 500 | Mở trang → Thử lại | — | Báo lỗi trong khung lịch sử; Thử lại tải được | E2E | P2 | ✅ |
@@ -179,7 +183,7 @@ E2E-AD-06 (admin bị hạ quyền) nằm ở mục 3. Phân quyền.
 | E2E-AD-03 | Học sinh | 2 học sinh | Mở /admin/students → tìm "Thu Hà" | — | Lọc đúng | E2E | P2 | ✅ |
 | E2E-AD-09 | Lọc / sắp xếp học sinh | 3 HS: lớp 3, lớp 4 (đã khóa, học 5 bài), chưa chọn lớp | Lọc Lớp 4, Chưa chọn lớp, Đã khóa → Xóa bộ lọc → sắp theo "Học nhiều bài nhất" | — | Số "Hiển thị x / 3" đúng; HS học nhiều nhất lên đầu | E2E | P2 | ✅ |
 | E2E-AD-10 | Mục "Chưa bắt đầu học" | 1 HS chưa học bài nào | Bấm tên HS trong mục | — | Mở hộp chi tiết của HS đó | E2E | P3 | ✅ |
-| E2E-AD-11 | Ghi chú giáo viên | 1 HS | Mở chi tiết → nhập ghi chú → Lưu ghi chú | "Cần ôn lại phần chuột" | Nút bị khóa khi chưa đổi; báo "Đã lưu ghi chú."; ghi chú hiện trên thẻ; PATCH đúng body | E2E | P2 | ✅ |
+| E2E-AD-11 | Không còn ghi chú giáo viên | 1 HS | Mở chi tiết học sinh | — | Không có ô "Ghi chú của giáo viên", nút "Lưu ghi chú"; thẻ học sinh không hiện ghi chú | E2E | P3 | ✅ |
 | E2E-AD-12 | Khóa / mở khóa tài khoản | 1 HS | Khóa (Hủy rồi Đồng ý) → đăng xuất → HS đăng nhập → mở khóa → đăng nhập lại | — | Hủy thì không gửi; khóa xong có 🔒; HS bị từ chối đăng nhập; mở khóa thì vào được | E2E | P1 | ✅ |
 | E2E-AD-13 | Đặt lại mật khẩu | 1 HS | Nhập 3 ký tự → Đặt; nhập mật khẩu 11 ký tự → Đặt → HS đăng nhập bằng mật khẩu cũ rồi mới | abc / MatKhauMoi9 | Dưới 8 ký tự trình duyệt chặn, không gửi; mật khẩu cũ bị từ chối, mật khẩu mới vào được | E2E | P1 | ✅ |
 | E2E-AD-14 | Lỗi tải danh sách HS | API trả 500 | Mở /admin/students → Thử lại | — | Báo lỗi; Thử lại hiện danh sách | E2E | P2 | ✅ |

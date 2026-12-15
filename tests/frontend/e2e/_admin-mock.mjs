@@ -233,19 +233,20 @@ export const adminRoutes = [
   /* ----- Học sinh ----- */
   ['GET', /^\/admin\/students$/, adminOnly(({ state, send }) => send(200,
     [...state.users.values()].filter((user) => user.student.role === 'student').map((user) => ({
-      id: user.student.id, email: user.student.email, name: user.student.name, is_active: user.active, admin_note: user.note,
+      id: user.student.id, email: user.student.email, name: user.student.name, is_active: user.active,
       grade_level: state.profiles.get(user.student.id)?.grade_level ?? null, school: state.profiles.get(user.student.id)?.school || null,
       lessons_started: user.started ?? 1, lessons_completed: user.completed ?? 0,
     }))))],
   ['PATCH', /^\/admin\/students\/[^/]+$/, adminOnly(({ state, path, body, send }) => {
     const user = [...state.users.values()].find((item) => item.student.id === idAt(path, 3) && item.student.role === 'student')
     if (!user) return error(send, 404, 'not_found', 'Không tìm thấy học sinh.')
+    // Như backend (StudentPatch): chỉ nhận is_active, trường khác bị từ chối.
+    if (Object.keys(body).some((key) => key !== 'is_active')) return error(send, 422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
     if ('is_active' in body) {
       user.active = body.is_active
       if (!user.active) for (const [token, student] of state.tokens) if (student.id === user.student.id) state.tokens.delete(token)
     }
-    if ('admin_note' in body) user.note = body.admin_note
-    return send(200, { id: user.student.id, is_active: user.active, admin_note: user.note })
+    return send(200, { id: user.student.id, is_active: user.active })
   })],
   ['POST', /^\/admin\/students\/[^/]+\/reset-password$/, adminOnly(({ state, path, body, send }) => {
     const user = [...state.users.values()].find((item) => item.student.id === idAt(path, 3) && item.student.role === 'student')
