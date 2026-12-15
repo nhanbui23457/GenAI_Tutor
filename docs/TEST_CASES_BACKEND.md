@@ -16,11 +16,11 @@ Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#
 | Vở bài tập, điểm yếu (BE-WB) | 16 | 16 | 0 | 0 |
 | Gia sư Tí Bot (BE-TB) | 20 | 20 | 0 | 0 |
 | Truy xuất kiến thức (BE-RT) | 3 | 3 | 0 | 0 |
-| Quản trị (BE-AD) | 27 | 27 | 0 | 0 |
+| Quản trị (BE-AD) | 28 | 28 | 0 | 0 |
 | E2E thật FE ↔ BE ↔ DB (E2E-BE) | 12 | 12 | 0 | 0 |
-| **Tổng** | **124** | **124** | **0** | **0** |
+| **Tổng** | **125** | **125** | **0** | **0** |
 
-Lệnh: `cd tests/backend; python -m pytest` → `126 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
+Lệnh: `cd tests/backend; python -m pytest` → `137 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
 
 **Độ phủ API: 69/69 endpoint** (mọi cặp phương thức + đường dẫn trong OpenAPI của backend) đều được bộ `api/` gọi tới. Đã đo bằng cách ghi lại các route thật mà backend xử lý trong lúc chạy test.
 Test theo module (`tests/backend/modules`): 529 + 201 pass, xem mục 8.
@@ -181,6 +181,7 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-04 | Mã chủ đề trùng | Đã có chủ đề | Tạo lại cùng mã | — | 409 | API | P2 | ✅ |
 | BE-AD-05 | Bài học: thêm, sửa | Có chủ đề | Tạo bài, sửa tên và nội dung | — | Danh sách admin thấy nội dung mới | API | P1 | ✅ |
 | BE-AD-06 | Ẩn bài với học sinh | Có bài | Admin xóa bài | — | Học sinh `GET /lessons/{id}` thì 404 | API | P1 | ✅ |
+| BE-AD-06b | Khôi phục bài đã ẩn | Bài đã ẩn | `PATCH /admin/lessons/{id}` `{is_active: true}` (nút "Khôi phục") | — | 200, `is_active=true`, tên và nội dung giữ nguyên; học sinh mở lại được bài | API | P1 | ✅ |
 | BE-AD-07 | Sửa bản ghi không tồn tại | — | `PATCH /admin/lessons/{uuid}` | — | 404 | API | P3 | ✅ |
 | BE-AD-08 | Câu luyện tập mới là nháp | Có bài | `POST /admin/exercises` | Trắc nghiệm, đáp án B | 201, `review_status=draft`, có trong danh sách | API | P1 | ✅ |
 | BE-AD-09 | Duyệt câu hỏi | Câu nháp có kiến thức | Duyệt khi chưa có gợi ý; gửi 2 gợi ý; gửi 3 gợi ý rồi duyệt | — | Bị từ chối; 422; được duyệt | API | P1 | ✅ |
@@ -191,7 +192,7 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-11 | Xóa câu luyện tập | Có câu | `DELETE` | — | 204, câu không còn hoạt động | API | P2 | ✅ |
 | BE-AD-12 | Câu hỏi sai loại | — | `question_type` không tồn tại | — | 422 | API | P3 | ✅ |
 | BE-AD-13 | Danh sách học sinh | Có học sinh | `GET /admin/students` | — | Có email; không có hash mật khẩu | API | P1 | ✅ |
-| BE-AD-14 | Ghi chú, khóa, mở khóa | Có học sinh | Ghi chú + khóa; mở khóa | — | Khóa thì không đăng nhập được; mở khóa thì đăng nhập lại được | API | P1 | ✅ |
+| BE-AD-14 | Khóa, mở khóa | Có học sinh | Khóa; mở khóa | — | Trả `{id, is_active}`; khóa thì không đăng nhập được; mở khóa thì đăng nhập lại được | API | P1 | ✅ |
 | BE-AD-15 | Đặt lại mật khẩu | Có học sinh | `POST …/reset-password` | `MatKhauMoi123!` | 204; MK cũ 401; MK mới 200; token cũ bị thu hồi | API | P1 | ✅ |
 | BE-AD-16 | MK đặt lại quá ngắn | — | Đặt lại | 7 ký tự | 422, MK cũ vẫn dùng được | API | P2 | ✅ |
 | BE-AD-17 | Câu vở bài tập: thêm, sửa, xóa | Admin | Tạo, sửa đề, xóa | — | Có trong danh sách (`manual`, `graded`); xóa thì biến mất | API | P1 | ✅ |

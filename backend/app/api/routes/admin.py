@@ -81,11 +81,11 @@ class LessonPatch(StrictBody):
     sort_order: int | None = Field(default=None, ge=0)
     content_md: str | None = Field(default=None, max_length=100000)
     cover_image_path: str | None = Field(default=None, pattern=r'^lesson-images/[0-9a-f-]{36}\.(png|jpg|webp)$')
+    is_active: bool | None = None
 
 
 class ImageUpload(StrictBody):
     data_base64: str = Field(min_length=1, max_length=3_000_000)
-    is_active: bool | None = None
 
 
 class ExerciseCreate(StrictBody):
@@ -118,7 +118,6 @@ class HintsReplace(StrictBody):
 
 class StudentPatch(StrictBody):
     is_active: bool | None = None
-    admin_note: str | None = Field(default=None, max_length=2000)
 
 
 class ResetPassword(StrictBody):
@@ -145,7 +144,7 @@ def _required(cur, query, params):
 
 
 def _update(cur, table: str, identifier: UUID, fields: dict, allowed: set[str]):
-    if not fields or set(fields) - allowed or any(value is None and key not in {'content_md','cover_image_path','admin_note','explanation'}
+    if not fields or set(fields) - allowed or any(value is None and key not in {'content_md','cover_image_path','explanation'}
                                                 for key, value in fields.items()):
         raise APIError(422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
     statement = sql.SQL('UPDATE public.{} SET {} WHERE id=%s RETURNING *').format(
@@ -450,7 +449,7 @@ def delete_exercise(exercise_id: UUID, _admin: CurrentAdmin):
 def students(_admin: CurrentAdmin):
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute("""SELECT s.id,s.login_code AS email,s.nickname AS name,
-            s.is_active,s.admin_note,p.grade_level,p.school,
+            s.is_active,p.grade_level,p.school,
             count(lp.lesson_id)::int AS lessons_started,
             count(lp.lesson_id) FILTER (WHERE lp.status='completed')::int AS lessons_completed
             FROM public.students s LEFT JOIN public.student_profiles p ON p.student_id=s.id
@@ -470,8 +469,8 @@ def update_student(student_id: UUID, body: StudentPatch, _admin: CurrentAdmin):
         if student['account_role'] != 'student':
             raise APIError(403, 'admin_account_protected', 'Không thể sửa tài khoản quản trị ở đây.')
         row = _update(cur, 'students', student_id, {**fields, 'updated_at': datetime.now(timezone.utc)},
-                      {'is_active','admin_note','updated_at'})
-        return {'id': row['id'], 'is_active': row['is_active'], 'admin_note': row['admin_note']}
+                      {'is_active','updated_at'})
+        return {'id': row['id'], 'is_active': row['is_active']}
 
 
 @router.post('/students/{student_id}/reset-password', status_code=204)

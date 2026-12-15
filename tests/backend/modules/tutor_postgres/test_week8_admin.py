@@ -99,7 +99,7 @@ def test_admin_content_and_password_lifecycle(api, monkeypatch, tmp_path):
     assert students.status_code == 200, students.text
     target_id = students.json()[0]['id']
     changed = client.patch(f'/api/v1/admin/students/{target_id}', headers=student_headers,
-        json={'admin_note': 'Cần hỗ trợ'})
+        json={'is_active': True})
     assert changed.status_code == 200, changed.text
     assert client.post(f'/api/v1/admin/students/{target_id}/reset-password',
         headers=student_headers, json={'new_password': 'New-local-password42!'}).status_code == 204

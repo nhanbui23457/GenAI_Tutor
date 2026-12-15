@@ -151,7 +151,7 @@ export type AdminExerciseInput = {
   explanation: string | null; primary_knowledge_unit_id?: string | null
 }
 export type AdminStudent = {
-  id: string; email: string; name: string; is_active: boolean; admin_note: string | null
+  id: string; email: string; name: string; is_active: boolean
   grade_level: number | null; school: string | null; lessons_started: number; lessons_completed: number
 }
 export type AdminKnowledgeUnit = { id: string; code: string; title: string; grade_level: number }
@@ -552,7 +552,7 @@ export const api = {
     deleteExercise: (id: string) => request<void>(`/admin/exercises/${q(id)}`, json('DELETE')),
     knowledgeUnits: (grade?: number, signal?: AbortSignal) => request<AdminKnowledgeUnit[]>(`/admin/knowledge-units${grade ? `?grade_level=${grade}` : ''}`, { signal }),
     students: (signal?: AbortSignal) => request<AdminStudent[]>('/admin/students', { signal }),
-    updateStudent: (id: string, body: { is_active?: boolean; admin_note?: string | null }) => request<Pick<AdminStudent, 'id' | 'is_active' | 'admin_note'>>(`/admin/students/${q(id)}`, json('PATCH', body)),
+    updateStudent: (id: string, body: { is_active?: boolean }) => request<Pick<AdminStudent, 'id' | 'is_active'>>(`/admin/students/${q(id)}`, json('PATCH', body)),
     resetPassword: (id: string, newPassword: string) => request<void>(`/admin/students/${q(id)}/reset-password`, json('POST', { new_password: newPassword })),
     workbookQuestions: (signal?: AbortSignal) => request<AdminWorkbookQuestion[]>('/admin/workbook/questions', { signal }),
     createWorkbookQuestion: (body: AdminExerciseInput) => request<AdminExercise>('/admin/workbook/questions', json('POST', body)),

@@ -117,17 +117,13 @@ process.exitCode = await suite('admin', (check) => {
     await page.getByRole('dialog', { name: 'Dũng Mới Vào' }).waitFor()
   })
 
-  check('E2E-AD-11', 'Lưu ghi chú giáo viên → báo đã lưu, ghi chú hiện trên thẻ học sinh', async ({ page, context }) => {
-    const { api, added } = await openStudents(context, page, [{ name: 'Em Ghi Chú', grade: 3 }])
-    const dialog = await openDetail(page, 'Em Ghi Chú')
-    const save = dialog.getByRole('button', { name: 'Lưu ghi chú' })
-    assert.ok(await save.isDisabled(), 'Chưa đổi gì thì không bấm được')
-    await dialog.getByLabel(/Ghi chú của giáo viên/).fill('Cần ôn lại phần chuột')
-    await save.click()
-    await dialog.getByRole('status').filter({ hasText: 'Đã lưu ghi chú.' }).waitFor()
-    await dialog.getByRole('button', { name: 'Đóng' }).click()
-    await card(page, 'Em Ghi Chú').getByText('📝 Cần ôn lại phần chuột').waitFor()
-    assert.deepEqual(lastCall(api, 'PATCH', `/admin/students/${added[0].student.id}`).body, { admin_note: 'Cần ôn lại phần chuột' })
+  check('E2E-AD-11', 'Chi tiết học sinh không còn ô "Ghi chú của giáo viên"', async ({ page, context }) => {
+    await openStudents(context, page, [{ name: 'Em Không Ghi Chú', grade: 3 }])
+    const dialog = await openDetail(page, 'Em Không Ghi Chú')
+    await dialog.getByText('Đặt lại mật khẩu (khi học sinh quên)').waitFor()
+    assert.equal(await dialog.getByText(/Ghi chú của giáo viên/).count(), 0)
+    assert.equal(await dialog.getByRole('button', { name: 'Lưu ghi chú' }).count(), 0)
+    assert.equal(await card(page, 'Em Không Ghi Chú').getByText('📝').count(), 0)
   })
 
   check('E2E-AD-12', 'Khóa tài khoản: Hủy → không khóa; đồng ý → học sinh không đăng nhập được; mở khóa → đăng nhập lại được', async ({ page, context }) => {
