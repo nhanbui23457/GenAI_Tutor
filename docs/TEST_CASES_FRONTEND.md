@@ -12,8 +12,8 @@ Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md
 |---|---|---|---|---|
 | Unit/Component (mới) | 66 | 66 | 0 | 0 |
 | Unit/Component (có sẵn) | 60 | 60 | 0 | 0 |
-| E2E | 138 | 138 | 0 | 0 |
-| **Tổng** | **264** | **264** | **0** | **0** |
+| E2E | 147 | 147 | 0 | 0 |
+| **Tổng** | **273** | **273** | **0** | **0** |
 
 Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked by backend**: API `/week6/sessions` chế độ practice trả 503 `practice_content_not_approved` vì DB thiếu câu hỏi đã duyệt. Phía frontend đã được kiểm tra trọn luồng (bắt đầu → sai/đúng, gợi ý → kết quả) với API giả lập mô phỏng `backend/app/tutor_mock/reducer.py`: E2E-ST-10 đến ST-13. E2E-LN-06 và LN-07 kiểm tra frontend báo đúng khi backend trả 503.
 
@@ -90,7 +90,8 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-LN-04 | Trang học bài | — | Mở /learn/lesson-a1-1 | — | Hiện tên bài, nội dung, nút "Em sẵn sàng làm bài"; tạo phiên Tí Bot | E2E | P1 | ✅ |
 | E2E-LN-05 | Bài không tồn tại | — | Mở /learn/khong-co-bai | — | "Không tìm thấy bài học" | E2E | P2 | ✅ |
 | E2E-LN-06 | Bài chưa có câu luyện tập | `practice_lesson_id=null` | Mở /practice | — | Nút "Bắt đầu luyện tập" bị khóa, gợi ý vở bài tập | E2E | P1 | ✅ (luồng thật ⛔) |
-| E2E-LN-07 | Backend trả 503 | Tạo phiên practice trả 503 | Bấm Bắt đầu luyện tập | — | Báo "Nội dung luyện tập chưa được backend bật", không chấm giả | E2E | P1 | ✅ (luồng thật ⛔) |
+| E2E-LN-07 | Backend trả 503 | Tạo phiên practice trả 503 | Bấm Bắt đầu luyện tập → bấm lại → thầy cô duyệt xong rồi bấm lại | — | Báo cho học sinh "Bài này đang được thầy cô chuẩn bị câu hỏi luyện tập…" (không có chữ kỹ thuật), không chấm giả; nút không kẹt ở "Đang bắt đầu…", bấm lại gửi yêu cầu mới; khi đã có câu thì vào được trang luyện tập | E2E | P1 | ✅ (luồng thật ⛔) |
+| E2E-LN-07b | Khóa nút khi đang tải | Bài chưa có câu luyện tập; tải nội dung bài chậm 1,5 giây | Mở trang luyện tập, bấm Bắt đầu ngay | — | Nút khóa ngay từ đầu, không gửi yêu cầu tạo phiên, không báo lỗi; tải xong hiện "đang được thầy cô chuẩn bị" | E2E | P1 | ✅ |
 | E2E-ST-01 | Xem kiến thức | Học sinh lớp 3 | Mở /learn/lesson-a1-1 → Quay lại chủ đề | — | Hiện nội dung soạn sẵn (tiêu đề "Ghi nhớ"); về /lessons/3/A1 | E2E | P1 | ✅ |
 | E2E-ST-02 | Bài chưa có nội dung | curriculum không có content_md | Mở bài → Em sẵn sàng làm bài | — | "Nội dung bài học chưa được cập nhật"; vẫn sang được trang luyện tập | E2E | P2 | ✅ |
 | E2E-ST-03 | Hỏi gia sư trong bài | — | Tìm hiểu thêm với gia sư → gửi câu hỏi → Ẩn khung | "Chuột dùng để làm gì?" | Lời chào theo tên bài; có trả lời; set_context lớp 3 + bộ CD; ẩn được khung | E2E | P1 | ✅ |
@@ -131,8 +132,13 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | UT-CH-03 | Đọc to | Câu trả lời thật rồi tới thao tác ẩn | Bấm nút loa | — | Đọc câu trả lời thật gần nhất, không đọc "Backend đã xử lý thao tác." | Component | P2 | ✅ |
 | E2E-SM-01 | Lịch sử dài | 22 cuộc trò chuyện | Mở /ai-tutor → Xem thêm | — | Hiện 20 cuộc mới nhất; Xem thêm tải cuộc cũ, hết thì ẩn nút | E2E | P2 | ✅ |
 | E2E-SM-02 | Mở cuộc cũ | 1 cuộc có tin nhắn | Bấm cuộc trong lịch sử | — | Hiện đúng tin nhắn cũ | E2E | P2 | ✅ |
-| E2E-SM-03 | Lỗi tải lịch sử | /week6/sessions trả 500 | Mở trang → Thử lại | — | Báo lỗi trong khung lịch sử; Thử lại tải được | E2E | P2 | ✅ |
+| E2E-SM-03 | Lỗi tải lịch sử | /week6/sessions trả 500 | Mở trang → chờ ổn định → Thử lại | — | Vẫn mở cuộc trò chuyện mới, gõ hỏi được; báo lỗi trong khung lịch sử; Thử lại tải được | E2E | P2 | ✅ |
 | E2E-SM-04 | Theo lớp đã chọn | — | Hồ sơ chọn Lớp 5 → hỏi gia sư | — | set_context gửi lớp 5 | E2E | P2 | ✅ |
+| E2E-SM-04b | Mở cuộc gần nhất | 2 cuộc đã hỏi (cũ hơn, gần nhất) | Mở /ai-tutor; mở tab mới, đăng nhập lại, mở /ai-tutor | — | Cả 2 tab hiện tin nhắn cuộc gần nhất, URL đúng `session_id`, mục đó được đánh dấu; không tạo cuộc mới | E2E | P1 | ✅ |
+| E2E-SM-04c | Về cuộc gần nhất từ menu | 2 cuộc đã hỏi | Mở cuộc cũ → bấm menu "Gia sư của em" | — | Hiện cuộc gần nhất, không còn tin nhắn cuộc cũ | E2E | P2 | ✅ |
+| E2E-SM-04d | Cuộc mới bỏ dở | 1 cuộc đã hỏi | "Cuộc trò chuyện mới" → sang Tiến độ → menu "Gia sư của em" | — | Cuộc mới là khung trống; mở lại vào cuộc đã hỏi; lịch sử chỉ 1 mục | E2E | P2 | ✅ |
+| E2E-SM-04e | Đổi tên cuộc trò chuyện | 1 cuộc "Tên cũ" | Đổi tên → Hủy; Đổi tên → Esc; tên trống; Lưu "  Ôn tập bàn phím  " → F5 | — | Hủy/Esc không gửi; tên trống không Lưu được; lưu tên đã bỏ khoảng trắng, còn sau F5; tin nhắn không đổi | E2E | P1 | ✅ |
+| E2E-SM-04f | Đổi tên lỗi máy chủ | PATCH tên trả 500 | Đổi tên → Lưu → hết lỗi → Lưu | — | Báo lỗi, giữ ô nhập và tên đang gõ; lần sau lưu được | E2E | P2 | ✅ |
 | UT (có sẵn) | api.stream, MarkdownMessage | — | — | — | Stream và hiển thị markdown | Unit | P2 | ✅ |
 
 ## 7. Tiến độ, ôn tập, hồ sơ
@@ -155,6 +161,7 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-SM-14 | Tiến độ: hoạt động gần đây | 1 phiên luyện tập xong, 1 cuộc chat | Bấm từng mục | — | "3/3 câu · Hoàn thành" → trang kết quả; cuộc chat → /ai-tutor đúng phiên | E2E | P2 | ✅ |
 | E2E-SM-15 | Chuỗi ngày học | Có học hôm nay | Mở /progress | — | Chuỗi ngày học = 1 | E2E | P3 | ✅ |
 | E2E-SM-16 | Tiến độ: lỗi tải | /learning-sessions lỗi | Mở /progress → Thử lại | — | Báo lỗi; Thử lại hiện số liệu | E2E | P2 | ✅ |
+| E2E-SM-16b | Tiến độ: cuộc trò chuyện chưa hỏi | Mở Gia sư 2 lần không hỏi | Mở /progress; hỏi 1 câu → mở lại /progress | — | "Phiên học" = 0, sau khi hỏi = 1 | E2E | P1 | ✅ |
 | E2E-SM-17 | Hồ sơ: thông tin | — | Mở /profile | — | Tên, "Học sinh", Lớp 3 (được chọn), email, ngày tham gia hôm nay | E2E | P2 | ✅ |
 | E2E-SM-18 | Hồ sơ: tên trống | — | Sửa tên → để trống → Lưu → Hủy | — | "Em nhập tên nhé."; Hủy giữ tên cũ | E2E | P2 | ✅ |
 | E2E-SM-19 | Hồ sơ: lưu tên lỗi | PATCH /profile 500 | Sửa tên → Lưu | "Na Nhí Nhảnh" | Báo "Đã lưu tên trên máy này (chưa lưu được lên máy chủ)."; tên mới hiện, tên gốc ghi "(gốc)" | E2E | P2 | ✅ |
@@ -173,6 +180,8 @@ E2E-AD-06 (admin bị hạ quyền) nằm ở mục 3. Phân quyền.
 |---|---|---|---|---|---|---|---|---|
 | E2E-AD-01 | Admin đăng nhập | Tài khoản admin | Đăng nhập | — | Vào /admin, "Xin chào, Cô Quản Trị!", không hỏi lớp | E2E | P1 | ✅ |
 | E2E-AD-02 | Tổng quan | — | Mở /admin | — | Có số liệu; gọi topics/lessons/students; không lỗi | E2E | P2 | ✅ |
+| E2E-AD-02b | Tổng quan: học sinh chưa chọn lớp | 3 học sinh: lớp 3, lớp 5, chưa chọn lớp | Mở /admin | — | Có dòng "Chưa chọn lớp" (— — 1); "Tổng cộng" học sinh = ô "học sinh" = 3 | E2E | P2 | ✅ |
+| E2E-AD-02c | Tổng quan: mọi em đã chọn lớp | 1 học sinh lớp 4 | Mở /admin | — | Không có dòng "Chưa chọn lớp"; "Tổng cộng" học sinh = 1 | E2E | P2 | ✅ |
 | E2E-AD-07 | Admin đăng xuất | Admin | Bấm Đăng xuất ở thanh bên | — | Về /login | E2E | P1 | ✅ |
 | E2E-AD-08 | Menu quản trị | Admin | Bấm lần lượt Chủ đề / Câu hỏi / Học sinh / Tổng quan | — | Đúng URL và tiêu đề từng trang | E2E | P2 | ✅ |
 

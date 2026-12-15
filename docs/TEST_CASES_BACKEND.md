@@ -14,13 +14,13 @@ Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#
 | Bài học, giáo trình (BE-LS, BE-CT) | 13 | 13 | 0 | 0 |
 | Lịch sử trò chuyện (BE-SS) | 11 | 11 | 0 | 0 |
 | Vở bài tập, điểm yếu (BE-WB) | 16 | 16 | 0 | 0 |
-| Gia sư Tí Bot (BE-TB) | 20 | 20 | 0 | 0 |
+| Gia sư Tí Bot (BE-TB) | 22 | 22 | 0 | 0 |
 | Truy xuất kiến thức (BE-RT) | 3 | 3 | 0 | 0 |
 | Quản trị (BE-AD) | 28 | 28 | 0 | 0 |
 | E2E thật FE ↔ BE ↔ DB (E2E-BE) | 12 | 12 | 0 | 0 |
-| **Tổng** | **125** | **125** | **0** | **0** |
+| **Tổng** | **127** | **127** | **0** | **0** |
 
-Lệnh: `cd tests/backend; python -m pytest` → `137 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
+Lệnh: `cd tests/backend; python -m pytest` → `139 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
 
 **Độ phủ API: 69/69 endpoint** (mọi cặp phương thức + đường dẫn trong OpenAPI của backend) đều được bộ `api/` gọi tới. Đã đo bằng cách ghi lại các route thật mà backend xử lý trong lúc chạy test.
 Test theo module (`tests/backend/modules`): 529 + 201 pass, xem mục 8.
@@ -154,6 +154,8 @@ Provider `fake`: không kiểm tra nội dung câu trả lời, chỉ kiểm tra
 | BE-TB-12 | Luyện tập khi chưa có câu đã duyệt | A1-B1 chưa có câu duyệt | Tạo phiên `practice` | — | 503 `practice_content_not_approved`, không chấm điểm giả lập | API | P1 | ✅ |
 | BE-TB-13 | Quyền riêng tư | Phiên của em A | Em B đọc trạng thái, tin nhắn, gửi tin | — | Đều 404 | API | P1 | ✅ |
 | BE-TB-14 | Danh sách phiên | — | `GET /week6/sessions` | — | Em A thấy phiên của mình, em B không thấy | API | P2 | ✅ |
+| BE-TB-14b | Lịch sử không có cuộc trò chuyện rỗng | 4 phiên: chưa hỏi gì; chỉ `set_context`; đã `chat` 1 câu; phiên `lesson` | `GET /week6/sessions` | — | Chỉ phiên đã `chat` có trong danh sách; phiên rỗng vẫn mở lại được theo id (200) | API | P2 | ✅ |
+| BE-TB-14c | Tiến độ bỏ cuộc trò chuyện chưa hỏi | 6 phiên: week6 rỗng; chỉ `set_context`; đã `chat`; `lesson`; kiểu cũ rỗng; kiểu cũ có tin nhắn | `GET /learning-sessions` có và không có `skip_empty_chats=true`, trang 2 phiên | — | Mặc định đủ 6 phiên; có tham số chỉ còn phiên đã `chat`, `lesson`, kiểu cũ có tin nhắn; phân trang đúng | API | P1 | ✅ |
 | BE-TB-16 | Luyện tập trọn bài | Admin tạo và duyệt 8 câu (3/3/2) qua API | `practice_start`; câu 1: sai → xin gợi ý → `retry_answer` → đúng; 7 câu còn lại đúng ngay; `next` | Đáp án B | 201; đề không lộ đáp án; sai thì tự mở gợi ý 1, xin thêm thì gợi ý 2; hoàn thành với 8 đúng, 7 đúng lần đầu, 9 lần trả lời; DB có 8 câu của phiên | API | P1 | ✅ |
 | BE-TB-17 | Thiếu câu đã duyệt | Chỉ duyệt 7 câu (thiếu 1 câu vận dụng) | Tạo phiên `practice` | — | 503 `practice_content_not_approved` | API | P2 | ✅ |
 | BE-TB-18 | Chấm ngay trên trang, không gọi AI | 8 câu đã duyệt (đáp án B, 3 gợi ý) | `practice_start` → sai → `retry_answer` → đúng | A rồi B | `instant_check.answer_digests` = SHA-256 của `"<mã câu>|[\"single_choice\",\"B\"]"`, không có đáp án thô/lời giải trong state; gửi sẵn đủ 3 gợi ý nguyên văn admin nhập (kể cả gợi ý có nhắc đáp án); xin gợi ý tới mức 3 thì tin nhắn Tí Bot đúng nguyên văn; `questions` đổi `not_started` → `in_progress` → `correct`; mọi tin nhắn Tí Bot có `generator = backend` | API | P1 | ✅ |

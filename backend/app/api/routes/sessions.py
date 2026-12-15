@@ -17,8 +17,9 @@ def create(body: SessionCreate, student: CurrentStudent) -> dict:
 
 @router.get("", response_model=Page[SessionView])
 def list_sessions(student: CurrentStudent, limit: int = Query(20, ge=1, le=100),
-                  cursor: str | None = Query(None, max_length=512)) -> dict:
-    return session_service.list_sessions(student["id"], limit, cursor)
+                  cursor: str | None = Query(None, max_length=512),
+                  skip_empty_chats: bool = Query(False, description="Bỏ cuộc trò chuyện Gia sư chưa có câu hỏi nào (trang Tiến độ).")) -> dict:
+    return session_service.list_sessions(student["id"], limit, cursor, skip_empty_chats=skip_empty_chats)
 
 
 @router.get("/{session_id}", response_model=SessionView)

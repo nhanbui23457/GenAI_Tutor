@@ -43,7 +43,7 @@ Các mục sau có function/route trong code nhưng không tìm thấy caller fr
 | `GET /curriculum` (`api.curriculum`) | Frontend hiện gọi detail `GET /curriculum/{grade}/{series}/{code}` từ `useStudyLesson`, không gọi endpoint danh mục này. |
 | `GET /curriculum/{grade}/{series}/{code}/document` và `/pages/{number}` | Route có khai báo; frontend hiện tại không gọi trực tiếp các URL này. |
 | `GET/POST /admin/knowledge-concepts`, `POST /admin/knowledge-units` | Endpoint có tồn tại nhưng hiện không thấy trang quản trị gọi để tạo/liệt kê concepts hoặc tạo units. `GET /admin/knowledge-units` vẫn được `QuestionManager` gọi. |
-| `/learning-sessions/{id}`, `POST /learning-sessions`, đổi tên, resume, messages, send/stream, close | Frontend chỉ gọi `GET /learning-sessions` để liệt kê lịch sử trong `LearningProgress`; luồng chat/tutor hiện dùng `/week6/sessions`. Một số route legacy được backend đánh dấu deprecated. |
+| `/learning-sessions/{id}`, `POST /learning-sessions`, đổi tên, resume, messages, send/stream, close | Frontend gọi `GET /learning-sessions?skip_empty_chats=true` để liệt kê lịch sử trong `LearningProgress` (bỏ cuộc trò chuyện Gia sư chưa hỏi câu nào) và `PATCH /learning-sessions/{id}/title` để đổi tên cuộc trò chuyện ở `FreeChat` (tự đặt theo câu hỏi đầu hoặc em tự đổi tên); luồng chat/tutor hiện dùng `/week6/sessions`. Một số route legacy được backend đánh dấu deprecated. |
 | `POST /retrieval` từ browser | Không có caller frontend trực tiếp; backend tutor gọi retrieval service nội bộ. Không đồng nghĩa bảng retrieval không dùng. |
 
 ## Bảng/API chưa thấy được sử dụng trong runtime frontend/backend
@@ -81,9 +81,9 @@ Trước khi xóa bảng hoặc migration, cần kiểm tra foreign key, dữ li
 | `Home`, `LessonList`, layout chọn lớp, `Profile` | `GET /profile`, `PATCH /profile` | Đồng bộ lớp, trường và hồ sơ học sinh (tùy cấu hình/luồng trang). |
 | `LessonList`, `TopicLessons` | `GET /lessons?grade=...`; `GET /me/learning-progress` | Danh mục bài theo lớp và dấu tiến độ đã học. |
 | `LessonKnowledge` | `GET /lessons/{id}`, `GET /lessons/{id}/knowledge-units`, `GET /curriculum/{grade}/{series}/{code}`; các API `/week6/sessions...` qua `useTutorSession` | Nội dung bài, kiến thức gắn với bài và khung chat gia sư. |
-| `ExerciseList`, `LessonExercise`, `ExerciseResult`, `FreeChat` | `/week6/sessions` tạo/đọc phiên; `/week6/sessions/{id}/events` gửi sự kiện; `GET /week6/sessions/{id}` đọc trạng thái | Chat và tương tác tutor/practice. Các trang practice có thể thêm dữ liệu bài từ catalog theo cấu hình. |
+| `ExerciseList`, `LessonExercise`, `ExerciseResult`, `FreeChat` | `/week6/sessions` tạo/đọc phiên; `/week6/sessions/{id}/events` gửi sự kiện; `GET /week6/sessions/{id}` đọc trạng thái | Chat và tương tác tutor/practice. Các trang practice có thể thêm dữ liệu bài từ catalog theo cấu hình. `GET /week6/sessions` (lịch sử ở `FreeChat`) chỉ liệt kê cuộc trò chuyện đã có ít nhất một sự kiện `chat`; mở `/ai-tutor` không kèm `chat_key`/`session_id` thì vào cuộc đầu danh sách (gần nhất), chưa có thì mở cuộc mới. |
 | `WorkbookPractice` | `GET /workbook/lessons/{lessonId}/questions`, `POST /workbook/questions/{questionId}/events`, API ảnh workbook | Tải câu hỏi workbook, ghi câu trả lời/sự kiện và lấy ảnh câu hỏi. |
-| `LearningProgress` | `GET /learning-sessions`, `GET /lessons`, `GET /me/learning-progress` | Lịch sử phiên và tổng hợp tiến độ. |
+| `LearningProgress` | `GET /learning-sessions?skip_empty_chats=true`, `GET /lessons`, `GET /me/learning-progress` | Lịch sử phiên và tổng hợp tiến độ; mở Gia sư mà chưa hỏi câu nào không tính là phiên học. |
 | `Review` | `GET /me/weak-points` | Danh sách kiến thức cần ôn. |
 | `Profile` | `GET/PATCH /profile`, `POST /auth/change-password` | Hồ sơ và đổi PIN/mật khẩu. |
 | `AdminDashboard` | `GET /admin/topics`, `GET /admin/lessons`, `GET /admin/students` | Số liệu tổng quan quản trị. |

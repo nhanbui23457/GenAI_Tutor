@@ -346,6 +346,49 @@ def test_be_tb_14_session_list_shows_own_free_chats(client, student, other_stude
     assert mine["session_id"] not in {s["id"] for s in client.get(URL, headers=other_student.headers).json()["items"]}
 
 
+def test_be_tb_14b_session_list_hides_conversations_without_questions(client, student, a1b1):
+    """Mở trang Gia sư rồi rời đi (chưa hỏi câu nào) không để lại mục rỗng trong lịch sử."""
+    empty = create(client, student).json()
+    context_only = create(client, student).json()
+    assert event(client, student, context_only, "set_context", context={"grade_level": 3}).status_code == 200
+    asked = create(client, student).json()
+    assert event(client, student, asked, "chat", content="Chuột dùng để làm gì?").status_code == 200
+    lesson = create(client, student, mode="lesson", lesson=a1b1).json()
+    listed = {s["id"] for s in client.get(URL, headers=student.headers).json()["items"]}
+    assert asked["session_id"] in listed
+    assert not listed & {empty["session_id"], context_only["session_id"], lesson["session_id"]}
+    # Phiên rỗng vẫn mở lại được theo id (tải lại trang không mất cuộc trò chuyện đang mở).
+    assert client.get(f"{URL}/{empty['session_id']}", headers=student.headers).status_code == 200
+
+
+def test_be_tb_14c_progress_list_skips_chats_without_questions(client, student, a1b1):
+    """Trang Tiến độ (GET /learning-sessions?skip_empty_chats=true) không tính cuộc trò chuyện chưa hỏi câu nào."""
+    legacy = f"{API}/learning-sessions"
+    empty = create(client, student).json()["session_id"]
+    context_only = create(client, student).json()
+    assert event(client, student, context_only, "set_context", context={"grade_level": 3}).status_code == 200
+    asked = create(client, student).json()
+    assert event(client, student, asked, "chat", content="Màn hình dùng để làm gì?").status_code == 200
+    lesson = create(client, student, mode="lesson", lesson=a1b1).json()["session_id"]
+    old_empty = client.post(legacy, headers=student.headers, json={"mode": "free_chat"}).json()["id"]
+    old_asked = client.post(legacy, headers=student.headers, json={"mode": "free_chat"}).json()["id"]
+    client.post(f"{legacy}/{old_asked}/messages", headers=student.headers, json={"content": "Câu hỏi kiểu cũ"})
+
+    def ids(query=""):
+        found, cursor = set(), None
+        while True:
+            page = client.get(f"{legacy}?limit=2{query}" + (f"&cursor={cursor}" if cursor else ""), headers=student.headers)
+            assert page.status_code == 200, page.text
+            found |= {s["id"] for s in page.json()["items"]}
+            cursor = page.json()["next_cursor"]
+            if not cursor:
+                return found
+
+    everything = {empty, context_only["session_id"], asked["session_id"], lesson, old_empty, old_asked}
+    assert ids() == everything  # mặc định giữ nguyên: liệt kê mọi phiên
+    assert ids("&skip_empty_chats=true") == {asked["session_id"], lesson, old_asked}
+
+
 def test_be_tb_15_requires_login_and_valid_contract(client, student):
     assert client.post(URL, json={"mode": "free_chat", "tutor_config": config()}).status_code == 401
     bad = {"mode": "free_chat", "tutor_config": {"contract_version": "week5", "client_session_id": str(uuid.uuid4())}}
