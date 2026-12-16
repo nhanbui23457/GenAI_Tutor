@@ -1,4 +1,8 @@
-"""Account-scoped, transactional practice; no provider calls or inferred scores."""
+"""Account-scoped, transactional practice.
+
+Câu có đáp án cố định chấm theo luật. Câu tự luận được Tí Bot (AI) chấm sau khi em nộp cả bài
+(apply_ai_grade): gọi AI ngoài giao dịch, rồi ghi kết quả trong một giao dịch ngắn.
+"""
 from copy import deepcopy
 from hashlib import sha256
 from uuid import UUID
@@ -183,8 +187,8 @@ def learning_progress(student_id: UUID):
 def update_lesson_progress(cur, student_id: UUID, catalog, qid: str) -> None:
     """Mirror current workbook answers into the relational lesson summary.
 
-    Only the reviewed workbook revision counts. Written answers are completed
-    work but are never counted as correct without a grading rule.
+    Only the reviewed workbook revision counts. Written answers count as correct
+    only after Tí Bot graded them correct (apply_ai_grade).
     """
     metadata = catalog.get(qid)['question']['metadata']
     grade, series, code = (metadata['grade_level'], metadata['series_code'],
@@ -351,3 +355,57 @@ def apply_event(student_id: UUID, qid: str, event: WorkbookEvent):
         cur.execute('INSERT INTO public.workbook_events(student_id, event_id, question_id, request, result) VALUES (%s,%s,%s,%s,%s)',
                     (student_id, event.event_id, UUID(qid), Jsonb(body), Jsonb(state)))
         return dict(progress=view(qid, state, catalog, submitted), replayed=False)
+
+
+def apply_ai_grade(student_id: UUID, qid: str):
+    """Tí Bot chấm một câu tự luận đã nộp. Mỗi câu (theo phiên bản câu hỏi) chỉ chấm một lần."""
+    from app.services.workbook_ai import AiUnavailable, grade_written
+
+    catalog = workbook_catalog_with_manual()
+    row = catalog.get(qid)
+    if row['rule'] is not None:
+        raise APIError(409, 'workbook_auto_graded', 'Câu này đã được chấm tự động.')
+    meta = row['question']['metadata']
+    ids = catalog.lesson(meta['grade_level'], meta['series_code'], meta['lesson_code'])
+
+    def load(cur, lock: bool):
+        cur.execute('SELECT question_id, revision, state FROM public.workbook_progress '
+                    'WHERE student_id=%s AND question_id=ANY(%s)' + (' FOR UPDATE' if lock else ''),
+                    (student_id, [UUID(item) for item in ids]))
+        saved = {str(item['question_id']): item for item in cur.fetchall()}
+        states = {item: revision_state(saved.get(item), catalog.get(item)['revision']) for item in ids}
+        return states, bool(ids) and all(item['attempts'] > 0 for item in states.values())
+
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        states, submitted = load(cur, False)
+    state = states[qid]
+    if not submitted or state['attempts'] < 1 or not state.get('last_answer'):
+        raise APIError(409, 'workbook_not_submitted', 'Em hãy nộp cả bài rồi Tí Bot mới chấm câu này.')
+    if state.get('ai_review'):
+        return dict(progress=view(qid, state, catalog, submitted), replayed=True)
+    try:
+        review = grade_written(catalog, row, state['last_answer']['text'])
+    except AiUnavailable as exc:
+        raise APIError(503, 'ai_grading_unavailable',
+                       'Tí Bot chưa chấm được câu này. Em thử lại sau ít phút nhé.') from exc
+
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SET LOCAL lock_timeout = '5s'")
+        cur.execute('SELECT pg_advisory_xact_lock(%s)', (_student_lock(student_id),))
+        states, submitted = load(cur, True)
+        current = states[qid]
+        if current['attempts'] < 1 or current.get('last_answer') != state['last_answer']:
+            raise APIError(409, 'workbook_state_changed', 'Bài làm đã thay đổi. Em hãy tải lại bài.')
+        if current.get('ai_review'):
+            return dict(progress=view(qid, current, catalog, submitted), replayed=True)
+        result = deepcopy(current)
+        correct = review['verdict'] == 'correct'
+        result.update(ai_review=review, is_correct=correct, status='correct' if correct else 'incorrect',
+                      version=current['version'] + 1)
+        cur.execute('INSERT INTO public.workbook_progress(student_id, question_id, revision, version, state) '
+                    'VALUES (%s,%s,%s,%s,%s) ON CONFLICT(student_id, question_id) DO UPDATE '
+                    'SET revision=EXCLUDED.revision, state=EXCLUDED.state, version=EXCLUDED.version, '
+                    'updated_at=clock_timestamp()',
+                    (student_id, UUID(qid), row['revision'], result['version'], Jsonb(result)))
+        update_lesson_progress(cur, student_id, catalog, qid)
+        return dict(progress=view(qid, result, catalog, submitted), replayed=False)

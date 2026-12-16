@@ -90,16 +90,20 @@ process.exitCode = await suite('student-study', (check) => {
     await counter(page, 'Đã trả lời 6/6').waitFor()
     await submit.click()
     await counter(page, 'Đã nộp bài').waitFor()
-    await counter(page, 'Đúng 5').waitFor()
+    // 5 câu chấm theo đáp án + câu tự luận do Tí Bot chấm ngay sau khi nộp.
+    await counter(page, 'Đúng 6').waitFor()
     await page.getByText('✅ Bài đã nộp. Có 5/6 câu có lời giải để xem.').waitFor()
+    await page.getByText('🤖 Tí Bot đã chấm 1/1 câu tự luận.').waitFor()
 
     const answers = Object.fromEntries(lastCall(api, 'POST', '/workbook/lessons/3/CD/A1-B1/submit').body.answers.map((a) => [a.question_id, a]))
     assert.deepEqual(answers['wb-q3'].selected, ['S1', 'S2', 'S3'])
     assert.deepEqual(answers['wb-q4'].selected.sort(), ['m1', 'm4'])
     assert.equal(answers['wb-q6'].text, 'Nhà em có máy tính để bàn.')
 
-    // Câu đang mở là câu 6 (tự luận): chỉ lưu, không chấm.
-    await page.getByText('📝 Đã lưu bài làm — câu này không tự chấm.').waitFor()
+    // Câu đang mở là câu 6 (tự luận): Tí Bot chấm điểm và nhận xét.
+    await page.getByText('🤖 Tí Bot chấm: 9/10 điểm — Đúng rồi, em giỏi lắm!').waitFor()
+    await page.getByText('Em trả lời đúng ý chính.').waitFor()
+    assert.equal(lastCall(api, 'POST', '/workbook/questions/wb-q6/ai-grade') !== undefined, true)
     await page.getByRole('navigation', { name: 'Chọn câu hỏi' }).getByRole('button', { name: '1', exact: true }).click()
     await page.getByText('🎉 Đúng rồi, em giỏi lắm!').waitFor()
     await page.getByRole('button', { name: '💡 Xem lời giải' }).click()
@@ -107,12 +111,31 @@ process.exitCode = await suite('student-study', (check) => {
     assert.ok(await page.getByRole('radio', { name: /Chuột/ }).isDisabled(), 'Đã nộp thì không sửa được')
   })
 
+  check('E2E-ST-05b', 'Vở bài tập: Tí Bot chưa chấm được câu tự luận → báo lỗi, bấm "chấm lại" thì có điểm; tải lại không chấm lần nữa', async ({ page, context }) => {
+    const { api } = await student(context, page)
+    api.student.fail.set('POST /workbook/questions/wb-q6/ai-grade', 503)
+    await go(page, `${LESSON}/workbook`)
+    await answerWorkbook(page)
+    await page.getByRole('button', { name: 'Nộp bài' }).click()
+    await page.getByText('📝 Đã lưu bài làm. Tí Bot chưa chấm được câu này.').waitFor()
+    await page.getByText('🤖 Tí Bot đã chấm 0/1 câu tự luận — em chờ một chút nhé.').waitFor()
+    api.student.fail.clear()
+    await page.getByRole('button', { name: '🤖 Nhờ Tí Bot chấm lại' }).click()
+    await page.getByText('🤖 Tí Bot chấm: 9/10 điểm — Đúng rồi, em giỏi lắm!').waitFor()
+    const calls = () => api.calls.filter((call) => call.method === 'POST' && call.path === '/workbook/questions/wb-q6/ai-grade').length
+    const before = calls()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByRole('navigation', { name: 'Chọn câu hỏi' }).getByRole('button', { name: '6', exact: true }).click()
+    await page.getByText('🤖 Tí Bot chấm: 9/10 điểm — Đúng rồi, em giỏi lắm!').waitFor()
+    assert.equal(calls(), before, 'Đã chấm rồi thì không gọi AI nữa')
+  })
+
   check('E2E-ST-06', 'Vở bài tập: làm sai → "Chưa đúng"; tải lại trang vẫn giữ bài đã nộp', async ({ page, context }) => {
     await student(context, page)
     await go(page, `${LESSON}/workbook`)
     await answerWorkbook(page, { wrong: true })
     await page.getByRole('button', { name: 'Nộp bài' }).click()
-    await counter(page, 'Đúng 4').waitFor()
+    await counter(page, 'Đúng 5').waitFor() // 4 câu đúng theo đáp án + câu tự luận Tí Bot chấm đúng
     await page.reload({ waitUntil: 'domcontentloaded' })
     await counter(page, 'Đã nộp bài').waitFor()
     await page.getByRole('navigation', { name: 'Chọn câu hỏi' }).getByRole('button', { name: '1', exact: true }).click()

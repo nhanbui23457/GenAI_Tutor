@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import LessonTutorChat, { type QuickReply } from '../components/ai/LessonTutorChat'
 import { api, errorMessage, type LearningSession } from '../lib/api'
@@ -32,6 +32,7 @@ export default function FreeChat() {
 function Conversation({ chatKey }: { chatKey: string }) {
   const { student } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
   // chatKey rỗng: đang chọn cuộc gần nhất, chưa mở phiên nào.
   const tutor = useTutorSession('free_chat', chatKey, DEFAULT_TITLE, searchParams.get('session_id') ?? undefined)
   const grade = Number(useSavedGrade(student?.id)) || null
@@ -90,13 +91,15 @@ function Conversation({ chatKey }: { chatKey: string }) {
     return () => { cancelled = true }
   }, [chatKey, openOnUrl, student?.id, tutor.state?.session_id])
 
+  // Đổi cuộc trò chuyện ngay trong trang (đổi chat_key thì khung chat dựng lại), không tải lại
+  // cả trang: tải lại thì phải chờ máy chủ kiểm tra đăng nhập lần nữa.
   function newConversation() {
-    window.location.assign(`/ai-tutor?chat_key=${encodeURIComponent(crypto.randomUUID())}`)
+    navigate(`${paths.aiTutor}?chat_key=${encodeURIComponent(crypto.randomUUID())}`)
   }
 
   function openConversation(id: string) {
     if (id === tutor.state?.session_id) return
-    window.location.assign(paths.aiTutorSession(id))
+    navigate(paths.aiTutorSession(id))
   }
 
   const conversations = sessions

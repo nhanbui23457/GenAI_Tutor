@@ -10,10 +10,10 @@ Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md
 
 | Nhóm | Số case | ✅ | ❌ | ⛔ |
 |---|---|---|---|---|
-| Unit/Component (mới) | 66 | 66 | 0 | 0 |
+| Unit/Component (mới) | 76 | 76 | 0 | 0 |
 | Unit/Component (có sẵn) | 60 | 60 | 0 | 0 |
-| E2E | 147 | 147 | 0 | 0 |
-| **Tổng** | **273** | **273** | **0** | **0** |
+| E2E | 150 | 150 | 0 | 0 |
+| **Tổng** | **286** | **286** | **0** | **0** |
 
 Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked by backend**: API `/week6/sessions` chế độ practice trả 503 `practice_content_not_approved` vì DB thiếu câu hỏi đã duyệt. Phía frontend đã được kiểm tra trọn luồng (bắt đầu → sai/đúng, gợi ý → kết quả) với API giả lập mô phỏng `backend/app/tutor_mock/reducer.py`: E2E-ST-10 đến ST-13. E2E-LN-06 và LN-07 kiểm tra frontend báo đúng khi backend trả 503.
 
@@ -70,6 +70,8 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | ID | Chức năng | Tiền điều kiện | Các bước | Dữ liệu | Kết quả mong đợi | Loại | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
 | UT-GD-01…04 | RequireAuth | — | Các trạng thái loading / chưa đăng nhập / lỗi / đã đăng nhập | — | Trạng thái chờ; chuyển /login giữ `from`; nút Thử lại / Đăng nhập lại; hiện nội dung | Component | P1 | ✅ |
+| UT-AU-01…04 | AuthProvider giữ phiên | — | Có / chưa có tài khoản lưu trong tab; máy chủ chậm, mất mạng, 401 | — | Có tài khoản lưu thì hiện trang ngay; mất mạng vẫn giữ đăng nhập; lần đầu mở tab vẫn chờ máy chủ; đăng xuất / hết phiên thì xóa tài khoản lưu | Component | P1 | ✅ |
+| UT-AC-01…06 | Mã tự động (`lib/adminCodes.ts`) | — | — | Mã chữ, số, Cánh Diều `A1-B2`, CTST/KNTT `B7` | Gợi ý mã kế tiếp theo kiểu mã của bộ sách; không gợi ý mã đã có trong cả bộ sách (không phân biệt hoa thường) | Unit | P1 | ✅ |
 | UT-GD-05…09 | RequireAdmin | — | Học sinh; admin OK; admin bị 403; lỗi mạng; trang dữ liệu mẫu | — | Học sinh bị chặn, không gọi API; 403 bị chặn; lỗi mạng thì cho thử lại; có dòng cảnh báo dữ liệu mẫu | Component | P1 | ✅ |
 | UT-RT-01…08 | `homeFor` / `afterLoginPath` | — | — | `//evil`, `https://…`, `/login`, `/admin` | Không chuyển ra URL ngoài; học sinh không bị đưa vào /admin; admin luôn về /admin | Unit | P1 | ✅ (13 test) |
 | E2E-GD-01 | Khách vào trang riêng | Chưa đăng nhập | Mở 7 trang riêng | `/`, `/lessons/3`, `/progress`… | Về /about | E2E | P1 | ✅ |
@@ -97,8 +99,9 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | E2E-ST-03 | Hỏi gia sư trong bài | — | Tìm hiểu thêm với gia sư → gửi câu hỏi → Ẩn khung | "Chuột dùng để làm gì?" | Lời chào theo tên bài; có trả lời; set_context lớp 3 + bộ CD; ẩn được khung | E2E | P1 | ✅ |
 | E2E-ST-04 | Vở bài tập trống | Bài A1-B2 chưa có câu | Mở vở bài tập | — | "Bài này chưa có câu hỏi vở bài tập trên web" | E2E | P3 | ✅ |
 | E2E-ST-04b | Khóa vở bài tập | Bài A1-B2 chưa có câu | Mở trang luyện tập | — | Thẻ "Luyện vở bài tập" bị khóa, báo bài chưa có câu, không có link | E2E | P2 | ✅ |
-| E2E-ST-05 | Vở bài tập: làm đúng | 6 câu đủ dạng (chọn 1, chọn nhiều, sắp xếp, nối, điền, tự luận) | Luyện tập → Luyện vở bài tập → trả lời đủ → Nộp bài → Xem lời giải câu 1 | Điền "  Bàn Phím " | Nộp bài khóa tới khi đủ 6/6; "Đúng 5"; câu tự luận "không tự chấm"; lời giải hiện; đã nộp thì không sửa được; gửi đúng thứ tự sắp xếp và cặp nối | E2E | P1 | ✅ |
-| E2E-ST-06 | Vở bài tập: làm sai + F5 | — | Câu 1 chọn sai → Nộp → tải lại trang | — | "Đúng 4"; câu 1 "Chưa đúng"; F5 vẫn "Đã nộp bài", giữ đáp án đã chọn | E2E | P1 | ✅ |
+| E2E-ST-05 | Vở bài tập: làm đúng | 6 câu đủ dạng (chọn 1, chọn nhiều, sắp xếp, nối, điền, tự luận) | Luyện tập → Luyện vở bài tập → trả lời đủ → Nộp bài → Xem lời giải câu 1 | Điền "  Bàn Phím " | Nộp bài khóa tới khi đủ 6/6; "Đúng 6" (câu tự luận do Tí Bot chấm 9/10); hiện "Tí Bot chấm" và lời nhận xét; lời giải hiện; đã nộp thì không sửa được; gửi đúng thứ tự sắp xếp và cặp nối | E2E | P1 | ✅ |
+| E2E-ST-05b | Tí Bot chưa chấm được | ai-grade trả lỗi lần đầu | Nộp bài → Nhờ Tí Bot chấm lại → tải lại trang | — | Báo "Đã lưu bài làm. Tí Bot chưa chấm được câu này."; chấm lại thì có điểm; tải lại không chấm lần nữa | E2E | P1 | ✅ |
+| E2E-ST-06 | Vở bài tập: làm sai + F5 | — | Câu 1 chọn sai → Nộp → tải lại trang | — | "Đúng 5"; câu 1 "Chưa đúng"; F5 vẫn "Đã nộp bài", giữ đáp án đã chọn | E2E | P1 | ✅ |
 | E2E-ST-07 | Vở bài tập: lỗi 500 | submit trả 500 | Nộp → Kiểm tra lại bài đã gửi | — | Báo lỗi; bài làm còn nguyên; Nộp bài bị khóa; kiểm tra lại thì nộp xong | E2E | P1 | ✅ |
 | E2E-ST-08 | Vở bài tập: mất mạng | submit bị ngắt kết nối | Nộp → Kiểm tra lại bài đã gửi | — | Không nộp trùng; gửi lại cùng event_id | E2E | P1 | ✅ |
 | E2E-ST-09 | Bài đã học | — | Nộp đủ vở bài tập → mở trang chủ đề | — | "Đã học 1/2 bài", bài có nhãn "✓ Đã học" | E2E | P2 | ✅ |
@@ -132,6 +135,7 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | UT-CH-03 | Đọc to | Câu trả lời thật rồi tới thao tác ẩn | Bấm nút loa | — | Đọc câu trả lời thật gần nhất, không đọc "Backend đã xử lý thao tác." | Component | P2 | ✅ |
 | E2E-SM-01 | Lịch sử dài | 22 cuộc trò chuyện | Mở /ai-tutor → Xem thêm | — | Hiện 20 cuộc mới nhất; Xem thêm tải cuộc cũ, hết thì ẩn nút | E2E | P2 | ✅ |
 | E2E-SM-02 | Mở cuộc cũ | 1 cuộc có tin nhắn | Bấm cuộc trong lịch sử | — | Hiện đúng tin nhắn cũ | E2E | P2 | ✅ |
+| E2E-SM-02b | Mở cuộc cũ, F5 khi máy chủ chậm | Đã đăng nhập | Bấm cuộc cũ; F5 khi `/auth/me` chưa trả lời | — | Mở cuộc cũ không tải lại trang; F5 vẫn hiện trò chuyện ngay, không kẹt "Đang kiểm tra đăng nhập…" | E2E | P1 | ✅ |
 | E2E-SM-03 | Lỗi tải lịch sử | /week6/sessions trả 500 | Mở trang → chờ ổn định → Thử lại | — | Vẫn mở cuộc trò chuyện mới, gõ hỏi được; báo lỗi trong khung lịch sử; Thử lại tải được | E2E | P2 | ✅ |
 | E2E-SM-04 | Theo lớp đã chọn | — | Hồ sơ chọn Lớp 5 → hỏi gia sư | — | set_context gửi lớp 5 | E2E | P2 | ✅ |
 | E2E-SM-04b | Mở cuộc gần nhất | 2 cuộc đã hỏi (cũ hơn, gần nhất) | Mở /ai-tutor; mở tab mới, đăng nhập lại, mở /ai-tutor | — | Cả 2 tab hiện tin nhắn cuộc gần nhất, URL đúng `session_id`, mục đó được đánh dấu; không tạo cuộc mới | E2E | P1 | ✅ |
@@ -205,16 +209,16 @@ E2E-AD-06 (admin bị hạ quyền) nằm ở mục 3. Phân quyền.
 | E2E-AD-04 | Chủ đề | — | /admin/lessons → Lớp 3 → tìm "Giải quyết" | — | Lọc đúng chủ đề | E2E | P2 | ✅ |
 | E2E-AC-01 | Chọn lớp | Admin | /admin/lessons → Xem chủ đề Lớp 3 | — | "3 chủ đề · 4 bài học", đủ chủ đề 2 bộ sách | E2E | P2 | ✅ |
 | E2E-AC-02 | Lọc bộ sách | — | Bấm Kết nối tri thức → Tất cả bộ sách | — | Chỉ hiện chủ đề KNTT, rồi hiện lại đủ | E2E | P3 | ✅ |
-| E2E-AC-03 | Thêm chủ đề | Lớp 3 | + Thêm chủ đề → tên, mã, bộ sách, thứ tự → Lưu | Đạo đức số / K9 / KNTT / 5 | Thẻ mới hiện ngay; POST đúng textbook_edition_id | E2E | P1 | ✅ |
+| E2E-AC-03 | Thêm chủ đề | Lớp 3 | + Thêm chủ đề → tên, bộ sách → xem mã và thứ tự tự điền → Lưu | Đạo đức số / KNTT | Mã tự điền "G", thứ tự "3"; thẻ mới hiện ngay; POST đúng textbook_edition_id | E2E | P1 | ✅ |
 | E2E-AC-04 | Thêm chủ đề: mã sai | — | Nhập mã có dấu cách, ký tự lạ | A 3! | Báo "Mã chủ đề chỉ gồm…"; không gửi request | E2E | P2 | ✅ |
-| E2E-AC-05 | Thêm chủ đề: mã trùng | — | Nhập mã A1 (đã có) | A1 | Hiện lỗi 409 trong form; form không đóng | E2E | P2 | ✅ |
+| E2E-AC-05 | Thêm chủ đề: mã trùng | — | Nhập mã A1 (đã có) → Lưu → Dùng mã tự động | A1 | Báo ngay "Mã này đã dùng cho …"; Lưu thì báo trong form, không gửi request; nút Dùng mã tự động điền mã chưa dùng | E2E | P2 | ✅ |
 | E2E-AC-06 | Sửa chủ đề | — | Sửa → đổi tên → Lưu | — | Không có ô mã / bộ sách; tên mới hiện; PATCH đúng body | E2E | P1 | ✅ |
 | E2E-AC-07 | Ẩn chủ đề: hủy | — | Ẩn → Hủy ở hộp xác nhận | — | Không gửi DELETE, thẻ giữ nguyên | E2E | P2 | ✅ |
 | E2E-AC-08 | Ẩn / khôi phục chủ đề | — | Ẩn → kiểm tra danh mục HS → Hiện cả mục đã ẩn → Khôi phục | — | Bài của chủ đề biến khỏi danh mục HS; nhãn "Đã ẩn"; khôi phục thì HS thấy lại | E2E | P1 | ✅ |
 | E2E-AC-09 | Lỗi tải chủ đề | API trả 500 | Mở lớp 3 → Thử lại | — | Báo lỗi; Thử lại hiện danh sách | E2E | P2 | ✅ |
 | E2E-AC-10 | Danh sách bài học | — | Xem bài học → tìm "thành phần" → ← Danh sách chủ đề | — | Lọc đúng; quay lại được | E2E | P2 | ✅ |
-| E2E-AC-11 | Thêm bài học | Chủ đề A1 | + Thêm bài học → mã, tên, nội dung Markdown → Lưu | A1-B9 | Bài hiện kèm tóm tắt nội dung; POST đúng body; HS thấy bài mới | E2E | P1 | ✅ |
-| E2E-AC-12 | Thêm bài: mã sai / trùng | — | Mã "A1 B9" rồi "A1-B1" | — | Báo lỗi định dạng (không gửi), rồi lỗi 409 "Mã bài học đã tồn tại" | E2E | P2 | ✅ |
+| E2E-AC-11 | Thêm bài học | Chủ đề A1 | + Thêm bài học → xem mã tự điền → tên, nội dung Markdown → Lưu | A1-B3 (tự điền), thứ tự 3 | Bài hiện kèm tóm tắt nội dung; POST đúng body; HS thấy bài mới | E2E | P1 | ✅ |
+| E2E-AC-12 | Thêm bài: mã sai / trùng | — | Mã "A1 B9" rồi "f1-b1" (mã của chủ đề khác) | — | Báo lỗi định dạng (không gửi); mã trùng trong cả bộ sách (không phân biệt hoa thường) báo "Mã bài … đã dùng cho bài …" | E2E | P2 | ✅ |
 | E2E-AC-13 | Tài liệu tham khảo | — | Nhập mã A1-B1 → Chèn đoạn trích | — | Nội dung có tiêu đề đoạn và "> Nguồn: SGK, tr. 4–5" | E2E | P2 | ✅ |
 | E2E-AC-14 | Đóng form đang soạn | — | Gõ tên → Hủy (từ chối) → Đóng (đồng ý) | — | Hỏi "Bỏ các thay đổi chưa lưu?"; từ chối giữ form, đồng ý thì đóng | E2E | P2 | ✅ |
 | E2E-AC-15 | Sửa bài + ảnh bìa | — | Sửa → đổi tên → tải ảnh PNG → Lưu | bia.png | Ô mã bị khóa; có ảnh xem trước; PATCH có cover_image_path | E2E | P1 | ✅ |
@@ -222,6 +226,7 @@ E2E-AD-06 (admin bị hạ quyền) nằm ở mục 3. Phân quyền.
 | E2E-AC-17 | Xem bài | Bài có content_md | Xem → Sửa bài học | — | Hiện nội dung đã soạn, "chưa gắn đơn vị kiến thức"; nút Sửa mở form | E2E | P2 | ✅ |
 | E2E-AC-18 | Ẩn / khôi phục bài | — | Ẩn → Hiện cả bài đã ẩn → Khôi phục | — | Bài biến khỏi danh mục HS rồi xuất hiện lại; PATCH is_active=true | E2E | P1 | ✅ |
 | E2E-AC-19 | Lỗi lưu bài | POST trả 500 | Lưu bài mới | — | Lỗi hiện trong form; dữ liệu đã nhập còn nguyên | E2E | P2 | ✅ |
+| E2E-AC-20 | Đổi thứ tự bằng ↑ ↓ | Lớp 3 | Bấm ↓ ở chủ đề đầu, ↑ ở bài thứ hai | — | Chủ đề và bài đổi chỗ, số thứ tự `#N` cập nhật; nút ở đầu / cuối bị khóa; gọi `POST …/move` | E2E | P1 | ✅ |
 
 ### 8c. Câu hỏi luyện tập và Vở bài tập (`admin-questions.mjs`; AD-05 ở `admin.mjs`)
 

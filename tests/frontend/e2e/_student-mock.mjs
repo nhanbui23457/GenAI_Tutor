@@ -290,6 +290,21 @@ export const studentRoutes = [
     db.answers.set(`${me.id}:${question.id}`, saved)
     return send(200, { progress: saved, replayed: false })
   })],
+  // Tí Bot chấm câu tự luận sau khi nộp: giả lập AI cho 9/10 (câu có chữ "sai" thì 3/10), chấm một lần.
+  ['POST', /^\/workbook\/questions\/[^/]+\/ai-grade$/, studentOnly(({ db, me, path, send }) => {
+    const id = decodeURIComponent(path.split('/')[3])
+    const question = [...db.workbook.values()].flat().find((q) => q.id === id)
+    if (!question) return error(send, 404, 'not_found', 'Không tìm thấy câu hỏi.')
+    const old = progressOf(db, me.id, question)
+    if (!old.attempts || old.is_correct !== null && !old.ai_review) return error(send, 409, 'workbook_not_submitted', 'Em hãy nộp cả bài rồi Tí Bot mới chấm câu này.')
+    if (old.ai_review) return send(200, { progress: old, replayed: true })
+    const score = /sai/i.test(old.last_answer?.text ?? '') ? 3 : 9
+    const ai_review = { score, max_score: 10, verdict: score >= 8 ? 'correct' : 'incorrect', feedback: score >= 8 ? 'Em trả lời đúng ý chính.' : 'Em xem lại đề nhé.',
+      has_reference: !!question.solution, graded_by: 'ai', graded_at: now() }
+    const saved = { ...old, version: old.version + 1, ai_review, is_correct: score >= 8, status: score >= 8 ? 'correct' : 'incorrect' }
+    db.answers.set(`${me.id}:${question.id}`, saved)
+    return send(200, { progress: saved, replayed: false })
+  })],
   ['GET', /^\/me\/weak-points$/, studentOnly(({ db, me, send }) => send(200, db.weakPoints.get(me.id) ?? []))],
 
   /* ----- Lịch sử phiên ----- */

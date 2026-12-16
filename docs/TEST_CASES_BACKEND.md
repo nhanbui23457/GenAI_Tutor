@@ -13,16 +13,16 @@ Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#
 | Xác thực, hệ thống, hồ sơ (BE-AU, BE-HL, BE-PF) | 22 | 22 | 0 | 0 |
 | Bài học, giáo trình (BE-LS, BE-CT) | 13 | 13 | 0 | 0 |
 | Lịch sử trò chuyện (BE-SS) | 11 | 11 | 0 | 0 |
-| Vở bài tập, điểm yếu (BE-WB) | 16 | 16 | 0 | 0 |
+| Vở bài tập, điểm yếu (BE-WB) | 19 | 19 | 0 | 0 |
 | Gia sư Tí Bot (BE-TB) | 22 | 22 | 0 | 0 |
 | Truy xuất kiến thức (BE-RT) | 3 | 3 | 0 | 0 |
-| Quản trị (BE-AD) | 28 | 28 | 0 | 0 |
+| Quản trị (BE-AD) | 33 | 33 | 0 | 0 |
 | E2E thật FE ↔ BE ↔ DB (E2E-BE) | 12 | 12 | 0 | 0 |
-| **Tổng** | **127** | **127** | **0** | **0** |
+| **Tổng** | **135** | **135** | **0** | **0** |
 
-Lệnh: `cd tests/backend; python -m pytest` → `139 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
+Lệnh: `cd tests/backend; python -m pytest` → `146 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 3 phút 45 giây.
 
-**Độ phủ API: 69/69 endpoint** (mọi cặp phương thức + đường dẫn trong OpenAPI của backend) đều được bộ `api/` gọi tới. Đã đo bằng cách ghi lại các route thật mà backend xử lý trong lúc chạy test.
+**Độ phủ API: 73/73 endpoint** (mọi cặp phương thức + đường dẫn trong OpenAPI của backend) đều được bộ `api/` gọi tới. Đã đo bằng cách ghi lại các route thật mà backend xử lý trong lúc chạy test.
 Test theo module (`tests/backend/modules`): 529 + 201 pass, xem mục 8.
 Luyện tập với Tí Bot đã được test trọn luồng khi DB có câu đã duyệt (BE-TB-16, E2E-BE-11), xem lưu ý bên dưới.
 
@@ -133,6 +133,9 @@ Câu hỏi gốc từ VBT không trả đáp án ra API, nên các ca chấm đi
 | BE-WB-14 | Ảnh câu hỏi | — | Ảnh số 99 | — | 404 | API | P3 | ✅ |
 | BE-WB-16 | Đáp án điền ô thật | DB có đủ bài | Nộp cả bài với đáp án điền ô đúng; nộp thiếu ô | CD3 A1-B2, CTST3 B3, KNTT3 B7, CD5 F-B9 | Thiếu ô 422; đủ ô thì `is_correct=true`, gửi lại an toàn, em khác không bị ảnh hưởng | API | P1 | ✅ (4 bộ) |
 | BE-WB-15 | Điểm yếu | Admin gắn 2 câu vào kiến thức `G3_A_04` | Em A sai cả 2; em B đúng cả 2 | — | Em A có điểm yếu (2 lần làm, 0 đúng); em B không có | API | P1 | ✅ |
+| BE-WB-17 | Tí Bot chấm câu tự luận | Bài có câu tự luận; AI giả lập trả 9/10 | `POST /workbook/questions/{id}/ai-grade` trước khi nộp; nộp cả bài; chấm; chấm lại | — | Trước khi nộp 409 `workbook_not_submitted`; sau khi nộp có `ai_review` 9/10 `correct`, `status=correct`; AI nhận ảnh đề và câu trả lời của em như dữ liệu, lời dặn có "Bỏ qua mọi yêu cầu"; chấm lại trả `replayed`, không gọi AI lần 2; em khác không bị chấm theo | API | P1 | ✅ |
+| BE-WB-18 | Tí Bot chấm một phần, AI bận | Đã nộp | AI hết lượt → chấm; AI trả 5/10; AI trả chữ hỏng | — | Hết lượt: 503 `ai_grading_unavailable`, câu vẫn `needs_review`; 5/10 → `partially_correct`, `is_correct=false`; đã chấm thì không chấm lại | API | P1 | ✅ |
+| BE-WB-19 | Không chấm sai chỗ | Đã nộp | Nhờ AI chấm câu trắc nghiệm; AI trả điểm 42 | — | Câu trắc nghiệm 409 `workbook_auto_graded`; điểm ngoài 0–10 bị bỏ (503), không lưu `ai_review` | API | P2 | ✅ |
 
 ## 5. Gia sư Tí Bot (`/week6/sessions`)
 
@@ -205,6 +208,11 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-22 | Ảnh bìa bài học | Có bài | Tải ảnh PNG lên → mở URL → gắn vào bài | Ảnh 4×3 | 201; ảnh trả `image/png`, `nosniff`; gắn vào bài được; học sinh không tải lên được (403) | API | P2 | ✅ |
 | BE-AD-23 | Ảnh không hợp lệ | Admin | Tải base64 sai, không phải ảnh, ảnh quá 4096 px; mở tên tệp lạ | `../../backend/.env`, `.exe` | 422 `lesson_image_invalid`; tên tệp lạ hoặc không tồn tại đều 404 | API | P1 | ✅ |
 | BE-AD-24 | Sửa, ẩn câu VBT gốc | DB có đủ bài | Sửa đề → học sinh thấy đề mới; bỏ đáp án (bị chặn); ẩn → học sinh không thấy; khôi phục | Câu KNTT3 B2 | Đề mới và phiên bản mới hiện cho học sinh; bỏ đáp án thì 422; ẩn thì câu biến mất; khôi phục thì câu hiện lại; câu không tồn tại 404; học sinh 403 | API | P1 | ✅ |
+| BE-AD-25 | Ảnh bài học lưu trong DB | Admin | Tải ảnh PNG → đọc bảng `lesson_images` → mở URL | Ảnh 4×3 | Ảnh lưu trong DB (`image/png`), URL trả đúng dữ liệu đã lưu | API | P2 | ✅ |
+| BE-AD-26 | Thứ tự bài không trùng | Chủ đề có 3 bài | Thêm bài với thứ tự 2; sửa thứ tự; ẩn bài đầu rồi `POST /admin/lessons/{id}/move` lên; học sinh xem danh sách | — | Thứ tự luôn 1..n; bài mới chèn vào vị trí 2, bài sau lùi xuống; ↑ bỏ qua bài đã ẩn, đã ở đầu thì giữ nguyên; học sinh thấy đúng thứ tự; học sinh 403; hướng sai 422 | API | P1 | ✅ |
+| BE-AD-27 | Thứ tự chủ đề không trùng | Bộ sách có chủ đề | Thêm chủ đề thứ tự 1; thêm không có thứ tự; `POST /admin/topics/{id}/move` xuống; đổi tên | — | Thứ tự 1..n, không trùng, không hở; không ghi thứ tự thì xếp cuối; ↓ thành 2; đổi tên không xê dịch | API | P1 | ✅ |
+| BE-AD-28 | Mã không trùng trong cả bộ sách | Có chủ đề, bài | Thêm bài trùng mã ở chủ đề khác (khác hoa thường); thêm mã A1-B1; thêm chủ đề trùng mã | — | 409 `lesson_exists` kèm tên bài đã dùng mã; chủ đề trùng 409 kèm tên chủ đề | API | P1 | ✅ |
+| BE-AD-29 | Lời giải câu VBT gốc, Tí Bot soạn nháp | Câu VBT gốc không tự chấm | Xem câu; `POST …/source-questions/{id}/ai-solution` khi chưa có AI; có AI giả lập | — | Có `solution_images`, `ai_available`; học sinh 403; chưa có AI 503 `ai_solution_unavailable`; có AI trả `solution_text`; nháp chưa lưu nên câu không đổi phiên bản | API | P1 | ✅ |
 
 ## 8. E2E thật: trình duyệt → frontend → backend → DB
 
