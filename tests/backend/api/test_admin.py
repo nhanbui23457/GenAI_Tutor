@@ -352,3 +352,95 @@ def test_be_ad_25_uploaded_image_is_stored_in_database(client, admin, db):
     assert db.value("SELECT content_type FROM public.lesson_images WHERE name=%s", (name,)) == "image/png"
     stored = bytes(db.value("SELECT data FROM public.lesson_images WHERE name=%s", (name,)))
     assert client.get(upload.json()["url"]).content == stored
+
+
+# ---------- Mã và thứ tự hiển thị (danh sách kiểm tra lỗi 16/12/2026) ----------
+
+def make_lesson(client, admin, topic_id, lesson_code, **extra):
+    return client.post(f"{ADMIN}/lessons", headers=admin.headers, json={
+        "curriculum_topic_id": topic_id, "code": lesson_code, "title": f"Bài {lesson_code}", **extra})
+
+
+def order_of(client, admin, topic_id):
+    rows = [l for l in client.get(f"{ADMIN}/lessons?grade_level=3", headers=admin.headers).json()
+            if l["curriculum_topic_id"] == topic_id]
+    return [l["code"] for l in sorted(rows, key=lambda l: l["sort_order"])], sorted(l["sort_order"] for l in rows)
+
+
+def test_be_ad_26_lesson_order_is_unique_insert_and_move(client, admin, student, topic):
+    names = [code("ZO") for _ in range(4)]
+    for name in names[:3]:
+        assert make_lesson(client, admin, topic["id"], name).status_code == 201
+    assert order_of(client, admin, topic["id"]) == (names[:3], [1, 2, 3])
+    # Nhập số đã có: bài mới chèn vào vị trí 2, các bài sau lùi xuống.
+    inserted = make_lesson(client, admin, topic["id"], names[3], sort_order=2)
+    assert inserted.status_code == 201 and inserted.json()["sort_order"] == 2
+    assert order_of(client, admin, topic["id"]) == ([names[0], names[3], names[1], names[2]], [1, 2, 3, 4])
+    ids = {l["code"]: l["id"] for l in client.get(f"{ADMIN}/lessons?grade_level=3", headers=admin.headers).json()}
+    moved = client.patch(f"{ADMIN}/lessons/{ids[names[2]]}", headers=admin.headers, json={"sort_order": 1})
+    assert moved.status_code == 200 and moved.json()["sort_order"] == 1
+    assert order_of(client, admin, topic["id"])[0] == [names[2], names[0], names[3], names[1]]
+    # ↑ bỏ qua bài đã ẩn: đổi chỗ với bài đang hiện gần nhất.
+    assert client.delete(f"{ADMIN}/lessons/{ids[names[0]]}", headers=admin.headers).status_code == 204
+    up = client.post(f"{ADMIN}/lessons/{ids[names[3]]}/move", headers=admin.headers, json={"direction": "up"})
+    assert up.status_code == 200, up.text
+    assert order_of(client, admin, topic["id"]) == ([names[3], names[2], names[0], names[1]], [1, 2, 3, 4])
+    top = client.post(f"{ADMIN}/lessons/{ids[names[3]]}/move", headers=admin.headers, json={"direction": "up"})
+    assert top.status_code == 200 and top.json()["sort_order"] == 1  # đã ở đầu: giữ nguyên
+    # Học sinh thấy đúng thứ tự admin đặt.
+    shown = [l["code"] for l in client.get(f"{API}/lessons?grade_level=3&series_code=CD", headers=student.headers).json()
+             if l["code"] in names]
+    assert shown == [names[3], names[2], names[1]]
+    assert client.post(f"{ADMIN}/lessons/{ids[names[3]]}/move", headers=student.headers,
+                       json={"direction": "down"}).status_code == 403
+    assert client.post(f"{ADMIN}/lessons/{ids[names[3]]}/move", headers=admin.headers,
+                       json={"direction": "left"}).status_code == 422
+
+
+def test_be_ad_27_topic_order_is_unique(client, admin, edition):
+    first = client.post(f"{ADMIN}/topics", headers=admin.headers, json={
+        "textbook_edition_id": edition, "code": code("Z"), "title": "Đầu tiên", "sort_order": 1})
+    assert first.status_code == 201 and first.json()["sort_order"] == 1
+    last = client.post(f"{ADMIN}/topics", headers=admin.headers, json={
+        "textbook_edition_id": edition, "code": code("Z"), "title": "Cuối cùng"})
+    orders = sorted(t["sort_order"] for t in client.get(f"{ADMIN}/topics", headers=admin.headers).json()
+                    if t["textbook_edition_id"] == edition)
+    assert orders == list(range(1, len(orders) + 1))  # không trùng, không hở
+    assert last.json()["sort_order"] == len(orders)
+    down = client.post(f"{ADMIN}/topics/{first.json()['id']}/move", headers=admin.headers, json={"direction": "down"})
+    assert down.status_code == 200 and down.json()["sort_order"] == 2
+    renamed = client.patch(f"{ADMIN}/topics/{first.json()['id']}", headers=admin.headers, json={"title": "Đổi tên"})
+    assert renamed.status_code == 200 and renamed.json()["sort_order"] == 2  # đổi tên không xê dịch
+
+
+def test_be_ad_28_codes_unique_in_whole_book(client, admin, edition, topic, lesson):
+    other = client.post(f"{ADMIN}/topics", headers=admin.headers, json={
+        "textbook_edition_id": edition, "code": code("Z"), "title": "Chủ đề khác"}).json()
+    # Cùng mã bài ở chủ đề khác của cùng bộ sách (kể cả khác hoa thường) bị chặn, kèm tên bài đã dùng.
+    duplicate = make_lesson(client, admin, other["id"], lesson["code"].lower())
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"]["code"] == "lesson_exists"
+    assert "Bài thử nghiệm" in duplicate.json()["detail"]["message"]
+    assert make_lesson(client, admin, other["id"], "A1-B1").status_code == 409  # bài có sẵn của sách
+    same_topic = client.post(f"{ADMIN}/topics", headers=admin.headers, json={
+        "textbook_edition_id": edition, "code": topic["code"].lower(), "title": "Trùng mã"})
+    assert same_topic.status_code == 409 and "Chủ đề thử nghiệm" in same_topic.json()["detail"]["message"]
+
+
+def test_be_ad_29_source_question_solution_and_ai_draft(client, admin, student, monkeypatch):
+    from app.services import workbook_ai
+    questions = client.get(f"{ADMIN}/workbook/questions", headers=admin.headers).json()
+    target = next(q for q in questions if not q["manual"] and not q["graded"])
+    detail = client.get(f"{ADMIN}/workbook/source-questions/{target['id']}", headers=admin.headers).json()
+    assert isinstance(detail["solution_images"], list) and detail["ai_available"] is False
+    url = f"{ADMIN}/workbook/source-questions/{target['id']}/ai-solution"
+    assert client.post(url, headers=student.headers).status_code == 403
+    off = client.post(url, headers=admin.headers)  # chưa cấu hình AI
+    assert off.status_code == 503 and off.json()["detail"]["code"] == "ai_solution_unavailable"
+    monkeypatch.setattr(workbook_ai, "_image", lambda catalog, image: b"png")
+    monkeypatch.setattr(workbook_ai, "call_model",
+                        lambda *args: '{"solution_text": "- Máy in, loa, tai nghe không phải lúc nào cũng có."}')
+    draft = client.post(url, headers=admin.headers)
+    assert draft.status_code == 200 and draft.json()["solution_text"].startswith("- Máy in")
+    # Nháp chưa lưu: câu hỏi chưa đổi.
+    assert client.get(f"{ADMIN}/workbook/source-questions/{target['id']}", headers=admin.headers).json()["revision"] == detail["revision"]

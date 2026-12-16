@@ -33,6 +33,24 @@ process.exitCode = await suite('student-me', (check) => {
     await page.getByText('Tí Bot trả lời: Phần mềm là gì?').waitFor()
   })
 
+  check('E2E-SM-02b', 'Gia sư: mở cuộc cũ không tải lại trang; F5 khi máy chủ chậm vẫn vào ngay, không kẹt "Đang kiểm tra đăng nhập"', async ({ page, context }) => {
+    const { api, id } = await student(context, page)
+    seedChat(api, id, { title: 'Phần mềm là gì?', at: '2026-12-01T00:00:00.000Z' })
+    seedChat(api, id, { title: 'Internet là gì?', at: '2026-12-02T00:00:00.000Z' })
+    await go(page, '/ai-tutor')
+    const history = page.getByRole('complementary', { name: 'Các cuộc trò chuyện' })
+    await page.getByText('Tí Bot trả lời: Internet là gì?').waitFor()
+    await page.evaluate(() => { window.stayed = true })
+    await history.getByRole('button', { name: /Phần mềm là gì\?/ }).click()
+    await page.getByText('Tí Bot trả lời: Phần mềm là gì?').waitFor()
+    assert.equal(await page.evaluate(() => window.stayed), true, 'Không tải lại cả trang')
+    // Máy chủ đang "ngủ": /auth/me không trả lời. F5 vẫn hiện ngay cuộc trò chuyện đang mở.
+    await page.route('**/api/v1/auth/me', () => {})
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByText('Tí Bot trả lời: Phần mềm là gì?').waitFor()
+    assert.equal(await page.getByText('Đang kiểm tra đăng nhập…').count(), 0)
+  })
+
   check('E2E-SM-03', 'Gia sư: tải lịch sử lỗi → báo lỗi, Thử lại tải được', async ({ page, context }) => {
     const { api, id } = await student(context, page)
     seedChat(api, id, { title: 'Câu hỏi cũ' })

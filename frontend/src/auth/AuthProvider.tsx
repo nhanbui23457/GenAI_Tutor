@@ -5,8 +5,10 @@ import { pullProfile, pushProfile } from '../lib/profileSync'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
-  const [student, setStudent] = useState<Student | null>(null)
-  const [loading, setLoading] = useState(true)
+  // Tải lại trang (F5) trong cùng tab: hiện ngay tài khoản đã lưu, kiểm tra lại với máy chủ ở nền.
+  // Máy chủ demo ngủ có thể mất ~20 giây mới trả lời; không bắt em nhìn màn "Đang kiểm tra đăng nhập".
+  const [student, setStudent] = useState<Student | null>(() => tokenStore.student())
+  const [loading, setLoading] = useState(() => !tokenStore.student())
   const [error, setError] = useState('')
   const [expired, setExpired] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -26,6 +28,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController()
     async function restore() {
+      const cached = tokenStore.student()
       try {
         if (tokenStore.get()) {
           const current = await api.me(controller.signal)
@@ -34,7 +37,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
           if (!controller.signal.aborted) setStudent(current)
         }
       } catch (cause) {
-        if (!controller.signal.aborted && !(cause instanceof ApiError && cause.status === 401)) setError(errorMessage(cause))
+        // 401 đã được expireLogin xử lý. Đang hiện tài khoản đã lưu thì lỗi mạng không chặn trang:
+        // từng trang tự báo lỗi khi gọi API.
+        if (!controller.signal.aborted && !cached && !(cause instanceof ApiError && cause.status === 401)) setError(errorMessage(cause))
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -42,6 +47,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     void restore()
     return () => controller.abort()
   }, [attempt])
+
+  useEffect(() => {
+    if (student) tokenStore.saveStudent(student)
+  }, [student])
 
   useEffect(() => {
     if (!student || !tokenStore.expiresAt()) return

@@ -87,6 +87,16 @@ function manualWorkbookEntry(db, row) {
     series_code: lesson.series_code, lesson_code: lesson.code, revision: row.updated_at, knowledge_unit_id: null, manual: true, graded: true, has_solution: !!row.explanation }
 }
 
+function move(siblings, item, direction) {
+  const list = [...siblings].sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code))
+  const index = list.indexOf(item)
+  const steps = direction === 'up' ? list.slice(0, index).reverse() : list.slice(index + 1)
+  const target = steps.find((other) => other.is_active || !item.is_active)
+  if (target) { list.splice(index, 1); list.splice(list.indexOf(target) + (direction === 'up' ? 0 : 1), 0, item) }
+  list.forEach((other, i) => { other.sort_order = i + 1 })
+  return item
+}
+
 export const adminRoutes = [
   /* ----- Chủ đề ----- */
   ['GET', /^\/admin\/topics$/, adminOnly(({ db, send }) => send(200, db.topics))],
@@ -102,6 +112,15 @@ export const adminRoutes = [
   ['PATCH', /^\/admin\/topics\/[^/]+$/, adminOnly(({ db, path, body, send }) => {
     const topic = db.topics.find((t) => t.id === idAt(path, 3))
     return topic ? send(200, patch(topic, body, ['title', 'sort_order', 'is_active'])) : error(send, 404, 'not_found', 'Không tìm thấy chủ đề.')
+  })],
+  // Giống máy chủ: đổi chỗ với mục đang hiện liền kề trong cùng bộ sách / chủ đề, đánh số lại 1…n.
+  ['POST', /^\/admin\/topics\/[^/]+\/move$/, adminOnly(({ db, path, body, send }) => {
+    const topic = db.topics.find((t) => t.id === idAt(path, 3))
+    return topic ? send(200, move(db.topics.filter((t) => t.textbook_edition_id === topic.textbook_edition_id), topic, body.direction)) : error(send, 404, 'not_found', 'Không tìm thấy chủ đề.')
+  })],
+  ['POST', /^\/admin\/lessons\/[^/]+\/move$/, adminOnly(({ db, path, body, send }) => {
+    const lesson = db.lessons.find((l) => l.id === idAt(path, 3))
+    return lesson ? send(200, move(db.lessons.filter((l) => l.curriculum_topic_id === lesson.curriculum_topic_id), lesson, body.direction)) : error(send, 404, 'not_found', 'Không tìm thấy bài học.')
   })],
   ['DELETE', /^\/admin\/topics\/[^/]+$/, adminOnly(({ db, path, send }) => {
     const topic = db.topics.find((t) => t.id === idAt(path, 3))

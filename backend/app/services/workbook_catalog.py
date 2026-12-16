@@ -21,6 +21,14 @@ from app.services.textbook_catalog import textbook
 from app.services.workbook_rules import valid_option_groups, valid_rule
 
 GRADING = Path(__file__).with_name('data') / 'workbook_grading.json'
+# Ghi chú cũ trong dữ liệu nguồn nói câu tự luận "không tự chấm"; nay Tí Bot chấm sau khi nộp.
+# Chỉ đổi chữ khi hiển thị: sửa dữ liệu sẽ đổi phiên bản câu hỏi và bắt học sinh làm lại.
+OLD_REVIEW_NOTE = 'Em lưu bài làm để thầy cô kiểm tra; câu này không tự chấm.'
+NEW_REVIEW_NOTE = 'Tí Bot sẽ chấm theo các cách trả lời hợp lý; thầy cô có thể xem lại.'
+
+
+def shown_note(note: str | None) -> str | None:
+    return note.replace(OLD_REVIEW_NOTE, NEW_REVIEW_NOTE) if note else note
 
 
 class WorkbookCatalog:
@@ -104,7 +112,7 @@ class WorkbookCatalog:
                     source_title=q['source']['title'], source_locator=q['source']['source_locator'],
                     response_mode=rule['mode'] if rule else 'written',
                     options=rule['options'] if rule else [], has_solution=row['solution'] is not None,
-                    source_kind=q['metadata'].get('source_kind', 'VBT'), source_note=q['metadata'].get('source_note'))
+                    source_kind=q['metadata'].get('source_kind', 'VBT'), source_note=shown_note(q['metadata'].get('source_note')))
 
     @staticmethod
     def asset(image: dict) -> bytes:
