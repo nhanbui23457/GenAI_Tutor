@@ -22,23 +22,29 @@ def test_migration_checksums_ignore_checkout_line_endings(tmp_path):
     assert module.digest(path) == lf_hash
 
 
+def migration_count(root: Path) -> int:
+    """Số migration trong repo (thêm migration mới không phải sửa các con số trong test)."""
+    return len(list((root / 'backend/db/migrations').glob('[0-9][0-9][0-9]_*.sql')))
+
+
 def test_migration_runner_bootstraps_and_tracks_hashes():
     root = Path(__file__).resolve().parents[4]
     runner = root / 'backend/scripts/migrate.py'
+    total = migration_count(root)
     with postgres(bootstrap=False) as (dsn, _info):
         env = dict(os.environ, PYTHON_DOTENV_DISABLED='1', DATABASE_URL=dsn)
         def run(*args):
             return subprocess.run([sys.executable, str(runner), *args], env=env,
                                   capture_output=True, text=True, timeout=180)
         planned = run()
-        assert planned.returncode == 0 and planned.stdout.count('PENDING') == 17
+        assert planned.returncode == 0 and planned.stdout.count('PENDING') == total
         applied = run('--apply')
         assert applied.returncode == 0, applied.stderr
-        assert applied.stdout.count('DONE') == 17
+        assert applied.stdout.count('DONE') == total
         again = run('--apply')
-        assert again.returncode == 0 and again.stdout.count('APPLIED') == 17, again.stderr
+        assert again.returncode == 0 and again.stdout.count('APPLIED') == total, again.stderr
         with psycopg.connect(dsn) as conn:
-            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == 17
+            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == total
             assert conn.execute('SELECT count(*) FROM students').fetchone()[0] == 0
             assert conn.execute('SELECT count(*) FROM lessons').fetchone()[0] == 3
             assert conn.execute("SELECT relrowsecurity FROM pg_class WHERE oid='public.exercises'::regclass").fetchone()[0]
@@ -77,7 +83,7 @@ def test_legacy_supabase_privileges_require_lockdown_before_005():
         result = subprocess.run([sys.executable, str(runner), '--apply', '--baseline-through', '4'],
                                 env=env, capture_output=True, text=True, timeout=180)
         assert result.returncode == 0, result.stderr
-        assert result.stdout.count('DONE') == 13
+        assert result.stdout.count('DONE') == migration_count(root) - 4  # 005 trở đi
         with psycopg.connect(dsn) as conn:
-            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == 17
+            assert conn.execute('SELECT count(*) FROM schema_migrations').fetchone()[0] == migration_count(root)
             assert not conn.execute("SELECT has_table_privilege('authenticated','public.students','SELECT')").fetchone()[0]
