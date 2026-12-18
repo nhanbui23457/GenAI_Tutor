@@ -74,7 +74,7 @@ Khách ──► /about (Giới thiệu) ──► /register ──► /login
 | Bài học của em | `/lessons/:grade` | Về danh sách chủ đề của lớp đã chọn |
 | Tiến độ | `/progress` | Số bài đã học, câu đã luyện, tỉ lệ đúng ngay lần đầu, chuỗi ngày học, biểu đồ 14 ngày, tiến độ theo chủ đề, hoạt động gần đây |
 | Ôn luyện | `/review` | **Bài học cần luyện tập** (chưa làm xong, phải xem đáp án, hoặc đúng ngay lần đầu dưới 70%), bài yếu nhất ở đầu, nút **Luyện lại →**; cuối trang là các bài đã vững |
-| Gia sư của em | `/ai-tutor` | Hỏi đáp tự do về Tin học, có sẵn câu hỏi gợi ý; lưu lịch sử các cuộc trò chuyện |
+| Gia sư của em | `/ai-tutor` | Hỏi đáp tự do về Tin học, có sẵn câu hỏi gợi ý; lưu lịch sử các cuộc trò chuyện (đổi tên được); mở trang là vào cuộc gần nhất |
 | Menu tài khoản | `/profile`, `/about` | Hồ sơ (sửa tên hiển thị, đổi lớp, thành tích), Quản trị (chỉ admin), Giới thiệu, Đăng xuất |
 
 ### 2.3. Quản trị viên (admin)
@@ -91,7 +91,7 @@ Khu quản trị có khung riêng: menu sáng bên trái (Tổng quan, Lớp h�
 4. **Câu hỏi** (`/admin/questions`): Lớp → Chủ đề → Bài học → danh sách câu hỏi của bài.
    - Lọc theo dạng, tìm kiếm, **+ Thêm câu hỏi**; mỗi câu có **Xem** (hiện như học sinh thấy, đáp án tô xanh), **Sửa**, **Xóa**.
    - Form câu hỏi: chọn 1 trong 8 dạng, mức độ, trạng thái duyệt (Nháp / Chờ duyệt / Đã duyệt), đề bài (có chèn ảnh), phần đáp án đổi theo dạng, giải thích và gợi ý 3 cấp.
-5. **Học sinh** (`/admin/students`): 4 ô thống kê, khung **Cần quan tâm**, thẻ từng học sinh (tiến độ, điểm, sao, lần học gần nhất); lọc theo lớp / tình trạng, tìm tên hoặc email, sắp xếp. **Xem chi tiết** để ghi chú, đánh dấu cần hỗ trợ, khóa / mở khóa tài khoản.
+5. **Học sinh** (`/admin/students`): 4 ô thống kê, khung **Cần quan tâm**, thẻ từng học sinh (tiến độ, điểm, sao, lần học gần nhất); lọc theo lớp / tình trạng, tìm tên hoặc email, sắp xếp. **Xem chi tiết** để đặt lại mật khẩu, khóa / mở khóa tài khoản.
 
 > **Lưu ý:** ở khu quản trị, danh sách lớp / chủ đề / bài học và nội dung bài là dữ liệu thật. Mọi thao tác thêm, sửa, xóa và trang Học sinh (dữ liệu mẫu) **chưa lưu vào CSDL** vì backend chưa có API ghi — tải lại trang là mất.
 

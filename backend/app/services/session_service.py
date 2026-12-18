@@ -47,13 +47,28 @@ def create_session(student_id: UUID, mode: str, lesson_id: UUID | None, title: s
         return cursor.fetchone()
 
 
-def list_sessions(student_id: UUID, limit: int, page_cursor: str | None, *, week6_free_chat: bool = False) -> dict:
+def list_sessions(student_id: UUID, limit: int, page_cursor: str | None, *, week6_free_chat: bool = False,
+                  skip_empty_chats: bool = False) -> dict:
     decoded = decode_session_cursor(page_cursor, student_id)
     before = decoded[1] if decoded else None
     condition = " AND (updated_at, id) < (%s, %s)" if before else ""
+    # Trang Tiến độ: bỏ cuộc trò chuyện Gia sư em chưa hỏi câu nào (chỉ mở trang rồi rời đi).
+    # Tính là "đã hỏi" khi có tin nhắn của em không phải thao tác hệ thống (week6 ghi
+    # set_context... thành tin nhắn "Thao tác: ..."; tin nhắn kiểu cũ không có sự kiện vẫn tính).
+    # Phiên học bài, luyện tập giữ nguyên.
+    empty_chats = (" AND (mode <> 'free_chat' OR EXISTS (SELECT 1 FROM public.chat_messages m"
+                   " WHERE m.session_id = public.learning_sessions.id AND m.role = 'student'"
+                   " AND NOT EXISTS (SELECT 1 FROM public.tutor_events e WHERE e.user_message_id = m.id"
+                   " AND e.request_payload->>'action' <> 'chat')))") if skip_empty_chats else ""
+    # Lịch sử Gia sư chỉ liệt kê cuộc trò chuyện em đã hỏi ít nhất một câu (sự kiện "chat"):
+    # mở trang rồi rời đi không để lại mục rỗng. Phiên rỗng vẫn mở lại được theo id.
     scope = (" AND mode = 'free_chat' AND current_lesson_id IS NULL"
              " AND EXISTS (SELECT 1 FROM public.session_tutor_state t"
-             " WHERE t.session_id = public.learning_sessions.id)") if week6_free_chat else ""
+             " WHERE t.session_id = public.learning_sessions.id)"
+             " AND EXISTS (SELECT 1 FROM public.tutor_events e"
+             " WHERE e.session_id = public.learning_sessions.id"
+             " AND e.request_payload->>'action' = 'chat')") if week6_free_chat else ""
+    scope += empty_chats
     with get_connection() as connection, connection.cursor(row_factory=dict_row) as cursor:
         # Revision and page see the same MVCC snapshot even with concurrent writes.
         cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")

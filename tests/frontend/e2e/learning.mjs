@@ -69,8 +69,39 @@ process.exitCode = await suite('learning', (check) => {
     await expectPath(page, '/lessons/3')
     await page.goto(origin + '/learn/lesson-a1-1/practice')
     await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
-    await page.getByRole('alert').filter({ hasText: 'Nội dung luyện tập chưa được backend bật' }).waitFor()
+    // Lời báo viết cho học sinh, không phải câu kỹ thuật.
+    await page.getByRole('alert').filter({ hasText: 'Bài này đang được thầy cô chuẩn bị câu hỏi luyện tập' }).waitFor()
+    assert.equal(await page.getByText(/backend|giả lập/i).count(), 0)
     await expectPath(page, '/learn/lesson-a1-1/practice')
+    // Nút không kẹt ở "Đang bắt đầu…": bấm lại được và thử tạo phiên lần nữa.
+    const start = page.getByRole('button', { name: 'Bắt đầu luyện tập' })
+    await start.waitFor()
+    assert.ok(await start.isEnabled(), 'Nút Bắt đầu phải bấm lại được sau khi bị từ chối')
+    const creates = () => api.calls.filter((c) => c.method === 'POST' && c.path === '/week6/sessions').length
+    const before = creates()
+    await start.click()
+    for (let i = 0; i < 50 && creates() === before; i += 1) await page.waitForTimeout(100)
+    assert.ok(creates() > before, 'Bấm lại phải gửi yêu cầu bắt đầu lần nữa')
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).and(page.locator(':enabled')).waitFor()
+    // Thầy cô duyệt xong câu hỏi → bấm lại là vào luyện tập, không cần tải lại trang.
+    api.practiceReady = true
+    await start.click()
+    await page.waitForURL(/\/learn\/lesson-a1-1\/practice\/play/)
+  })
+
+  check('E2E-LN-07b', 'Bài chưa có câu luyện tập, mạng chậm: nút Bắt đầu khóa ngay từ lúc trang đang tải, không gửi yêu cầu bắt đầu', async ({ page, context }) => {
+    const { api } = await loggedIn(context, page)
+    await page.route('**/api/v1/curriculum/**', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.fallback() })
+    await page.goto(origin + '/learn/lesson-a1-1/practice')
+    const start = page.getByRole('button', { name: 'Bắt đầu luyện tập' })
+    await start.waitFor()
+    // Đang tải: nút đã khóa, bấm cũng không có tác dụng.
+    assert.ok(await start.isDisabled(), 'Nút phải khóa khi chưa biết bài có câu luyện tập hay chưa')
+    await start.click({ force: true })
+    await page.getByRole('status').filter({ hasText: 'đang được thầy cô chuẩn bị câu hỏi luyện tập' }).waitFor()
+    assert.ok(await start.isDisabled())
+    assert.equal(api.calls.filter((c) => c.method === 'POST' && c.path === '/week6/sessions').length, 0)
+    assert.equal(await page.getByRole('alert').count(), 0)
   })
 
   check('E2E-LN-08', 'Trang tiến độ khi chưa làm bài → trạng thái rỗng thân thiện', async ({ page, context }) => {

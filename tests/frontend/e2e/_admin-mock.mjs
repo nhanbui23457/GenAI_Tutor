@@ -87,6 +87,16 @@ function manualWorkbookEntry(db, row) {
     series_code: lesson.series_code, lesson_code: lesson.code, revision: row.updated_at, knowledge_unit_id: null, manual: true, graded: true, has_solution: !!row.explanation }
 }
 
+function move(siblings, item, direction) {
+  const list = [...siblings].sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code))
+  const index = list.indexOf(item)
+  const steps = direction === 'up' ? list.slice(0, index).reverse() : list.slice(index + 1)
+  const target = steps.find((other) => other.is_active || !item.is_active)
+  if (target) { list.splice(index, 1); list.splice(list.indexOf(target) + (direction === 'up' ? 0 : 1), 0, item) }
+  list.forEach((other, i) => { other.sort_order = i + 1 })
+  return item
+}
+
 export const adminRoutes = [
   /* ----- Chủ đề ----- */
   ['GET', /^\/admin\/topics$/, adminOnly(({ db, send }) => send(200, db.topics))],
@@ -102,6 +112,15 @@ export const adminRoutes = [
   ['PATCH', /^\/admin\/topics\/[^/]+$/, adminOnly(({ db, path, body, send }) => {
     const topic = db.topics.find((t) => t.id === idAt(path, 3))
     return topic ? send(200, patch(topic, body, ['title', 'sort_order', 'is_active'])) : error(send, 404, 'not_found', 'Không tìm thấy chủ đề.')
+  })],
+  // Giống máy chủ: đổi chỗ với mục đang hiện liền kề trong cùng bộ sách / chủ đề, đánh số lại 1…n.
+  ['POST', /^\/admin\/topics\/[^/]+\/move$/, adminOnly(({ db, path, body, send }) => {
+    const topic = db.topics.find((t) => t.id === idAt(path, 3))
+    return topic ? send(200, move(db.topics.filter((t) => t.textbook_edition_id === topic.textbook_edition_id), topic, body.direction)) : error(send, 404, 'not_found', 'Không tìm thấy chủ đề.')
+  })],
+  ['POST', /^\/admin\/lessons\/[^/]+\/move$/, adminOnly(({ db, path, body, send }) => {
+    const lesson = db.lessons.find((l) => l.id === idAt(path, 3))
+    return lesson ? send(200, move(db.lessons.filter((l) => l.curriculum_topic_id === lesson.curriculum_topic_id), lesson, body.direction)) : error(send, 404, 'not_found', 'Không tìm thấy bài học.')
   })],
   ['DELETE', /^\/admin\/topics\/[^/]+$/, adminOnly(({ db, path, send }) => {
     const topic = db.topics.find((t) => t.id === idAt(path, 3))
@@ -233,19 +252,20 @@ export const adminRoutes = [
   /* ----- Học sinh ----- */
   ['GET', /^\/admin\/students$/, adminOnly(({ state, send }) => send(200,
     [...state.users.values()].filter((user) => user.student.role === 'student').map((user) => ({
-      id: user.student.id, email: user.student.email, name: user.student.name, is_active: user.active, admin_note: user.note,
+      id: user.student.id, email: user.student.email, name: user.student.name, is_active: user.active,
       grade_level: state.profiles.get(user.student.id)?.grade_level ?? null, school: state.profiles.get(user.student.id)?.school || null,
       lessons_started: user.started ?? 1, lessons_completed: user.completed ?? 0,
     }))))],
   ['PATCH', /^\/admin\/students\/[^/]+$/, adminOnly(({ state, path, body, send }) => {
     const user = [...state.users.values()].find((item) => item.student.id === idAt(path, 3) && item.student.role === 'student')
     if (!user) return error(send, 404, 'not_found', 'Không tìm thấy học sinh.')
+    // Như backend (StudentPatch): chỉ nhận is_active, trường khác bị từ chối.
+    if (Object.keys(body).some((key) => key !== 'is_active')) return error(send, 422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
     if ('is_active' in body) {
       user.active = body.is_active
       if (!user.active) for (const [token, student] of state.tokens) if (student.id === user.student.id) state.tokens.delete(token)
     }
-    if ('admin_note' in body) user.note = body.admin_note
-    return send(200, { id: user.student.id, is_active: user.active, admin_note: user.note })
+    return send(200, { id: user.student.id, is_active: user.active })
   })],
   ['POST', /^\/admin\/students\/[^/]+\/reset-password$/, adminOnly(({ state, path, body, send }) => {
     const user = [...state.users.values()].find((item) => item.student.id === idAt(path, 3) && item.student.role === 'student')

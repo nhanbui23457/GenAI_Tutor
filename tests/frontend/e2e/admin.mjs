@@ -31,6 +31,34 @@ process.exitCode = await suite('admin', (check) => {
     for (const path of ['GET /admin/topics', 'GET /admin/lessons', 'GET /admin/students']) assert.ok(api.requests.includes(path), `Thiếu ${path}`)
   })
 
+  check('E2E-AD-02b', 'Tổng quan: học sinh chưa chọn lớp có dòng riêng, "Tổng cộng" khớp ô số học sinh', async ({ page, context }) => {
+    const { api } = await loggedIn(context, page, { role: 'admin' })
+    addUser(api, { name: 'Học sinh lớp 3', grade: 3 })
+    addUser(api, { name: 'Học sinh lớp 5', grade: 5 })
+    addUser(api, { name: 'Học sinh mới', grade: null })
+    await page.reload()
+    const metrics = page.getByRole('region', { name: 'Số liệu tổng' })
+    await metrics.getByText('học sinh', { exact: true }).waitFor()
+    await page.waitForLoadState('networkidle')
+    const row = page.getByRole('row', { name: /Chưa chọn lớp/ })
+    await row.waitFor()
+    assert.match((await row.innerText()).replace(/\s+/g, ' '), /Chưa chọn lớp — — 1$/)
+    const studentsMetric = (await metrics.innerText()).match(/(\d+)\s*học sinh/)?.[1]
+    const totalCells = await page.getByRole('row', { name: /Tổng cộng/ }).getByRole('cell').allInnerTexts()
+    assert.equal(studentsMetric, '3')
+    assert.equal(totalCells.at(-1), '3')
+  })
+
+  check('E2E-AD-02c', 'Tổng quan: mọi học sinh đã chọn lớp → không có dòng "Chưa chọn lớp"', async ({ page, context }) => {
+    const { api } = await loggedIn(context, page, { role: 'admin' })
+    addUser(api, { name: 'Học sinh lớp 4', grade: 4 })
+    await page.reload()
+    await page.getByRole('row', { name: /Tổng cộng/ }).waitFor()
+    await page.waitForLoadState('networkidle')
+    assert.equal(await page.getByRole('row', { name: /Chưa chọn lớp/ }).count(), 0)
+    assert.equal((await page.getByRole('row', { name: /Tổng cộng/ }).getByRole('cell').allInnerTexts()).at(-1), '1')
+  })
+
   check('E2E-AD-03', 'Quản lý học sinh: hiện danh sách, tìm theo tên', async ({ page, context }) => {
     const { api } = await loggedIn(context, page, { role: 'admin' })
     addUser(api, { name: 'Trần Minh Khang', grade: 3 })
@@ -117,17 +145,13 @@ process.exitCode = await suite('admin', (check) => {
     await page.getByRole('dialog', { name: 'Dũng Mới Vào' }).waitFor()
   })
 
-  check('E2E-AD-11', 'Lưu ghi chú giáo viên → báo đã lưu, ghi chú hiện trên thẻ học sinh', async ({ page, context }) => {
-    const { api, added } = await openStudents(context, page, [{ name: 'Em Ghi Chú', grade: 3 }])
-    const dialog = await openDetail(page, 'Em Ghi Chú')
-    const save = dialog.getByRole('button', { name: 'Lưu ghi chú' })
-    assert.ok(await save.isDisabled(), 'Chưa đổi gì thì không bấm được')
-    await dialog.getByLabel(/Ghi chú của giáo viên/).fill('Cần ôn lại phần chuột')
-    await save.click()
-    await dialog.getByRole('status').filter({ hasText: 'Đã lưu ghi chú.' }).waitFor()
-    await dialog.getByRole('button', { name: 'Đóng' }).click()
-    await card(page, 'Em Ghi Chú').getByText('📝 Cần ôn lại phần chuột').waitFor()
-    assert.deepEqual(lastCall(api, 'PATCH', `/admin/students/${added[0].student.id}`).body, { admin_note: 'Cần ôn lại phần chuột' })
+  check('E2E-AD-11', 'Chi tiết học sinh không còn ô "Ghi chú của giáo viên"', async ({ page, context }) => {
+    await openStudents(context, page, [{ name: 'Em Không Ghi Chú', grade: 3 }])
+    const dialog = await openDetail(page, 'Em Không Ghi Chú')
+    await dialog.getByText('Đặt lại mật khẩu (khi học sinh quên)').waitFor()
+    assert.equal(await dialog.getByText(/Ghi chú của giáo viên/).count(), 0)
+    assert.equal(await dialog.getByRole('button', { name: 'Lưu ghi chú' }).count(), 0)
+    assert.equal(await card(page, 'Em Không Ghi Chú').getByText('📝').count(), 0)
   })
 
   check('E2E-AD-12', 'Khóa tài khoản: Hủy → không khóa; đồng ý → học sinh không đăng nhập được; mở khóa → đăng nhập lại được', async ({ page, context }) => {

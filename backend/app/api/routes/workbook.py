@@ -8,7 +8,7 @@ from app.core.errors import APIError
 from app.services.lesson_service import list_lessons
 from app.services.textbook_catalog import textbook
 from app.services.workbook_catalog import workbook_catalog_with_manual
-from app.services.workbook_service import (WorkbookEvent, WorkbookLessonSubmit, apply_event,
+from app.services.workbook_service import (WorkbookEvent, WorkbookLessonSubmit, apply_ai_grade, apply_event,
                                            apply_lesson_submit, lesson_workbook, learning_progress)
 
 router = APIRouter(prefix='/api/v1/workbook', tags=['workbook'])
@@ -47,6 +47,12 @@ def submit_lesson(grade: int, series: Literal['CD', 'CTST', 'KNTT'], code: str,
 @router.post('/questions/{qid}/events')
 def event(qid: UUID, body: WorkbookEvent, student: CurrentStudent):
     return apply_event(student['id'], str(qid), body)
+
+
+@router.post('/questions/{qid}/ai-grade')
+def ai_grade(qid: UUID, student: CurrentStudent):
+    # Tí Bot chấm câu tự luận sau khi em đã nộp cả bài; chấm rồi thì trả lại kết quả cũ.
+    return apply_ai_grade(student['id'], str(qid))
 
 
 @router.get('/questions/{qid}/images/{index}')

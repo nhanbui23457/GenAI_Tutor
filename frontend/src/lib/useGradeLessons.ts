@@ -53,7 +53,10 @@ export function useGradeLessons(grade: number, enabled = true) {
   }
 }
 
-/** Nhóm bài theo chủ đề; bài trong chủ đề sắp theo số bài. */
+/**
+ * Nhóm bài theo chủ đề, giữ nguyên thứ tự máy chủ trả về (chủ đề rồi bài, theo "Thứ tự" admin đặt).
+ * Không sắp lại theo số bài: bài admin tự thêm không có số bài nên trước đây luôn bị đẩy xuống cuối.
+ */
 export function groupTopics(lessons: LessonCatalogItem[]): Topic[] {
   const topics = new Map<string, Topic>()
   for (const lesson of lessons) {
@@ -61,9 +64,6 @@ export function groupTopics(lessons: LessonCatalogItem[]): Topic[] {
     const topic = topics.get(key) ?? { code: lesson.topic_code, title: lesson.topic_title, seriesCode: lesson.series_code, lessons: [] }
     topic.lessons.push(lesson)
     topics.set(key, topic)
-  }
-  for (const topic of topics.values()) {
-    topic.lessons.sort((a, b) => (a.lesson_number ?? 999) - (b.lesson_number ?? 999) || a.title.localeCompare(b.title, 'vi'))
   }
   return [...topics.values()]
 }
