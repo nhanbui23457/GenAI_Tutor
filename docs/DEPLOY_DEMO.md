@@ -41,8 +41,8 @@ Hỏi "Chuột máy tính dùng để làm gì?" ở lớp 3: dưới câu trả
   đầu vì vậy lâu hơn vài phút. Vector đã lưu trong database dùng được luôn, không phải tạo lại.
 - **Bật/tắt:** biến `EMBEDDING_PROVIDER` trên Render. `onnx_e5` là bật, `none` là tắt. Khi tắt, Tí Bot trả lời bằng kiến thức
   chung và không có dòng Nguồn.
-- Model cần khoảng 270 MB RAM; gói Free có 512 MB. CI chạy `scripts/check_embedding_memory.py` trong container giới hạn
-  512 MB để báo sớm nếu vượt mức.
+- Gói Free có 512 MB RAM. CI chạy `scripts/check_embedding_memory.py` trong container giới hạn 512 MB (8 câu hỏi cùng lúc)
+  và in RAM đã dùng, để báo sớm nếu vượt mức.
 - Dòng Nguồn chỉ hiện khi câu trả lời thật sự dùng một đoạn SGK. Hỏi ngoài bài học thì không có dòng này.
 
 ## Giới hạn của bản demo

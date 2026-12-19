@@ -36,7 +36,7 @@ def make_bundle(path):
 
 def make_compact_bundle(path, base):
     path.mkdir()
-    files = {'model.onnx': b'compact fixture', 'sentencepiece.bpe.model': b'fixture',
+    files = {'model.onnx': b'compact fixture', 'model.onnx.data': b'weights', 'sentencepiece.bpe.model': b'fixture',
              'config.json': b'{"hidden_size": 384, "max_position_embeddings": 512, "pad_token_id": 1}'}
     for name, data in files.items(): (path/name).write_bytes(data)
     manifest = {'compact_format': local.COMPACT_FORMAT, 'base': base,
@@ -183,8 +183,11 @@ class LocalProviderTests(unittest.TestCase):
         manifest.write_text(original.replace(local.COMPACT_FORMAT, 'khac'), encoding='utf-8')
         with self.assertRaises(APIError): local.inspect_bundle(compact.directory)
         manifest.write_text(original, encoding='utf-8')
-        (compact.directory/'model.onnx').write_bytes(b'changed')
-        with self.assertRaises(APIError): local.inspect_bundle(compact.directory)
+        for name in ('model.onnx.data', 'sentencepiece.bpe.model'):
+            content = (compact.directory/name).read_bytes()
+            (compact.directory/name).write_bytes(b'changed')
+            with self.subTest(name=name), self.assertRaises(APIError): local.inspect_bundle(compact.directory)
+            (compact.directory/name).write_bytes(content)
 
     def test_docker_image_declares_the_version_of_the_pinned_model(self):
         base = json.loads((ROOT/'backend/scripts/e5_base_bundle.json').read_bytes())
