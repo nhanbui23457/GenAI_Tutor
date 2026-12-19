@@ -34,6 +34,17 @@ def make_bundle(path):
     return local.inspect_bundle(path)
 
 
+def make_compact_bundle(path, base):
+    path.mkdir()
+    files = {'model.onnx': b'compact fixture', 'sentencepiece.bpe.model': b'fixture',
+             'config.json': b'{"hidden_size": 384, "max_position_embeddings": 512, "pad_token_id": 1}'}
+    for name, data in files.items(): (path/name).write_bytes(data)
+    manifest = {'compact_format': local.COMPACT_FORMAT, 'base': base,
+                'files': {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
+    (path/'embedding_bundle.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return local.inspect_bundle(path)
+
+
 class FakeTokenizer:
     def __init__(self): self.calls = []; self.padding = None; self.truncation_disabled = False
     def no_truncation(self): self.truncation_disabled = True
@@ -142,6 +153,43 @@ class LocalProviderTests(unittest.TestCase):
         (self.path/'model.onnx').write_bytes(b'changed')
         with self.runtime(), self.assertRaises(APIError): encoder.embed_query('x')
         self.assertEqual(self.constructs, [])
+
+    def test_compact_bundle_keeps_stored_vector_version_and_loads_with_low_memory(self):
+        compact = make_compact_bundle(self.path/'compact', self.bundle.manifest)
+        self.assertTrue(compact.compact)
+        self.assertEqual(compact.profile, self.bundle.profile)
+        entries, processor_files = [], []
+        self.ort.SessionOptions = lambda: SimpleNamespace(add_session_config_entry=lambda *pair: entries.append(pair))
+        def processor(model_file):
+            processor_files.append(Path(model_file).name)
+            # Mã 0 của sentencepiece là "không biết"; câu dài/ngắn để kiểm phần đệm.
+            return SimpleNamespace(encode=lambda text: [5, 0, 7] if 'dài' in text else [5])
+        with patch.dict(sys.modules, {'onnxruntime': self.ort, 'tokenizers': None,
+                                      'sentencepiece': SimpleNamespace(SentencePieceProcessor=processor)}):
+            local.LocalE5Embedder(compact, compact.profile, 1).embed_documents(['câu dài', 'ngắn'])
+        feed = self.session.calls[0][1]
+        self.assertEqual(feed['input_ids'].tolist(), [[0, 6, 3, 8, 2], [0, 6, 2, 1, 1]])
+        self.assertEqual(feed['attention_mask'].tolist(), [[1]*5, [1, 1, 1, 0, 0]])
+        weights, args = self.constructs[0]
+        self.assertEqual(Path(weights), (self.path/'compact'/'model.onnx').resolve())
+        self.assertFalse(args['sess_options'].enable_cpu_mem_arena)
+        self.assertIn(('session.disable_prepacking', '1'), entries)
+        self.assertEqual(processor_files, ['sentencepiece.bpe.model'])
+
+    def test_compact_bundle_rejects_changed_files_and_unknown_format(self):
+        compact = make_compact_bundle(self.path/'compact', self.bundle.manifest)
+        manifest = compact.directory/'embedding_bundle.json'
+        original = manifest.read_text(encoding='utf-8')
+        manifest.write_text(original.replace(local.COMPACT_FORMAT, 'khac'), encoding='utf-8')
+        with self.assertRaises(APIError): local.inspect_bundle(compact.directory)
+        manifest.write_text(original, encoding='utf-8')
+        (compact.directory/'model.onnx').write_bytes(b'changed')
+        with self.assertRaises(APIError): local.inspect_bundle(compact.directory)
+
+    def test_docker_image_declares_the_version_of_the_pinned_model(self):
+        base = json.loads((ROOT/'backend/scripts/e5_base_bundle.json').read_bytes())
+        compact = make_compact_bundle(self.path/'compact', base)
+        self.assertIn('EMBEDDING_VERSION='+compact.profile.version, (ROOT/'backend/Dockerfile').read_text(encoding='utf-8'))
 
     def test_revision_and_tokenizer_changes_invalidate_profile_identity(self):
         manifest = deepcopy(self.bundle.manifest)

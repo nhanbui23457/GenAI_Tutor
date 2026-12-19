@@ -28,6 +28,10 @@ services:
       # Key miễn phí chỉ có 15 câu/phút cho mỗi model: hết lượt thì thử model kế tiếp.
       - key: GEMINI_FALLBACK_MODELS
         value: gemini-3.1-flash-lite,gemini-3.5-flash,gemini-3-flash-preview
+      # Tí Bot tìm đoạn SGK phù hợp trước khi trả lời (RAG), bằng model nén nằm sẵn trong
+      # ảnh Docker. Nếu máy chủ thiếu RAM: đổi thành none rồi lưu, Tí Bot trả lời như trước.
+      - key: EMBEDDING_PROVIDER
+        value: onnx_e5
       - key: JWT_SECRET
         generateValue: true
       # sync: false = nhập tay trên Render, không lưu trong git.

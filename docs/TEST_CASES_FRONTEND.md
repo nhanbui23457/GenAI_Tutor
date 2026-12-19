@@ -133,6 +133,8 @@ Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked
 | UT-CH-01 | Khung chat ẩn thao tác backend | Phiên học bài có "Thao tác: ready_for_practice" + "Backend đã xử lý thao tác." | Mở khung chat (Tìm hiểu thêm với gia sư) | — | Không hiện "Em sẵn sàng làm bài" và "Backend đã xử lý thao tác."; hiện lời chào | Component | P1 | ✅ |
 | UT-CH-02 | Vẫn hiện hội thoại thật | Có set_context + một câu hỏi/trả lời | Mở khung chat | — | Hiện câu hỏi và câu trả lời; ẩn thao tác đặt ngữ cảnh | Component | P1 | ✅ |
 | UT-CH-03 | Đọc to | Câu trả lời thật rồi tới thao tác ẩn | Bấm nút loa | — | Đọc câu trả lời thật gần nhất, không đọc "Backend đã xử lý thao tác." | Component | P2 | ✅ |
+| UT-CH-04 | Nguồn SGK | Câu trả lời dùng 3 đoạn cùng một sách (trang 12, 10, 12–13) | Mở khung chat | — | Dưới câu trả lời có "Nguồn: SGK Tin học 3 Cánh Diều, trang 10, 12–13" | Component | P1 | ✅ |
+| UT-CH-05 | Không có nguồn | Câu trả lời không dùng SGK, hoặc tin nhắn cũ | Mở khung chat | — | Không có dòng "Nguồn" | Component | P2 | ✅ |
 | E2E-SM-01 | Lịch sử dài | 22 cuộc trò chuyện | Mở /ai-tutor → Xem thêm | — | Hiện 20 cuộc mới nhất; Xem thêm tải cuộc cũ, hết thì ẩn nút | E2E | P2 | ✅ |
 | E2E-SM-02 | Mở cuộc cũ | 1 cuộc có tin nhắn | Bấm cuộc trong lịch sử | — | Hiện đúng tin nhắn cũ | E2E | P2 | ✅ |
 | E2E-SM-02b | Mở cuộc cũ, F5 khi máy chủ chậm | Đã đăng nhập | Bấm cuộc cũ; F5 khi `/auth/me` chưa trả lời | — | Mở cuộc cũ không tải lại trang; F5 vẫn hiện trò chuyện ngay, không kẹt "Đang kiểm tra đăng nhập…" | E2E | P1 | ✅ |

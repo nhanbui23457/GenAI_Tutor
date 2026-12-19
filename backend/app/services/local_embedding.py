@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import threading
+from types import SimpleNamespace
 import unicodedata
 
 from app.core.errors import APIError
@@ -16,6 +17,10 @@ DIMENSIONS = 384
 MAX_TOKENS = 512
 PIPELINE = 'e5-query-passage-mean-l2-nfc-whitespace-reject-overlength-v1'
 FILES = ('model.onnx', 'tokenizer.json', 'config.json')
+# Bản nén cho máy ít RAM (scripts/build_compact_e5.py): cùng model, chỉ bảng từ vựng
+# lưu dạng int8 và tách từ bằng sentencepiece.
+COMPACT_FORMAT = 'e5-compact-int8-vocab-v1'
+COMPACT_FILES = ('model.onnx', 'sentencepiece.bpe.model', 'config.json')
 
 
 def file_sha(path: Path) -> str:
@@ -49,21 +54,29 @@ class ModelBundle:
     profile: EmbeddingProfile
     manifest: dict
     pad_token_id: int
+    compact: bool = False
 
 
 def inspect_bundle(directory: Path) -> ModelBundle:
     """Hash local files and derive the profile; never load an inference session."""
     directory = directory.resolve()
     try:
-        manifest = json.loads((directory/'embedding_bundle.json').read_bytes())
+        document = json.loads((directory/'embedding_bundle.json').read_bytes())
+        compact = 'compact_format' in document
+        if compact and document['compact_format'] != COMPACT_FORMAT:
+            raise ValueError('unsupported compact bundle')
+        # Bản nén cho ra cùng vector với gói gốc (script tạo gói đã đối chiếu), nên mang
+        # phiên bản của gói gốc: vector đã lưu trong database dùng tiếp được.
+        manifest = document['base'] if compact else document
+        names, hashes = (COMPACT_FILES, document['files']) if compact else (FILES, manifest['files'])
         if (manifest['model_id'] != MODEL_ID or manifest['dimensions'] != DIMENSIONS
                 or manifest['max_tokens'] != MAX_TOKENS or not re.fullmatch(r'[0-9a-f]{40}', manifest['source_revision'])
                 or not isinstance(manifest['provenance'], str) or not manifest['provenance'].strip()
-                or set(manifest['files']) != set(FILES)):
+                or set(manifest['files']) != set(FILES) or set(hashes) != set(names)):
             raise ValueError('unsupported model bundle identity')
-        for name in FILES:
+        for name in names:
             path = (directory/name).resolve()
-            expected = manifest['files'][name]
+            expected = hashes[name]
             if not path.is_relative_to(directory) or not re.fullmatch(r'[0-9a-f]{64}', expected) or file_sha(path) != expected:
                 raise ValueError('model artifact checksum mismatch')
         config = json.loads((directory/'config.json').read_bytes())
@@ -74,9 +87,27 @@ def inspect_bundle(directory: Path) -> ModelBundle:
             raise ValueError('invalid pad token')
         identity = json.dumps({'manifest': manifest, 'pipeline': PIPELINE}, sort_keys=True, separators=(',', ':')).encode()
         version = 'e5-local-v1-' + hashlib.sha256(identity).hexdigest()
-        return ModelBundle(directory, EmbeddingProfile(MODEL_ID, DIMENSIONS, version), manifest, pad)
+        return ModelBundle(directory, EmbeddingProfile(MODEL_ID, DIMENSIONS, version), manifest, pad, compact)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise APIError(503, 'embedding_bundle_invalid', 'Gói model local chưa có hoặc không khớp checksum/profile.') from exc
+
+
+class SentencePieceTokenizer:
+    """Mã từ giống hệt tokenizer.json của model (bộ từ vựng XLM-R), tốn ít RAM hơn nhiều."""
+    BOS, EOS, UNKNOWN = 0, 2, 3
+
+    def __init__(self, processor, pad_token_id: int):
+        self.processor, self.pad = processor, pad_token_id
+
+    def encode_batch(self, texts, add_special_tokens=True):
+        # XLM-R chèn thêm một mã đặc biệt ở đầu bảng nên mọi mã sentencepiece lệch 1.
+        rows = [[i + 1 if i else self.UNKNOWN for i in self.processor.encode(text)] for text in texts]
+        if add_special_tokens:
+            rows = [[self.BOS, *row, self.EOS] for row in rows]
+        width = max(map(len, rows))
+        return [SimpleNamespace(ids=row + [self.pad]*(width-len(row)),
+                                attention_mask=[1]*len(row) + [0]*(width-len(row)),
+                                type_ids=[0]*width) for row in rows]
 
 
 class LocalE5Embedder:
@@ -91,14 +122,44 @@ class LocalE5Embedder:
 
     def _open_runtime(self):
         # All imports are optional and lazy. Neither tokenizer nor ORT uses a
-        # model name/URL. Passing model bytes also avoids loading unpinned shards.
+        # model name/URL.
         import numpy as np
         import onnxruntime as ort
-        from tokenizers import Tokenizer
 
         current = inspect_bundle(self.bundle.directory)
         if current.profile != self.profile:
             raise ValueError('model changed before loading')
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = self.cpu_threads
+        options.inter_op_num_threads = 1
+        load = self._load_compact if current.compact else self._load_full
+        tokenizer, weights = load(current, options)
+        session = ort.InferenceSession(weights, sess_options=options, providers=['CPUExecutionProvider'])
+        inputs = {item.name: item for item in session.get_inputs()}
+        if (set(inputs) not in ({'input_ids', 'attention_mask'}, {'input_ids', 'attention_mask', 'token_type_ids'})
+                or any(v.type != 'tensor(int64)' or len(v.shape) != 2 or isinstance(v.shape[1], int) for v in inputs.values())):
+            raise ValueError('expected dynamic int64 token inputs')
+        if 'last_hidden_state' not in {item.name for item in session.get_outputs()}:
+            raise ValueError('expected last_hidden_state output')
+        return tokenizer, session, np, set(inputs)
+
+    @staticmethod
+    def _load_compact(current: ModelBundle, options):
+        """Đổi một chút tốc độ lấy RAM: gói Free của Render chỉ có 512 MB."""
+        from sentencepiece import SentencePieceProcessor
+
+        options.enable_cpu_mem_arena = False
+        options.enable_mem_pattern = False
+        options.add_session_config_entry('session.disable_prepacking', '1')
+        processor = SentencePieceProcessor(model_file=str(current.directory/'sentencepiece.bpe.model'))
+        # Đưa đường dẫn thay vì nội dung tệp để không giữ hai bản model trong RAM.
+        return SentencePieceTokenizer(processor, current.pad_token_id), str(current.directory/'model.onnx')
+
+    @staticmethod
+    def _load_full(current: ModelBundle, options):
+        from tokenizers import Tokenizer
+
+        # Passing model bytes also avoids loading unpinned shards.
         weights = (current.directory/'model.onnx').read_bytes()
         tokenizer_bytes = (current.directory/'tokenizer.json').read_bytes()
         if (hashlib.sha256(weights).hexdigest() != current.manifest['files']['model.onnx']
@@ -110,17 +171,7 @@ class LocalE5Embedder:
         if pad_token is None:
             raise ValueError('pad token absent from tokenizer')
         tokenizer.enable_padding(direction='right', pad_id=current.pad_token_id, pad_token=pad_token)
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = self.cpu_threads
-        options.inter_op_num_threads = 1
-        session = ort.InferenceSession(weights, sess_options=options, providers=['CPUExecutionProvider'])
-        inputs = {item.name: item for item in session.get_inputs()}
-        if (set(inputs) not in ({'input_ids', 'attention_mask'}, {'input_ids', 'attention_mask', 'token_type_ids'})
-                or any(v.type != 'tensor(int64)' or len(v.shape) != 2 or isinstance(v.shape[1], int) for v in inputs.values())):
-            raise ValueError('expected dynamic int64 token inputs')
-        if 'last_hidden_state' not in {item.name for item in session.get_outputs()}:
-            raise ValueError('expected last_hidden_state output')
-        return tokenizer, session, np, set(inputs)
+        return tokenizer, weights
 
     def _encode(self, texts: list[str], kind: str) -> list[tuple[float, ...]]:
         prepared = [prepare_text(text, kind) for text in texts]
@@ -158,7 +209,7 @@ class LocalE5Embedder:
         except APIError:
             raise
         except ImportError as exc:
-            raise APIError(503, 'embedding_dependency_unavailable', 'Thiếu dependency ONNX/tokenizers cho model local.') from exc
+            raise APIError(503, 'embedding_dependency_unavailable', 'Thiếu thư viện chạy model local (requirements-embedding.txt).') from exc
         except Exception as exc:
             raise APIError(503, 'embedding_unavailable', 'Model embedding local chưa sẵn sàng hoặc chạy không thành công.') from exc
 

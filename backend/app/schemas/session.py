@@ -75,6 +75,10 @@ class MessageSource(BaseModel):
     series_code: str
     page_start: int | None
     page_end: int | None
+    # Số trang in trên sách; tin nhắn lưu trước đây không có.
+    book_title: str | None = None
+    book_page_start: int | None = None
+    book_page_end: int | None = None
 
 
 class MessageAttribution(BaseModel):
