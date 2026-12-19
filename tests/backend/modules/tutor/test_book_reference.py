@@ -43,3 +43,14 @@ def test_every_approved_sgk_chunk_has_a_printed_page():
             _, start, end = book_reference(part['grade_level'], part['series_code'], part['source'])
             assert 1 <= start <= end
     assert seen
+
+
+def test_admin_source_sections_show_printed_pages():
+    """Trang quản trị chèn "Nguồn: ..., tr. N" từ đây vào bài học."""
+    from app.api.routes.curriculum import study_section
+    from app.services.retrieval_catalog import ApprovedCorpus
+    corpus = ApprovedCorpus()
+    parts = [corpus._view(cid) for cid in corpus.approved_ids]
+    part = next(p for p in parts if p['title'] == 'Các thành phần cơ bản của máy tính' and p['series_code'] == 'CD')
+    assert part['source']['page_start'] == 7  # trang của tệp PDF
+    assert study_section(part).page_start == study_section(part).page_end == 6
