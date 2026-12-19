@@ -14,7 +14,7 @@ RUN python scripts/build_compact_e5.py
 # Tang 2: anh chay that, chi nhan ban nen (khoang 180 MB).
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MALLOC_ARENA_MAX=2
 # Thong tin cua model nam san trong anh. Bat/tat bang EMBEDDING_PROVIDER (mac dinh tat).
 ENV EMBEDDING_MODEL=intfloat/multilingual-e5-small \
     EMBEDDING_DIMENSIONS=384 \

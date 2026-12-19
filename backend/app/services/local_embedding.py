@@ -18,9 +18,9 @@ MAX_TOKENS = 512
 PIPELINE = 'e5-query-passage-mean-l2-nfc-whitespace-reject-overlength-v1'
 FILES = ('model.onnx', 'tokenizer.json', 'config.json')
 # Bản nén cho máy ít RAM (scripts/build_compact_e5.py): cùng model, chỉ bảng từ vựng
-# lưu dạng int8 và tách từ bằng sentencepiece.
+# lưu dạng int8, trọng số nằm ở tệp .data riêng và tách từ bằng sentencepiece.
 COMPACT_FORMAT = 'e5-compact-int8-vocab-v1'
-COMPACT_FILES = ('model.onnx', 'sentencepiece.bpe.model', 'config.json')
+COMPACT_FILES = ('model.onnx', 'model.onnx.data', 'sentencepiece.bpe.model', 'config.json')
 
 
 def file_sha(path: Path) -> str:
@@ -152,7 +152,7 @@ class LocalE5Embedder:
         options.enable_mem_pattern = False
         options.add_session_config_entry('session.disable_prepacking', '1')
         processor = SentencePieceProcessor(model_file=str(current.directory/'sentencepiece.bpe.model'))
-        # Đưa đường dẫn thay vì nội dung tệp để không giữ hai bản model trong RAM.
+        # Đưa đường dẫn để ONNX Runtime ánh xạ thẳng tệp .data từ đĩa, không chép vào RAM.
         return SentencePieceTokenizer(processor, current.pad_token_id), str(current.directory/'model.onnx')
 
     @staticmethod

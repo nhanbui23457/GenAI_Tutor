@@ -3,6 +3,7 @@
 Không cần database hay khoá AI. CI chạy script này trong container giới hạn 512 MB:
 vượt mức thì container bị dừng và CI báo lỗi.
 """
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import sys
@@ -27,9 +28,10 @@ def main() -> None:
         assert client.get('/health').status_code == 200
         kept = genai.Client(api_key='x'), LocalStudyCorpus()
         encoder = get_query_embedder(get_settings())
-        for number in range(20):
-            encoder.embed_query(f'Câu hỏi số {number}: em dùng chuột và bàn phím thế nào cho đúng?')
-        encoder.embed_query('máy tính ' * 240)
+        questions = [f'Câu hỏi số {number}: em dùng chuột và bàn phím thế nào cho đúng?' for number in range(40)]
+        with ThreadPoolExecutor(8) as students:  # 8 em hỏi cùng lúc
+            vectors = list(students.map(encoder.embed_query, questions + ['máy tính ' * 240]))
+        assert len(vectors) == 41
         assert kept
     status = Path('/proc/self/status').read_text(encoding='ascii')
     print('\n'.join(line for line in status.splitlines() if line.startswith(('VmHWM', 'VmRSS'))))

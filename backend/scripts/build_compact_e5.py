@@ -76,7 +76,9 @@ def compact_model(source: Path, destination: Path) -> None:
     for node in reversed(nodes):
         graph.node.insert(position, node)
     onnx.checker.check_model(model)
-    onnx.save(model, str(destination))
+    # Trọng số để riêng một tệp thì lúc chạy được đọc thẳng từ đĩa thay vì chép vào RAM.
+    onnx.save(model, str(destination), save_as_external_data=True, all_tensors_to_one_file=True,
+              location=destination.name+'.data', size_threshold=1024)
 
 
 def lowest_cosine(original: Path, compact: Path) -> float:
@@ -123,7 +125,7 @@ def main(argv=None) -> int:
             raise ValueError(f'Bản nén lệch bản gốc: cosine thấp nhất {cosine:.5f}')
         compact.replace(args.output)
     profile = local.inspect_bundle(args.output).profile
-    print(json.dumps({'output': str(args.output), 'model_mb': round((args.output/'model.onnx').stat().st_size/1e6),
+    print(json.dumps({'output': str(args.output), 'model_mb': round((args.output/'model.onnx.data').stat().st_size/1e6),
                       'lowest_cosine': round(cosine, 6), 'embedding_version': profile.version}))
     return 0
 
