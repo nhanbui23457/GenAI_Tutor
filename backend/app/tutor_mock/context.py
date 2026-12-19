@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.schemas.retrieval import RetrievalQuery, RetrievalResult
+from app.services.textbook_catalog import book_reference
 
 from .domain import LearningState
 from .provider import Evidence, ProviderInput, SafeTurn
@@ -75,6 +76,10 @@ class SourceRef(DTO):
     series_code: str
     page_start: int | None
     page_end: int | None
+    # Tên sách và số trang in trên sách, để hiện cho học sinh (page_start/page_end là trang tệp PDF).
+    book_title: str | None = None
+    book_page_start: int | None = None
+    book_page_end: int | None = None
 
 
 @dataclass(frozen=True)
@@ -214,8 +219,10 @@ class ContextBuilder:
                 def page(name):
                     value = part.source.get(name)
                     return value if type(value) is int and value >= 1 else None
+                book = book_reference(part.grade_level, part.series_code, part.source) or (None, None, None)
                 refs[part.chunk_id] = SourceRef(chunk_id=part.chunk_id, title=part.title,
-                    series_code=part.series_code, page_start=page('page_start'), page_end=page('page_end'))
+                    series_code=part.series_code, page_start=page('page_start'), page_end=page('page_end'),
+                    book_title=book[0], book_page_start=book[1], book_page_end=book[2])
         if not evidence:
             return ContextResult(base, 'visual_context_missing' if visual_missing else 'insufficient_context', forbidden)
         return ContextResult(base.model_copy(update={'knowledge': list(evidence.values())}), None,

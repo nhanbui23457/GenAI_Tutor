@@ -220,6 +220,13 @@ export type TutorAnswer =
   | { kind: 'matching'; pairs: Array<{ left_id: string; right_id: string }> }
   | { kind: 'ordering'; item_ids: string[] }
   | { kind: 'short_text'; text: string }
+/** Đoạn SGK mà câu trả lời đã dùng; book_* là tên sách và số trang in trên sách. */
+export type TutorSourceRef = {
+  chunk_id: string
+  book_title?: string | null
+  book_page_start?: number | null
+  book_page_end?: number | null
+}
 export type TutorMessage = {
   id: string
   session_id: string
@@ -228,7 +235,7 @@ export type TutorMessage = {
   created_at: string
   is_demo: boolean
   event_id: string
-  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown> } | null
+  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown>; source_refs?: TutorSourceRef[] } | null
 }
 export type TutorPendingEvent = { client_event_id: string; status: string; replayed: boolean; accepted_state_version: number }
 export type LessonTutorState = { step: string; hint_level: number; last_hint_message_id: string | null; navigation_intent: { kind: 'start_practice'; lesson_id: string } | null }

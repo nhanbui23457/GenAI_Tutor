@@ -38,3 +38,5 @@ jobs:
         env:
           PYTHON_DOTENV_DISABLED: '1'
       - run: docker build -f backend/Dockerfile -t genai-tutor-backend:ci .
+      # Backend kèm model embedding phải chạy vừa máy chủ 512 MB (Render Free).
+      - run: docker run --rm --memory=512m --memory-swap=512m -e EMBEDDING_PROVIDER=onnx_e5 genai-tutor-backend:ci python scripts/check_embedding_memory.py

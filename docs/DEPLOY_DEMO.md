@@ -33,6 +33,18 @@ Trên Render → **Environment**, sửa `CORS_ORIGINS` thành đúng địa ch�
 
 Đăng ký → đăng nhập → chọn lớp → mở một bài → hỏi Gia sư AI. Tải lại trang `/ai-tutor`: không được báo 404.
 
+Hỏi "Chuột máy tính dùng để làm gì?" ở lớp 3: dưới câu trả lời phải có dòng **Nguồn: SGK Tin học 3 …, trang …**.
+
+## 6. Tìm kiến thức trong SGK (RAG)
+
+- Khi build, Docker tải model `multilingual-e5-small` (470 MB), tạo bản nén (174 MB) và đối chiếu với bản gốc. Lần build
+  đầu vì vậy lâu hơn vài phút. Vector đã lưu trong database dùng được luôn, không phải tạo lại.
+- **Bật/tắt:** biến `EMBEDDING_PROVIDER` trên Render. `onnx_e5` là bật, `none` là tắt. Khi tắt, Tí Bot trả lời bằng kiến thức
+  chung và không có dòng Nguồn.
+- Model cần khoảng 270 MB RAM; gói Free có 512 MB. CI chạy `scripts/check_embedding_memory.py` trong container giới hạn
+  512 MB để báo sớm nếu vượt mức.
+- Dòng Nguồn chỉ hiện khi câu trả lời thật sự dùng một đoạn SGK. Hỏi ngoài bài học thì không có dòng này.
+
 ## Giới hạn của bản demo
 
 - Backend ngủ sau 15 phút không có ai dùng, lần mở sau chờ khoảng 1 phút. Nên mở link trước khi trình bày vài phút.
@@ -50,5 +62,6 @@ Trên Render → **Environment**, sửa `CORS_ORIGINS` thành đúng địa ch�
 | "Không kết nối được máy chủ" | Chờ 1 phút rồi thử lại. Vẫn lỗi thì kiểm tra `CORS_ORIGINS` và `VITE_API_URL`. |
 | `/health/db` báo 503 | Kiểm tra `DATABASE_URL` trên Render. |
 | Chatbot không trả lời | Kiểm tra `GEMINI_API_KEY`, `GEMINI_MODEL` và xem **Logs** trên Render (dòng `gemini_call_failed`). |
+| Render báo *Ran out of memory* | Đặt `EMBEDDING_PROVIDER=none` rồi lưu: web chạy lại như khi chưa có RAG. |
 | Trang SGK hoặc hình Vở bài tập không hiện | Chưa ai chụp sẵn ảnh từ PDF gốc vào database: xem mục Giới hạn ở trên. |
 | Ảnh bài học không hiện | Ảnh tải lên trước khi có bảng `lesson_images` chỉ nằm trên máy đã tải. Máy đó chạy `python scripts/upload_lesson_images.py --apply` trong thư mục `backend`. |

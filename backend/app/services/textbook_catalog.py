@@ -10,12 +10,31 @@ from app.core.errors import APIError
 
 INDEX = Path(__file__).with_name('data') / 'textbook_catalog.json'
 ROOT = Path(__file__).resolve().parents[3]
+SERIES_NAMES = {'CD': 'Cánh Diều', 'CTST': 'Chân trời sáng tạo', 'KNTT': 'Kết nối tri thức'}
 
 
 def textbook(grade: int, series: str) -> dict | None:
     data = json.loads(INDEX.read_text(encoding='utf-8'))
     return next((book for book in data['books']
                  if (book['grade_level'], book['series_code']) == (grade, series)), None)
+
+
+def book_reference(grade: int, series: str, source: dict) -> tuple[str, int | None, int | None] | None:
+    """Tên sách và số trang in trên sách của một đoạn kiến thức, để học sinh mở sách xem lại.
+
+    Trang trong dữ liệu RAG đếm theo tệp PDF, lệch với số in. Chỉ quy đổi khi đúng tệp PDF
+    đã đối chiếu mục lục; nguồn khác (Vở bài tập...) trả về None.
+    """
+    book = textbook(grade, series)
+    if book is None or source.get('file_checksum') != book['sha256']:
+        return None
+    offset = 0 if source.get('page_numbering') == 'printed' else book['pdf_page_offset']
+
+    def printed(name):
+        value = source.get(name)
+        return value - offset if type(value) is int and value > offset else None
+
+    return f'SGK Tin học {grade} {SERIES_NAMES[series]}', printed('page_start'), printed('page_end')
 
 
 def source_path(book: dict) -> Path:

@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import LessonTutorChat from '../../../../../frontend/src/components/ai/LessonTutorChat'
-import type { TutorMessage } from '../../../../../frontend/src/lib/api'
+import type { TutorMessage, TutorSourceRef } from '../../../../../frontend/src/lib/api'
 
 // jsdom không có Element.scrollTo (khung chat tự cuộn xuống tin mới nhất).
 beforeAll(() => { Element.prototype.scrollTo = vi.fn() })
@@ -51,5 +51,30 @@ describe('LessonTutorChat', () => {
     ])
     fireEvent.click(screen.getByRole('button', { name: /Đọc to/ }))
     expect(onReadAloud).toHaveBeenCalledWith('Chuột giúp em điều khiển con trỏ.')
+  })
+
+  const answer = (source_refs: TutorSourceRef[]): TutorMessage => ({
+    ...message('assistant', 'Chuột giúp em điều khiển con trỏ.', 'e1'),
+    tutor: { response: { text_display: '', tts_text: '' }, source_refs },
+  })
+
+  it('UT-CH-04: hiện nguồn SGK dưới câu trả lời, gộp các trang cùng sách', () => {
+    const book_title = 'SGK Tin học 3 Cánh Diều'
+    renderChat([answer([
+      { chunk_id: 'a', book_title, book_page_start: 12, book_page_end: 12 },
+      { chunk_id: 'b', book_title, book_page_start: 10, book_page_end: 10 },
+      { chunk_id: 'c', book_title, book_page_start: 12, book_page_end: 13 },
+    ])])
+    expect(screen.getByText(/Nguồn: SGK Tin học 3 Cánh Diều, trang 10, 12–13$/)).toBeInTheDocument()
+  })
+
+  it('UT-CH-05: không hiện dòng Nguồn khi câu trả lời không dùng SGK', () => {
+    renderChat([
+      answer([]),
+      answer([{ chunk_id: 'cu', book_title: null }]),
+      message('assistant', 'Câu trả lời cũ.', 'e2'),
+    ])
+    expect(screen.getByText('Câu trả lời cũ.')).toBeInTheDocument()
+    expect(screen.queryByText(/Nguồn:/)).toBeNull()
   })
 })

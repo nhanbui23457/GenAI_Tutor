@@ -1,4 +1,6 @@
-# Optional local CPU provider; install only when dependency changes are authorized.
+# Tìm kiến thức theo nghĩa (RAG) bằng model chạy trên CPU; ảnh Docker đã cài sẵn.
+# Chạy trên máy cá nhân với EMBEDDING_PROVIDER=none thì không cần cài.
 onnxruntime>=1.20,<2
 tokenizers>=0.21,<1
+sentencepiece>=0.2,<1
 numpy>=1.26,<3
