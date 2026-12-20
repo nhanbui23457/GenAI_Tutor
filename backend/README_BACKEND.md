@@ -18,7 +18,7 @@ Frontend hiện hành chưa nối các API mới. Không sửa frontend trong l�
 
 Thành viên 2 phụ trách backend FastAPI, database PostgreSQL/pgvector và pipeline RAG. Nguồn dữ liệu nằm trong `Các tệp quan trọng và sgk, vbt phải đọc của cả nhóm/VBT/` và `sgk/` dưới cùng thư mục chung này ở gốc dự án. Đầu vào VBT chính là 5 file Word: lớp 3 gồm Cánh Diều, Chân trời sáng tạo, Kết nối tri thức; lớp 4 và lớp 5 chỉ dùng Cánh Diều. Ưu tiên xử lý lớp 3.
 
-Tuần 3 tập trung clean/chunking, metadata nguồn và xuất dataset JSON cho backend. Xem [hướng dẫn pipeline và danh sách nguồn](rag/week3/README.md) cùng [workflow thành viên 2](../docs/WORKFLOW_TV2.md). Các script mặc định tìm nguồn trong thư mục chung nêu trên; có thể chỉ định `--source-root`. Bản Word sửa là tài liệu đối chiếu tùy chọn. Phạm vi MVP đã chốt ngày 18/10/2026: 250 câu, 653 chunk; không đồng nghĩa clean toàn bộ sách.
+Tuần 3 tập trung clean/chunking, metadata nguồn và xuất dataset JSON cho backend. Xem [hướng dẫn pipeline và danh sách nguồn](rag/week3/README.md). Các script mặc định tìm nguồn trong thư mục chung nêu trên; có thể chỉ định `--source-root`. Bản Word sửa là tài liệu đối chiếu tùy chọn. Phạm vi MVP đã chốt ngày 18/10/2026: 250 câu, 653 chunk; không đồng nghĩa clean toàn bộ sách.
 
 ## Files created in steps 16-18
 

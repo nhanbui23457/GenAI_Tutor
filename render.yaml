@@ -1,4 +1,4 @@
-# Backend demo trên Render (gói miễn phí). Hướng dẫn: docs/DEPLOY_DEMO.md
+# Backend demo trên Render (gói miễn phí). Hướng dẫn: docs/deploy-demo.md
 services:
   - type: web
     name: genai-tutor-api

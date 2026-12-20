@@ -1,4 +1,4 @@
-# Nội dung cần người phụ trách duyệt để chốt Tuần 8
+# Nội dung cần người phụ trách duyệt
 
 Số liệu từ `python backend/scripts/content_review_inventory.py` (đọc file nguồn trong repo, không ghi database):
 

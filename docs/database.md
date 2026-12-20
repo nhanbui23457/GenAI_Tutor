@@ -6,7 +6,7 @@ Cơ sở dữ liệu của THDA_AITutor nối 4 nhóm thông tin chính:
 
 **Bài học → Kiến thức → Tài liệu RAG → Hoạt động của học sinh**
 
-Hệ thống hiện dùng **PostgreSQL + pgvector trên Supabase** và có **20 bảng**.
+Hệ thống hiện dùng **PostgreSQL + pgvector trên Supabase** và có **29 bảng**.
 
 ---
 
@@ -158,7 +158,7 @@ Cập nhật tiến độ học
 ---
 
 
-# 9. Giải thích đơn giản 20 bảng
+# 9. Giải thích đơn giản 29 bảng
 
 ## Nhóm 1 – Chương trình học
 
@@ -338,7 +338,23 @@ Hiểu đơn giản: **Học sinh đã học bài này đến đâu?**
 
 ---
 
-# 3. Tóm tắt 20 bảng trong một dòng
+## Nhóm 7 – Bảng bổ sung (migration 005–016)
+
+| # | Bảng | Lưu gì |
+|---|---|---|
+| 21 | `session_tutor_state` | Trạng thái gia sư của từng phiên học |
+| 22 | `tutor_events` | Các lượt xử lý của gia sư trong phiên, chống gửi trùng |
+| 23 | `workbook_progress` | Tiến độ của học sinh ở từng câu luyện tập VBT |
+| 24 | `workbook_events` | Từng thao tác làm bài VBT và kết quả trả về |
+| 25 | `workbook_knowledge_map` | Nối câu VBT với kiến thức, kèm trạng thái duyệt |
+| 26 | `student_profiles` | Lớp và trường của học sinh |
+| 27 | `lesson_rag_bindings` | Nối bài học với chunk RAG, kèm trạng thái duyệt |
+| 28 | `lesson_images` | Ảnh dùng trong bài học |
+| 29 | `source_images` | Ảnh từ SGK/VBT |
+
+---
+
+# Tóm tắt 20 bảng cốt lõi trong một dòng
 
 | Bảng | Hiểu đơn giản |
 |---|---|

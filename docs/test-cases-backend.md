@@ -1,7 +1,7 @@
 # Test case backend: GenAI Tutor
 
 Phạm vi: backend FastAPI (`backend/app`) và luồng đầy đủ frontend ↔ backend ↔ DB.
-Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#kiểm-thử) của README gốc. Test frontend: [TEST_CASES_FRONTEND.md](TEST_CASES_FRONTEND.md). Cập nhật: 12/12/2026.
+Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#kiểm-thử) của README gốc. Test frontend: [test-cases-frontend.md](test-cases-frontend.md). Cập nhật: 12/12/2026.
 
 **Quy ước trạng thái:** ✅ Pass · ❌ Fail (bug backend) · ⛔ Blocked (thiếu dữ liệu/cấu hình phía backend)
 **Loại:** API (pytest + TestClient, DB PostgreSQL thật trong RAM) · E2E (trình duyệt → Vite → uvicorn → PostgreSQL, **không giả lập API**)

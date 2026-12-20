@@ -1,6 +1,6 @@
 # ERD hiện tại — GenAI Tutor
 
-Đối chiếu với [001_initial_schema.sql](../backend/db/migrations/001_initial_schema.sql): **20 bảng, 35 khóa ngoại**. Ngày 2026-10-04 đã đối chiếu thêm kết quả SQL Supabase do TV2 cung cấp: đủ 20 bảng, 35 FK, 20 PK, 12 UNIQUE và 65 CHECK; pgvector 0.8.2, cột embedding có kiểu vector. Chi tiết và giới hạn kiểm chứng ở [WORKFLOW_TV2.md](WORKFLOW_TV2.md). File này mô tả kiến trúc hiện có, không thay đổi schema.
+Đối chiếu với [001_initial_schema.sql](../backend/db/migrations/001_initial_schema.sql): **20 bảng, 35 khóa ngoại**. Ngày 2026-10-04 đã đối chiếu thêm kết quả SQL Supabase do TV2 cung cấp: đủ 20 bảng, 35 FK, 20 PK, 12 UNIQUE và 65 CHECK; pgvector 0.8.2, cột embedding có kiểu vector. File này mô tả kiến trúc hiện có, không thay đổi schema.
 
 ## Sơ đồ khóa chính và khóa ngoại
 
