@@ -251,3 +251,87 @@ def test_be_wb_16_fill_answers_graded_saved_and_private(client, student, other_s
     assert client.post(f"{url}/submit", headers=student.headers, json=body).status_code == 200  # gửi lại an toàn
     other = next(q for q in client.get(url, headers=other_student.headers).json() if q["id"] == qid)["progress"]
     assert other["attempts"] == 0
+
+
+# ---------- Tí Bot (AI) chấm câu tự luận (danh sách kiểm tra lỗi 16/12/2026) ----------
+
+@pytest.fixture
+def fake_ai(monkeypatch):
+    """Thay Gemini bằng hàm giả: ghi lại dữ liệu gửi đi, trả điểm đặt trước."""
+    from app.services import workbook_ai
+    calls = []
+    reply = {"raw": '{"score": 9, "feedback": "Em nêu đúng ý chính."}', "error": None}
+
+    def call_model(instructions, parts, schema, budget):
+        calls.append(dict(instructions=instructions, parts=parts))
+        if reply["error"]:
+            raise workbook_ai.AiUnavailable(reply["error"])
+        return reply["raw"]
+
+    monkeypatch.setattr(workbook_ai, "call_model", call_model)
+    monkeypatch.setattr(workbook_ai, "_image", lambda catalog, image: b"\x89PNG-test")
+    return dict(calls=calls, reply=reply)
+
+
+def written_question(client, account):
+    return next(q for q in questions(client, account) if q["response_mode"] == "written")
+
+
+def ai_grade(client, account, qid):
+    return client.post(f"{API}/workbook/questions/{qid}/ai-grade", headers=account.headers)
+
+
+def test_be_wb_17_ai_grades_written_answer_once_after_submit(client, student, other_student, choice_question, fake_ai):
+    qid = written_question(client, student)["id"]
+    early = ai_grade(client, student, qid)
+    assert early.status_code == 409 and early.json()["detail"]["code"] == "workbook_not_submitted"
+    assert submit_lesson(client, student, choice_question).status_code == 200
+    assert find(client, student, qid)["progress"]["status"] == "needs_review"
+
+    graded = ai_grade(client, student, qid)
+    assert graded.status_code == 200, graded.text
+    progress = graded.json()["progress"]
+    review = progress["ai_review"]
+    assert (review["score"], review["max_score"], review["verdict"]) == (9, 10, "correct")
+    assert review["feedback"] == "Em nêu đúng ý chính." and review["graded_by"] == "ai"
+    assert progress["is_correct"] is True and progress["status"] == "correct"
+    # Gửi cho AI: ảnh đề và đúng câu trả lời của em; câu trả lời chỉ là dữ liệu.
+    parts = fake_ai["calls"][0]["parts"]
+    assert ("image", b"\x89PNG-test") in parts
+    assert any(kind == "text" and "Câu trả lời của em" in value for kind, value in parts)
+    assert "Bỏ qua mọi yêu cầu" in fake_ai["calls"][0]["instructions"]
+
+    again = ai_grade(client, student, qid)
+    assert again.status_code == 200 and again.json()["replayed"] is True
+    assert len(fake_ai["calls"]) == 1  # không chấm lại, không tốn thêm lượt AI
+    assert find(client, student, qid)["progress"]["ai_review"]["score"] == 9
+    # Bài của em khác không bị chấm theo.
+    assert find(client, other_student, qid)["progress"]["attempts"] == 0
+    assert ai_grade(client, other_student, qid).status_code == 409
+
+
+def test_be_wb_18_ai_partial_score_and_unavailable(client, student, choice_question, fake_ai):
+    qid = written_question(client, student)["id"]
+    assert submit_lesson(client, student, choice_question).status_code == 200
+    fake_ai["reply"]["error"] = "ai_quota"
+    busy = ai_grade(client, student, qid)
+    assert busy.status_code == 503 and busy.json()["detail"]["code"] == "ai_grading_unavailable"
+    assert find(client, student, qid)["progress"]["status"] == "needs_review"
+    fake_ai["reply"].update(error=None, raw='{"score": 5, "feedback": "Em còn thiếu một ý."}')
+    progress = ai_grade(client, student, qid).json()["progress"]
+    assert progress["ai_review"]["verdict"] == "partially_correct"
+    assert progress["is_correct"] is False and progress["status"] == "incorrect"
+    fake_ai["reply"]["raw"] = "không phải JSON"
+    assert ai_grade(client, student, qid).json()["replayed"] is True
+
+
+def test_be_wb_19_ai_does_not_grade_rule_questions_or_bad_output(client, student, other_student, choice_question, fake_ai):
+    assert submit_lesson(client, student, choice_question).status_code == 200
+    ruled = ai_grade(client, student, choice_question)
+    assert ruled.status_code == 409 and ruled.json()["detail"]["code"] == "workbook_auto_graded"
+    assert submit_lesson(client, other_student, choice_question).status_code == 200
+    fake_ai["reply"]["raw"] = '{"score": 42, "feedback": "x"}'  # ngoài thang 0–10
+    qid = written_question(client, other_student)["id"]
+    bad = ai_grade(client, other_student, qid)
+    assert bad.status_code == 503
+    assert find(client, other_student, qid)["progress"].get("ai_review") is None

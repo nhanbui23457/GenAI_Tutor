@@ -6,7 +6,7 @@ import { SUPPORTED_GRADES } from '../lib/grades'
 /*
  * Quản lý học sinh — dữ liệu thật từ GET /admin/students
  * (tài khoản, lớp / trường trong hồ sơ, số bài đã học / học xong).
- * Khóa / mở và ghi chú: PATCH /admin/students/:id. Đặt lại mật khẩu: POST …/reset-password.
+ * Khóa / mở: PATCH /admin/students/:id. Đặt lại mật khẩu: POST …/reset-password.
  */
 
 const avatarColors = ['bg-[#FFF5DC] text-amber-700', 'bg-[#E7F5ED] text-emerald-700', 'bg-[#FDECF0] text-pink-700', 'bg-[#EAF2FF] text-[#2465DE]', 'bg-[#F1EBFF] text-violet-700']
@@ -29,7 +29,6 @@ function Badge({ className, children }: { className: string; children: ReactNode
 /* ---------- Chi tiết học sinh ---------- */
 
 function StudentDetail({ student, onClose, onSaved }: { student: AdminStudent; onClose: () => void; onSaved: (change: Partial<AdminStudent>) => void }) {
-  const [note, setNote] = useState(student.admin_note ?? '')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -52,11 +51,6 @@ function StudentDetail({ student, onClose, onSaved }: { student: AdminStudent; o
       setBusy('')
     }
   }
-
-  const saveNote = () => run('note', async () => {
-    const saved = await api.admin.updateStudent(student.id, { admin_note: note.trim() || null })
-    onSaved({ admin_note: saved.admin_note })
-  }, 'Đã lưu ghi chú.')
 
   const toggleActive = () => {
     if (student.is_active && !window.confirm(`Khóa tài khoản của ${student.name}? Học sinh sẽ không đăng nhập được.`)) return
@@ -105,14 +99,6 @@ function StudentDetail({ student, onClose, onSaved }: { student: AdminStudent; o
             </div>
           ))}
         </div>
-
-        <label className="mt-5 grid gap-2 text-sm font-bold text-[#526987]">
-          📝 Ghi chú của giáo viên
-          <textarea rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ví dụ: cần ôn lại phần chuột máy tính..." className="w-full resize-y rounded-xl border border-[#D8E5F7] px-4 py-3 text-base font-medium text-[#193456] outline-none transition focus:border-[#2465DE] focus:ring-2 focus:ring-blue-100" />
-        </label>
-        <button type="button" onClick={() => void saveNote()} disabled={!!busy || note.trim() === (student.admin_note ?? '')} className="mt-2 rounded-xl border border-[#D8E5F7] px-4 py-2 text-sm font-bold text-[#2465DE] hover:bg-[#F4F8FF] disabled:opacity-40">
-          {busy === 'note' ? 'Đang lưu…' : 'Lưu ghi chú'}
-        </button>
 
         <form onSubmit={resetPassword} className="mt-5 grid gap-2 rounded-2xl bg-[#F7FAFF] p-4">
           <p className="text-sm font-bold text-[#526987]">🔑 Đặt lại mật khẩu (khi học sinh quên)</p>
@@ -289,7 +275,6 @@ export default function StudentManager() {
                       <div className="h-full rounded-full bg-[#2465DE]" style={{ width: `${percent}%` }} />
                     </div>
                   </div>
-                  {student.admin_note && <p className="mt-3 line-clamp-2 rounded-xl bg-[#FFF8E6] px-3 py-2 text-sm text-[#7A5A00]">📝 {student.admin_note}</p>}
                   <button type="button" onClick={() => setOpenId(student.id)} className="mt-4 rounded-xl border border-[#D8E5F7] px-4 py-3 font-bold text-[#2465DE] transition hover:bg-[#F4F8FF]">Xem chi tiết</button>
                 </article>
               )

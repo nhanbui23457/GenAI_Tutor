@@ -22,13 +22,16 @@ export default function ExerciseList() {
   const tutor = useTutorSession('practice', lesson ? lessonId : '', `Luyện tập: ${title}`, searchParams.get('session_id') ?? undefined, starting)
   const { state, act } = tutor
   const practice = state?.mode === 'practice' ? state.learning : null
-  const startLabel = tutor.busy ? 'Đang kết nối…' : starting ? 'Đang bắt đầu…' : practice ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'
+  // Bắt đầu bị từ chối (vd. bài vừa bị gỡ câu hỏi) → nút không kẹt ở "Đang bắt đầu…", em bấm lại được.
+  const startFailed = starting && !!tutor.error && !tutor.busy
+  const startLabel = tutor.busy ? 'Đang kết nối…' : starting && !startFailed ? 'Đang bắt đầu…' : practice ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'
   // Bài chưa đủ câu hỏi đã duyệt thì backend trả 503 khi bắt đầu → không cho bắt đầu phiên mới.
-  const { study, practiceAvailable } = useStudyLesson(lesson)
+  // Trong lúc còn đang kiểm tra bài có câu luyện tập chưa (studyLoading) cũng chưa cho bấm.
+  const { study, practiceAvailable, loading: studyLoading } = useStudyLesson(lesson)
   const practiceLocked = practiceAvailable === false && !practice
   // Bài chưa có câu vở bài tập nào trên web → khóa thẻ vở bài tập giống phần luyện tập.
   const workbookLocked = study?.workbook_question_count === 0
-  const startDisabled = !lesson || tutor.busy || starting || practiceLocked
+  const startDisabled = !lesson || tutor.busy || (starting && !startFailed) || practiceLocked || (studyLoading && !practice)
 
   useEffect(() => {
     if (!practice || practice.phase !== 'not_started' || !state?.can_send || !state.allowed_actions.includes('practice_start') || startRequested.current) return
@@ -43,7 +46,9 @@ export default function ExerciseList() {
 
   function startPractice() {
     startRequested.current = false
-    setStarting(true)
+    // Lần trước bị từ chối: phiên đã bật (starting) nên thử lại thay vì bật lại.
+    if (startFailed) void tutor.retry()
+    else setStarting(true)
   }
 
   return (

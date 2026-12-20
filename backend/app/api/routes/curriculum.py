@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.core.config import get_settings
 from app.services.retrieval_catalog import ApprovedCorpus, ContextUnavailable
-from app.services.textbook_catalog import textbook, source_available, lesson_document, lesson_page
+from app.services.textbook_catalog import book_reference, textbook, source_available, lesson_document, lesson_page
 from app.services.lesson_service import list_lessons
 from app.services.lesson_media import image_bytes
 
@@ -20,6 +20,7 @@ class StudySection(BaseModel):
     content: str
     content_type: Literal['theory', 'summary']
     source_title: str
+    # Số trang in trên sách (dữ liệu nguồn đếm theo trang của tệp PDF).
     page_start: int | None
     page_end: int | None
 
@@ -45,6 +46,14 @@ class StudyLesson(BaseModel):
 class StudyDetail(StudyLesson):
     sections: list[StudySection]
     content_md: str | None = None
+
+
+def study_section(part: dict) -> StudySection:
+    reference = book_reference(part['grade_level'], part['series_code'], part['source'])
+    _, page_start, page_end = reference or (None, None, None)
+    return StudySection(id=part['chunk_id'], title=part['title'], content=part['content'],
+        content_type=part['content_type'], source_title=part['source']['title'],
+        page_start=page_start, page_end=page_end)
 
 
 def study_catalog(grade: int, series: str) -> list[StudyDetail]:
@@ -91,9 +100,7 @@ def study_catalog(grade: int, series: str) -> list[StudyDetail]:
         entry = source_entries.get(code, {})
         parts = [part for (topic, key), rows in groups.items() if key == code for part in rows]
         parts.sort(key=lambda p: (p['source']['page_start'] or 0, p['content_type'] == 'summary', p['title']))
-        sections = [StudySection(id=p['chunk_id'], title=p['title'], content=p['content'],
-            content_type=p['content_type'], source_title=p['source']['title'],
-            page_start=p['source']['page_start'], page_end=p['source']['page_end']) for p in parts]
+        sections = [study_section(part) for part in parts]
         practice_id = None
         if practice_scope and (grade, series, code) == (practice_scope['grade_level'], practice_scope['series_code'], practice_scope['lesson_code']):
             practice_id = practice_scope['lesson_id']

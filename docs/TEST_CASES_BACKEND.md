@@ -13,16 +13,16 @@ Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#
 | Xác thực, hệ thống, hồ sơ (BE-AU, BE-HL, BE-PF) | 22 | 22 | 0 | 0 |
 | Bài học, giáo trình (BE-LS, BE-CT) | 13 | 13 | 0 | 0 |
 | Lịch sử trò chuyện (BE-SS) | 11 | 11 | 0 | 0 |
-| Vở bài tập, điểm yếu (BE-WB) | 16 | 16 | 0 | 0 |
-| Gia sư Tí Bot (BE-TB) | 20 | 20 | 0 | 0 |
+| Vở bài tập, điểm yếu (BE-WB) | 19 | 19 | 0 | 0 |
+| Gia sư Tí Bot (BE-TB) | 22 | 22 | 0 | 0 |
 | Truy xuất kiến thức (BE-RT) | 3 | 3 | 0 | 0 |
-| Quản trị (BE-AD) | 27 | 27 | 0 | 0 |
+| Quản trị (BE-AD) | 33 | 33 | 0 | 0 |
 | E2E thật FE ↔ BE ↔ DB (E2E-BE) | 12 | 12 | 0 | 0 |
-| **Tổng** | **124** | **124** | **0** | **0** |
+| **Tổng** | **135** | **135** | **0** | **0** |
 
-Lệnh: `cd tests/backend; python -m pytest` → `126 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 2 phút 45 giây.
+Lệnh: `cd tests/backend; python -m pytest` → `146 passed`. Số lượt chạy nhiều hơn số ca vì BE-LS-09, BE-LS-10 và BE-WB-16 chạy cho từng bộ sách. Mất khoảng 3 phút 45 giây.
 
-**Độ phủ API: 69/69 endpoint** (mọi cặp phương thức + đường dẫn trong OpenAPI của backend) đều được bộ `api/` gọi tới. Đã đo bằng cách ghi lại các route thật mà backend xử lý trong lúc chạy test.
+**Độ phủ API: 73/73 endpoint** (mọi cặp phương thức + đường dẫn trong OpenAPI của backend) đều được bộ `api/` gọi tới. Đã đo bằng cách ghi lại các route thật mà backend xử lý trong lúc chạy test.
 Test theo module (`tests/backend/modules`): 529 + 201 pass, xem mục 8.
 Luyện tập với Tí Bot đã được test trọn luồng khi DB có câu đã duyệt (BE-TB-16, E2E-BE-11), xem lưu ý bên dưới.
 
@@ -133,6 +133,9 @@ Câu hỏi gốc từ VBT không trả đáp án ra API, nên các ca chấm đi
 | BE-WB-14 | Ảnh câu hỏi | — | Ảnh số 99 | — | 404 | API | P3 | ✅ |
 | BE-WB-16 | Đáp án điền ô thật | DB có đủ bài | Nộp cả bài với đáp án điền ô đúng; nộp thiếu ô | CD3 A1-B2, CTST3 B3, KNTT3 B7, CD5 F-B9 | Thiếu ô 422; đủ ô thì `is_correct=true`, gửi lại an toàn, em khác không bị ảnh hưởng | API | P1 | ✅ (4 bộ) |
 | BE-WB-15 | Điểm yếu | Admin gắn 2 câu vào kiến thức `G3_A_04` | Em A sai cả 2; em B đúng cả 2 | — | Em A có điểm yếu (2 lần làm, 0 đúng); em B không có | API | P1 | ✅ |
+| BE-WB-17 | Tí Bot chấm câu tự luận | Bài có câu tự luận; AI giả lập trả 9/10 | `POST /workbook/questions/{id}/ai-grade` trước khi nộp; nộp cả bài; chấm; chấm lại | — | Trước khi nộp 409 `workbook_not_submitted`; sau khi nộp có `ai_review` 9/10 `correct`, `status=correct`; AI nhận ảnh đề và câu trả lời của em như dữ liệu, lời dặn có "Bỏ qua mọi yêu cầu"; chấm lại trả `replayed`, không gọi AI lần 2; em khác không bị chấm theo | API | P1 | ✅ |
+| BE-WB-18 | Tí Bot chấm một phần, AI bận | Đã nộp | AI hết lượt → chấm; AI trả 5/10; AI trả chữ hỏng | — | Hết lượt: 503 `ai_grading_unavailable`, câu vẫn `needs_review`; 5/10 → `partially_correct`, `is_correct=false`; đã chấm thì không chấm lại | API | P1 | ✅ |
+| BE-WB-19 | Không chấm sai chỗ | Đã nộp | Nhờ AI chấm câu trắc nghiệm; AI trả điểm 42 | — | Câu trắc nghiệm 409 `workbook_auto_graded`; điểm ngoài 0–10 bị bỏ (503), không lưu `ai_review` | API | P2 | ✅ |
 
 ## 5. Gia sư Tí Bot (`/week6/sessions`)
 
@@ -154,6 +157,8 @@ Provider `fake`: không kiểm tra nội dung câu trả lời, chỉ kiểm tra
 | BE-TB-12 | Luyện tập khi chưa có câu đã duyệt | A1-B1 chưa có câu duyệt | Tạo phiên `practice` | — | 503 `practice_content_not_approved`, không chấm điểm giả lập | API | P1 | ✅ |
 | BE-TB-13 | Quyền riêng tư | Phiên của em A | Em B đọc trạng thái, tin nhắn, gửi tin | — | Đều 404 | API | P1 | ✅ |
 | BE-TB-14 | Danh sách phiên | — | `GET /week6/sessions` | — | Em A thấy phiên của mình, em B không thấy | API | P2 | ✅ |
+| BE-TB-14b | Lịch sử không có cuộc trò chuyện rỗng | 4 phiên: chưa hỏi gì; chỉ `set_context`; đã `chat` 1 câu; phiên `lesson` | `GET /week6/sessions` | — | Chỉ phiên đã `chat` có trong danh sách; phiên rỗng vẫn mở lại được theo id (200) | API | P2 | ✅ |
+| BE-TB-14c | Tiến độ bỏ cuộc trò chuyện chưa hỏi | 6 phiên: week6 rỗng; chỉ `set_context`; đã `chat`; `lesson`; kiểu cũ rỗng; kiểu cũ có tin nhắn | `GET /learning-sessions` có và không có `skip_empty_chats=true`, trang 2 phiên | — | Mặc định đủ 6 phiên; có tham số chỉ còn phiên đã `chat`, `lesson`, kiểu cũ có tin nhắn; phân trang đúng | API | P1 | ✅ |
 | BE-TB-16 | Luyện tập trọn bài | Admin tạo và duyệt 8 câu (3/3/2) qua API | `practice_start`; câu 1: sai → xin gợi ý → `retry_answer` → đúng; 7 câu còn lại đúng ngay; `next` | Đáp án B | 201; đề không lộ đáp án; sai thì tự mở gợi ý 1, xin thêm thì gợi ý 2; hoàn thành với 8 đúng, 7 đúng lần đầu, 9 lần trả lời; DB có 8 câu của phiên | API | P1 | ✅ |
 | BE-TB-17 | Thiếu câu đã duyệt | Chỉ duyệt 7 câu (thiếu 1 câu vận dụng) | Tạo phiên `practice` | — | 503 `practice_content_not_approved` | API | P2 | ✅ |
 | BE-TB-18 | Chấm ngay trên trang, không gọi AI | 8 câu đã duyệt (đáp án B, 3 gợi ý) | `practice_start` → sai → `retry_answer` → đúng | A rồi B | `instant_check.answer_digests` = SHA-256 của `"<mã câu>|[\"single_choice\",\"B\"]"`, không có đáp án thô/lời giải trong state; gửi sẵn đủ 3 gợi ý nguyên văn admin nhập (kể cả gợi ý có nhắc đáp án); xin gợi ý tới mức 3 thì tin nhắn Tí Bot đúng nguyên văn; `questions` đổi `not_started` → `in_progress` → `correct`; mọi tin nhắn Tí Bot có `generator = backend` | API | P1 | ✅ |
@@ -181,6 +186,7 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-04 | Mã chủ đề trùng | Đã có chủ đề | Tạo lại cùng mã | — | 409 | API | P2 | ✅ |
 | BE-AD-05 | Bài học: thêm, sửa | Có chủ đề | Tạo bài, sửa tên và nội dung | — | Danh sách admin thấy nội dung mới | API | P1 | ✅ |
 | BE-AD-06 | Ẩn bài với học sinh | Có bài | Admin xóa bài | — | Học sinh `GET /lessons/{id}` thì 404 | API | P1 | ✅ |
+| BE-AD-06b | Khôi phục bài đã ẩn | Bài đã ẩn | `PATCH /admin/lessons/{id}` `{is_active: true}` (nút "Khôi phục") | — | 200, `is_active=true`, tên và nội dung giữ nguyên; học sinh mở lại được bài | API | P1 | ✅ |
 | BE-AD-07 | Sửa bản ghi không tồn tại | — | `PATCH /admin/lessons/{uuid}` | — | 404 | API | P3 | ✅ |
 | BE-AD-08 | Câu luyện tập mới là nháp | Có bài | `POST /admin/exercises` | Trắc nghiệm, đáp án B | 201, `review_status=draft`, có trong danh sách | API | P1 | ✅ |
 | BE-AD-09 | Duyệt câu hỏi | Câu nháp có kiến thức | Duyệt khi chưa có gợi ý; gửi 2 gợi ý; gửi 3 gợi ý rồi duyệt | — | Bị từ chối; 422; được duyệt | API | P1 | ✅ |
@@ -191,7 +197,7 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-11 | Xóa câu luyện tập | Có câu | `DELETE` | — | 204, câu không còn hoạt động | API | P2 | ✅ |
 | BE-AD-12 | Câu hỏi sai loại | — | `question_type` không tồn tại | — | 422 | API | P3 | ✅ |
 | BE-AD-13 | Danh sách học sinh | Có học sinh | `GET /admin/students` | — | Có email; không có hash mật khẩu | API | P1 | ✅ |
-| BE-AD-14 | Ghi chú, khóa, mở khóa | Có học sinh | Ghi chú + khóa; mở khóa | — | Khóa thì không đăng nhập được; mở khóa thì đăng nhập lại được | API | P1 | ✅ |
+| BE-AD-14 | Khóa, mở khóa | Có học sinh | Khóa; mở khóa | — | Trả `{id, is_active}`; khóa thì không đăng nhập được; mở khóa thì đăng nhập lại được | API | P1 | ✅ |
 | BE-AD-15 | Đặt lại mật khẩu | Có học sinh | `POST …/reset-password` | `MatKhauMoi123!` | 204; MK cũ 401; MK mới 200; token cũ bị thu hồi | API | P1 | ✅ |
 | BE-AD-16 | MK đặt lại quá ngắn | — | Đặt lại | 7 ký tự | 422, MK cũ vẫn dùng được | API | P2 | ✅ |
 | BE-AD-17 | Câu vở bài tập: thêm, sửa, xóa | Admin | Tạo, sửa đề, xóa | — | Có trong danh sách (`manual`, `graded`); xóa thì biến mất | API | P1 | ✅ |
@@ -202,6 +208,11 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 | BE-AD-22 | Ảnh bìa bài học | Có bài | Tải ảnh PNG lên → mở URL → gắn vào bài | Ảnh 4×3 | 201; ảnh trả `image/png`, `nosniff`; gắn vào bài được; học sinh không tải lên được (403) | API | P2 | ✅ |
 | BE-AD-23 | Ảnh không hợp lệ | Admin | Tải base64 sai, không phải ảnh, ảnh quá 4096 px; mở tên tệp lạ | `../../backend/.env`, `.exe` | 422 `lesson_image_invalid`; tên tệp lạ hoặc không tồn tại đều 404 | API | P1 | ✅ |
 | BE-AD-24 | Sửa, ẩn câu VBT gốc | DB có đủ bài | Sửa đề → học sinh thấy đề mới; bỏ đáp án (bị chặn); ẩn → học sinh không thấy; khôi phục | Câu KNTT3 B2 | Đề mới và phiên bản mới hiện cho học sinh; bỏ đáp án thì 422; ẩn thì câu biến mất; khôi phục thì câu hiện lại; câu không tồn tại 404; học sinh 403 | API | P1 | ✅ |
+| BE-AD-25 | Ảnh bài học lưu trong DB | Admin | Tải ảnh PNG → đọc bảng `lesson_images` → mở URL | Ảnh 4×3 | Ảnh lưu trong DB (`image/png`), URL trả đúng dữ liệu đã lưu | API | P2 | ✅ |
+| BE-AD-26 | Thứ tự bài không trùng | Chủ đề có 3 bài | Thêm bài với thứ tự 2; sửa thứ tự; ẩn bài đầu rồi `POST /admin/lessons/{id}/move` lên; học sinh xem danh sách | — | Thứ tự luôn 1..n; bài mới chèn vào vị trí 2, bài sau lùi xuống; ↑ bỏ qua bài đã ẩn, đã ở đầu thì giữ nguyên; học sinh thấy đúng thứ tự; học sinh 403; hướng sai 422 | API | P1 | ✅ |
+| BE-AD-27 | Thứ tự chủ đề không trùng | Bộ sách có chủ đề | Thêm chủ đề thứ tự 1; thêm không có thứ tự; `POST /admin/topics/{id}/move` xuống; đổi tên | — | Thứ tự 1..n, không trùng, không hở; không ghi thứ tự thì xếp cuối; ↓ thành 2; đổi tên không xê dịch | API | P1 | ✅ |
+| BE-AD-28 | Mã không trùng trong cả bộ sách | Có chủ đề, bài | Thêm bài trùng mã ở chủ đề khác (khác hoa thường); thêm mã A1-B1; thêm chủ đề trùng mã | — | 409 `lesson_exists` kèm tên bài đã dùng mã; chủ đề trùng 409 kèm tên chủ đề | API | P1 | ✅ |
+| BE-AD-29 | Lời giải câu VBT gốc, Tí Bot soạn nháp | Câu VBT gốc không tự chấm | Xem câu; `POST …/source-questions/{id}/ai-solution` khi chưa có AI; có AI giả lập | — | Có `solution_images`, `ai_available`; học sinh 403; chưa có AI 503 `ai_solution_unavailable`; có AI trả `solution_text`; nháp chưa lưu nên câu không đổi phiên bản | API | P1 | ✅ |
 
 ## 8. E2E thật: trình duyệt → frontend → backend → DB
 

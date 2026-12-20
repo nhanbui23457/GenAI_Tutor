@@ -582,6 +582,8 @@ function SourceQuestionEditModal({ question, onCancel, onSaved }: {
   const [original, setOriginal] = useState<WorkbookSourceEdit | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [drafting, setDrafting] = useState(false)
+  const [draftNote, setDraftNote] = useState('')
   useEffect(() => {
     let alive = true
     api.admin.workbookSourceQuestion(question.id)
@@ -600,6 +602,22 @@ function SourceQuestionEditModal({ question, onCancel, onSaved }: {
     delete accepted[id]
     return { ...rule, accepted, answer: [...rule.answer.filter((item) => !item.startsWith(`${id}:`)), `${id}:${value}`] }
   })
+
+  // Tí Bot chép lời giải gốc (ảnh) thành chữ, hoặc tự giải nếu câu chưa có lời giải. Admin đọc lại rồi mới lưu.
+  async function draftSolution() {
+    if (!detail || drafting) return
+    const current = detail.solution_text?.trim() ?? ''
+    if (current && current !== 'Lời giải tham khảo từ tài liệu gốc.' && !window.confirm('Thay lời giải đang có bằng bản nháp của Tí Bot?')) return
+    setDrafting(true)
+    setError('')
+    setDraftNote('')
+    try {
+      const { solution_text } = await api.admin.draftWorkbookSolution(question.id)
+      setDetail((value) => (value ? { ...value, solution_text } : value))
+      setDraftNote('Đây là bản nháp do Tí Bot (AI) soạn. Thầy cô đọc lại, sửa nếu cần rồi bấm "Lưu thay đổi".')
+    } catch (cause) { setError(errorMessage(cause)) }
+    finally { setDrafting(false) }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -654,10 +672,22 @@ function SourceQuestionEditModal({ question, onCancel, onSaved }: {
             {groups.length > 0 && <p className="text-xs text-[#5A7192]">Các nhóm: {groups.join(', ')}</p>}
           </>}
         </Section>}
-        {!rule && <p className="rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">Câu tự luận được lưu bài làm để giáo viên đối chiếu; không có đáp án chấm tự động.</p>}
-        <label className="grid gap-2 text-sm font-bold text-[#526987]">Lời giải sau khi trả lời
-          <textarea rows={5} maxLength={100000} value={detail.solution_text ?? ''} onChange={(event) => setDetail({ ...detail, solution_text: event.target.value })} className={`${input} resize-y`} />
-        </label>
+        {!rule && <p className="rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">Câu tự luận: sau khi học sinh nộp bài, Tí Bot (AI) chấm điểm bằng cách so bài làm với lời giải bên dưới (cả chữ và ảnh lời giải gốc). Câu chưa có lời giải thì Tí Bot tự giải để chấm, nên thầy cô nên bổ sung lời giải.</p>}
+        {!!detail.solution_images?.length && <div className="grid gap-2">
+          <p className="text-sm font-bold text-[#526987]">Lời giải gốc trong tài liệu (chỉ xem, học sinh thấy sau khi nộp bài)</p>
+          <div className="flex flex-wrap gap-3">{detail.solution_images.map((src, index) => <img key={index} src={src} alt={`Lời giải gốc ${index + 1}`} className="max-h-72 max-w-full rounded-xl border border-[#E0EAF8] object-contain" />)}</div>
+        </div>}
+        {!detail.solution_images?.length && !detail.solution_text?.trim() && <p role="note" className="rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">Câu này chưa có lời giải trong dữ liệu nguồn. Hãy nhập lời giải, hoặc bấm "Nhờ Tí Bot soạn lời giải" rồi đọc lại trước khi lưu.</p>}
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor={`solution-${question.id}`} className="text-sm font-bold text-[#526987]">Lời giải sau khi trả lời</label>
+            {detail.ai_available !== false && <button type="button" onClick={() => void draftSolution()} disabled={drafting} className="rounded-xl border border-[#C9D9F1] px-3 py-2 text-sm font-extrabold text-[#2465DE] transition hover:bg-[#F4F8FF] disabled:opacity-50">
+              {drafting ? '🤖 Tí Bot đang soạn…' : detail.solution_images?.length ? '🤖 Nhờ Tí Bot chép lời giải gốc thành chữ' : '🤖 Nhờ Tí Bot soạn lời giải'}
+            </button>}
+          </div>
+          <textarea id={`solution-${question.id}`} rows={5} maxLength={100000} value={detail.solution_text ?? ''} onChange={(event) => { setDetail({ ...detail, solution_text: event.target.value }); setDraftNote('') }} className={`${input} resize-y`} />
+          {draftNote && <p role="status" className="rounded-xl bg-[#EAF2FF] p-3 text-sm font-semibold text-[#2465DE]">{draftNote}</p>}
+        </div>
       </>}
       {question.images.length > 0 && <div className="flex flex-wrap gap-3">{question.images.map((path) => <img key={path} src={api.workbookImage(path)} alt="Hình của câu hỏi nguồn" className="max-h-36 rounded-xl border border-[#E0EAF8] object-contain" />)}</div>}
       {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-600">{error}</p>}
@@ -732,7 +762,7 @@ function WorkbookQuestions({ lesson, subtitle, onBack }: { lesson: LessonCatalog
               <p className="line-clamp-2 font-bold text-[#193456]">{plainText(question.prompt)}</p>
               <div className="mt-2 flex flex-wrap gap-2 text-xs font-extrabold">
                 <span className="rounded-full bg-[#E7F5ED] px-2.5 py-1 text-emerald-700">{question.manual ? 'Admin biên soạn' : 'Dữ liệu nguồn'}</span>
-                <span className="rounded-full bg-[#F1F5FC] px-2.5 py-1 text-[#526987]">{question.graded ? 'Chấm tự động' : 'Giáo viên chấm'}</span>
+                <span className="rounded-full bg-[#F1F5FC] px-2.5 py-1 text-[#526987]">{question.graded ? 'Chấm tự động' : 'Tí Bot (AI) chấm'}</span>
                 {!question.has_solution && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">Chưa có lời giải</span>}
               </div>
             </div>

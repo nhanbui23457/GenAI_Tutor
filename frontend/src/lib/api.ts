@@ -51,7 +51,13 @@ export type WorkbookProgress = {
   revealed: boolean
   reveal_eligible: boolean
   solution: { text: string; images: string[] } | null
+  /** Câu tự luận: kết quả Tí Bot (AI) chấm sau khi em nộp cả bài. */
+  ai_review?: WorkbookAiReview | null
   previous_submissions?: Array<{ revision: string; attempts: number; is_correct: boolean | null; last_answer: { selected: string[]; text: string } | null }>
+}
+export type WorkbookAiReview = {
+  score: number; max_score: number; verdict: 'correct' | 'partially_correct' | 'incorrect'
+  feedback: string; has_reference: boolean; graded_by: 'ai'; graded_at: string
 }
 export type WorkbookQuestion = {
   id: string
@@ -151,7 +157,7 @@ export type AdminExerciseInput = {
   explanation: string | null; primary_knowledge_unit_id?: string | null
 }
 export type AdminStudent = {
-  id: string; email: string; name: string; is_active: boolean; admin_note: string | null
+  id: string; email: string; name: string; is_active: boolean
   grade_level: number | null; school: string | null; lessons_started: number; lessons_completed: number
 }
 export type AdminKnowledgeUnit = { id: string; code: string; title: string; grade_level: number }
@@ -169,6 +175,10 @@ export type WorkbookSourceRule = {
 export type WorkbookSourceEdit = {
   id: string; prompt_text: string; rule: WorkbookSourceRule | null
   solution_text: string | null; revision: string
+  /** Ảnh lời giải gốc (data URI) để admin đối chiếu; chỉ đọc. */
+  solution_images?: string[]
+  /** Máy chủ có AI (Gemini) để soạn nháp lời giải hay không. */
+  ai_available?: boolean
 }
 
 export type LessonCatalogItem = {
@@ -210,6 +220,13 @@ export type TutorAnswer =
   | { kind: 'matching'; pairs: Array<{ left_id: string; right_id: string }> }
   | { kind: 'ordering'; item_ids: string[] }
   | { kind: 'short_text'; text: string }
+/** Đoạn SGK mà câu trả lời đã dùng; book_* là tên sách và số trang in trên sách. */
+export type TutorSourceRef = {
+  chunk_id: string
+  book_title?: string | null
+  book_page_start?: number | null
+  book_page_end?: number | null
+}
 export type TutorMessage = {
   id: string
   session_id: string
@@ -218,7 +235,7 @@ export type TutorMessage = {
   created_at: string
   is_demo: boolean
   event_id: string
-  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown> } | null
+  tutor: { response: { text_display: string; tts_text: string }; metadata?: Record<string, unknown>; source_refs?: TutorSourceRef[] } | null
 }
 export type TutorPendingEvent = { client_event_id: string; status: string; replayed: boolean; accepted_state_version: number }
 export type LessonTutorState = { step: string; hint_level: number; last_hint_message_id: string | null; navigation_intent: { kind: 'start_practice'; lesson_id: string } | null }
@@ -275,21 +292,42 @@ const q = encodeURIComponent
 const json = (method: string, body?: unknown): RequestInit => ({ method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
 const TOKEN_KEY = 'genai-access-token'
 const EXPIRY_KEY = 'genai-token-expires-at'
+const STUDENT_KEY = 'genai-student'
 export const AUTH_EXPIRED_EVENT = 'genai-auth-expired'
 const AUTH_CHANGED_EVENT = 'genai-auth-changed'
+
+function readCachedStudent(): Student | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(STUDENT_KEY) ?? 'null') as Student | null
+    return value && typeof value.id === 'string' && (value.role === 'student' || value.role === 'admin') ? value : null
+  } catch {
+    return null
+  }
+}
 
 // Survives reloads within this tab. Never store a password or log a token.
 export const tokenStore = {
   get: () => sessionStorage.getItem(TOKEN_KEY),
   expiresAt: () => Number(sessionStorage.getItem(EXPIRY_KEY)) || 0,
+  /** Tài khoản của lần đăng nhập này, để tải lại trang (F5) hiện ngay, không chờ máy chủ. */
+  student: () => (sessionStorage.getItem(TOKEN_KEY) ? readCachedStudent() : null),
+  saveStudent: (student: Student) => {
+    try {
+      sessionStorage.setItem(STUDENT_KEY, JSON.stringify(student))
+    } catch {
+      // Không lưu được thì lần tải lại sau chỉ phải chờ máy chủ như cũ.
+    }
+  },
   save: (result: LoginResult) => {
     sessionStorage.setItem(TOKEN_KEY, result.access_token)
     sessionStorage.setItem(EXPIRY_KEY, String(Date.now() + result.expires_in * 1000))
+    sessionStorage.removeItem(STUDENT_KEY)
     window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
   },
   clear: () => {
     sessionStorage.removeItem(TOKEN_KEY)
     sessionStorage.removeItem(EXPIRY_KEY)
+    sessionStorage.removeItem(STUDENT_KEY)
     window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
   },
 }
@@ -505,7 +543,9 @@ export const api = {
   }, false),
   me: (signal?: AbortSignal) => request<Student>('/auth/me', { signal }),
   adminMe: (signal?: AbortSignal) => request<Student>('/auth/admin', { signal }),
-  sessions: (cursor?: string | null, signal?: AbortSignal) => request<Page<LearningSession>>(`/learning-sessions${pageQuery(20, cursor)}`, { signal }),
+  /** skipEmptyChats: bỏ cuộc trò chuyện Gia sư chưa hỏi câu nào (trang Tiến độ không tính là phiên học). */
+  sessions: (cursor?: string | null, signal?: AbortSignal, skipEmptyChats = false) =>
+    request<Page<LearningSession>>(`/learning-sessions${pageQuery(20, cursor)}${skipEmptyChats ? '&skip_empty_chats=true' : ''}`, { signal }),
   session: (id: string, signal?: AbortSignal) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}`, { signal }),
   createSession: (title?: string) => request<LearningSession>('/learning-sessions', { method: 'POST', body: JSON.stringify({ mode: 'free_chat', title }) }),
   renameSession: (id: string, title: string) => request<LearningSession>(`/learning-sessions/${encodeURIComponent(id)}/title`, { method: 'PATCH', body: JSON.stringify({ title }) }),
@@ -537,10 +577,14 @@ export const api = {
     createTopic: (body: { textbook_edition_id: string; code: string; title: string; sort_order?: number; parent_id?: string | null }) => request<AdminTopic>('/admin/topics', json('POST', body)),
     updateTopic: (id: string, body: Partial<Pick<AdminTopic, 'title' | 'sort_order' | 'is_active'>>) => request<AdminTopic>(`/admin/topics/${q(id)}`, json('PATCH', body)),
     deleteTopic: (id: string) => request<void>(`/admin/topics/${q(id)}`, json('DELETE')),
+    /** Đổi chỗ với chủ đề (đang hiện) liền trên / liền dưới trong cùng bộ sách. */
+    moveTopic: (id: string, direction: 'up' | 'down') => request<AdminTopic>(`/admin/topics/${q(id)}/move`, json('POST', { direction })),
     lessons: (grade?: number, signal?: AbortSignal) => request<AdminLesson[]>(`/admin/lessons${grade ? `?grade_level=${grade}` : ''}`, { signal }),
     createLesson: (body: { curriculum_topic_id: string; code: string; title: string; sort_order?: number; content_md?: string | null; cover_image_path?: string | null }) => request<AdminLesson>('/admin/lessons', json('POST', body)),
     updateLesson: (id: string, body: Partial<Pick<AdminLesson, 'title' | 'sort_order' | 'content_md' | 'cover_image_path' | 'is_active'>>) => request<AdminLesson>(`/admin/lessons/${q(id)}`, json('PATCH', body)),
     deleteLesson: (id: string) => request<void>(`/admin/lessons/${q(id)}`, json('DELETE')),
+    /** Đổi chỗ với bài (đang hiện) liền trên / liền dưới trong cùng chủ đề. */
+    moveLesson: (id: string, direction: 'up' | 'down') => request<AdminLesson>(`/admin/lessons/${q(id)}/move`, json('POST', { direction })),
     /** Ảnh base64 (không kèm "data:...;base64,"); trả về path để lưu và url để xem. */
     uploadImage: (dataBase64: string) => request<{ path: string; url: string }>('/admin/uploads', json('POST', { data_base64: dataBase64 })),
     exercises: (lessonId: string, signal?: AbortSignal) => request<AdminExercise[]>(`/admin/lessons/${q(lessonId)}/exercises`, { signal }),
@@ -552,7 +596,7 @@ export const api = {
     deleteExercise: (id: string) => request<void>(`/admin/exercises/${q(id)}`, json('DELETE')),
     knowledgeUnits: (grade?: number, signal?: AbortSignal) => request<AdminKnowledgeUnit[]>(`/admin/knowledge-units${grade ? `?grade_level=${grade}` : ''}`, { signal }),
     students: (signal?: AbortSignal) => request<AdminStudent[]>('/admin/students', { signal }),
-    updateStudent: (id: string, body: { is_active?: boolean; admin_note?: string | null }) => request<Pick<AdminStudent, 'id' | 'is_active' | 'admin_note'>>(`/admin/students/${q(id)}`, json('PATCH', body)),
+    updateStudent: (id: string, body: { is_active?: boolean }) => request<Pick<AdminStudent, 'id' | 'is_active'>>(`/admin/students/${q(id)}`, json('PATCH', body)),
     resetPassword: (id: string, newPassword: string) => request<void>(`/admin/students/${q(id)}/reset-password`, json('POST', { new_password: newPassword })),
     workbookQuestions: (signal?: AbortSignal) => request<AdminWorkbookQuestion[]>('/admin/workbook/questions', { signal }),
     createWorkbookQuestion: (body: AdminExerciseInput) => request<AdminExercise>('/admin/workbook/questions', json('POST', body)),
@@ -562,6 +606,8 @@ export const api = {
     workbookSourceQuestion: (id: string) => request<WorkbookSourceEdit>(`/admin/workbook/source-questions/${q(id)}`),
     updateWorkbookSourceQuestion: (id: string, body: Pick<WorkbookSourceEdit, 'prompt_text' | 'rule' | 'solution_text'>) =>
       request<{ id: string; prompt: string }>(`/admin/workbook/source-questions/${q(id)}`, json('PATCH', body)),
+    /** Tí Bot soạn nháp lời giải; chưa lưu cho đến khi admin bấm Lưu. */
+    draftWorkbookSolution: (id: string) => request<{ solution_text: string }>(`/admin/workbook/source-questions/${q(id)}/ai-solution`, json('POST'), true, 75000),
     deleteWorkbookSourceQuestion: (id: string) => request<void>(`/admin/workbook/source-questions/${q(id)}`, json('DELETE')),
     mapWorkbookKnowledge: (questionId: string, knowledgeUnitId: string) => request<unknown>(`/admin/workbook/questions/${q(questionId)}/knowledge`, json('PUT', { knowledge_unit_id: knowledgeUnitId, confirmed: true })),
     unmapWorkbookKnowledge: (questionId: string) => request<void>(`/admin/workbook/questions/${q(questionId)}/knowledge`, json('DELETE')),
@@ -576,6 +622,9 @@ export const api = {
       { method: 'POST', body: JSON.stringify(body) }),
   workbookEvent: (questionId: string, body: WorkbookEvent) =>
     request<{ progress: WorkbookProgress; replayed: boolean }>(`/workbook/questions/${encodeURIComponent(questionId)}/events`, { method: 'POST', body: JSON.stringify(body) }),
+  /** Tí Bot chấm câu tự luận đã nộp (AI có thể mất vài chục giây). */
+  workbookAiGrade: (questionId: string) =>
+    request<{ progress: WorkbookProgress; replayed: boolean }>(`/workbook/questions/${encodeURIComponent(questionId)}/ai-grade`, { method: 'POST' }, true, 60000),
   /** Backend trả đường dẫn dạng /api/v1/workbook/...; đổi sang địa chỉ API của frontend. */
   workbookImage: (path: string) => `${API_BASE}${path.replace(/^\/api\/v1/, '')}`,
   createTutorSession: (body: TutorSessionCreateBody) => request<TutorSessionState>('/week6/sessions', { method: 'POST', body: JSON.stringify(body) }),

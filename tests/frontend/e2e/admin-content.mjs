@@ -35,6 +35,9 @@ process.exitCode = await suite('admin-content', (check) => {
     await page.getByRole('button', { name: '+ Thêm chủ đề' }).click()
     const dialog = page.getByRole('dialog', { name: 'Thêm chủ đề' })
     await dialog.getByLabel('Tên chủ đề').fill('Đạo đức số')
+    // Mã và thứ tự tự điền theo bộ sách đang chọn (Cánh Diều có A1, F1 → G; đứng thứ 3).
+    assert.equal(await dialog.getByLabel('Mã chủ đề').inputValue(), 'G')
+    assert.equal(await dialog.getByLabel('Thứ tự hiển thị').inputValue(), '3')
     await dialog.getByLabel('Mã chủ đề').fill('K9')
     await dialog.getByLabel('Bộ sách').selectOption({ label: 'Kết nối tri thức' })
     await dialog.getByLabel('Thứ tự hiển thị').fill('5')
@@ -55,14 +58,19 @@ process.exitCode = await suite('admin-content', (check) => {
     assert.equal(lastCall(api, 'POST', '/admin/topics'), undefined)
   })
 
-  check('E2E-AC-05', 'Thêm chủ đề: mã đã tồn tại → hiện lỗi máy chủ trong form, form vẫn mở', async ({ page, context }) => {
-    await openGrade(context, page)
+  check('E2E-AC-05', 'Thêm chủ đề: mã đã tồn tại → báo ngay khi gõ, bấm Lưu không gửi request, form vẫn mở', async ({ page, context }) => {
+    const { api } = await openGrade(context, page)
     await page.getByRole('button', { name: '+ Thêm chủ đề' }).click()
     const dialog = page.getByRole('dialog', { name: 'Thêm chủ đề' })
     await dialog.getByLabel('Tên chủ đề').fill('Trùng mã')
-    await dialog.getByLabel('Mã chủ đề').fill('A1')
+    await dialog.getByLabel('Mã chủ đề').fill('a1')
+    await dialog.getByText('Mã này đã dùng cho chủ đề "Máy tính và em".').waitFor()
+    await dialog.getByText('Mã đã có: A1, F1').waitFor()
     await dialog.getByRole('button', { name: 'Lưu chủ đề' }).click()
-    await dialog.getByRole('alert').filter({ hasText: 'Mã chủ đề đã tồn tại trong bộ sách.' }).waitFor()
+    await dialog.getByRole('alert').filter({ hasText: 'Mã chủ đề "A1" đã dùng cho chủ đề "Máy tính và em"' }).waitFor()
+    assert.equal(lastCall(api, 'POST', '/admin/topics'), undefined)
+    await dialog.getByRole('button', { name: 'Dùng mã tự động' }).click()
+    assert.equal(await dialog.getByLabel('Mã chủ đề').inputValue(), 'G')
     await dialog.getByRole('button', { name: 'Hủy' }).click()
     await dialog.waitFor({ state: 'detached' })
   })
@@ -75,7 +83,8 @@ process.exitCode = await suite('admin-content', (check) => {
     await dialog.getByLabel('Tên chủ đề').fill('Giải quyết vấn đề với máy tính')
     await dialog.getByRole('button', { name: 'Lưu chủ đề' }).click()
     await topicCard(page, 'Giải quyết vấn đề với máy tính').waitFor()
-    assert.deepEqual(lastCall(api, 'PATCH', '/admin/topics/t2').body, { title: 'Giải quyết vấn đề với máy tính', sort_order: 2 })
+    // Chỉ đổi tên: không gửi thứ tự, để chủ đề không bị xê dịch.
+    assert.deepEqual(lastCall(api, 'PATCH', '/admin/topics/t2').body, { title: 'Giải quyết vấn đề với máy tính' })
   })
 
   check('E2E-AC-07', 'Ẩn chủ đề: bấm Hủy ở hộp xác nhận → không đổi gì', async ({ page, context }) => {
@@ -127,6 +136,9 @@ process.exitCode = await suite('admin-content', (check) => {
     const { api } = await openGrade(context, page, 'grade=3&topic=t1')
     await page.getByRole('button', { name: '+ Thêm bài học' }).click()
     const dialog = page.getByRole('dialog', { name: 'Thêm bài học' })
+    // Mã bài tự đặt tiếp theo bài cuối của chủ đề (A1-B1, A1-B2 → A1-B3), thứ tự xếp cuối.
+    assert.equal(await dialog.getByLabel('Mã bài').inputValue(), 'A1-B3')
+    assert.equal(await dialog.getByLabel('Thứ tự trong chủ đề').inputValue(), '3')
     await dialog.getByLabel('Mã bài').fill('A1-B9')
     await dialog.getByLabel('Tên bài học').fill('Bài 9. Giữ gìn máy tính')
     await dialog.getByLabel('Nội dung bài (Markdown)').fill('## Ghi nhớ\nLau bụi màn hình **nhẹ nhàng**.')
@@ -134,7 +146,7 @@ process.exitCode = await suite('admin-content', (check) => {
     await dialog.waitFor({ state: 'detached' })
     await lessonRow(page, 'Bài 9. Giữ gìn máy tính').getByText(/Lau bụi màn hình/).waitFor()
     const body = lastCall(api, 'POST', '/admin/lessons').body
-    assert.deepEqual(body, { curriculum_topic_id: 't1', code: 'A1-B9', title: 'Bài 9. Giữ gìn máy tính', sort_order: 0, content_md: '## Ghi nhớ\nLau bụi màn hình **nhẹ nhàng**.', cover_image_path: null })
+    assert.deepEqual(body, { curriculum_topic_id: 't1', code: 'A1-B9', title: 'Bài 9. Giữ gìn máy tính', sort_order: 3, content_md: '## Ghi nhớ\nLau bụi màn hình **nhẹ nhàng**.', cover_image_path: null })
     assert.ok((await studentCatalog(page)).includes('Bài 9. Giữ gìn máy tính'))
   })
 
@@ -147,9 +159,13 @@ process.exitCode = await suite('admin-content', (check) => {
     await dialog.getByRole('button', { name: 'Lưu bài học' }).click()
     await dialog.getByRole('alert').filter({ hasText: 'Mã bài chỉ gồm chữ không dấu' }).waitFor()
     assert.equal(lastCall(api, 'POST', '/admin/lessons'), undefined)
+    // Trùng mã ở chủ đề khác của cùng bộ sách cũng bị chặn ngay (F1-B1 thuộc chủ đề F1).
+    await dialog.getByLabel('Mã bài').fill('f1-b1')
+    await dialog.getByText('Mã này đã dùng cho bài "Em làm quen với phần mềm" (chủ đề F1).').waitFor()
     await dialog.getByLabel('Mã bài').fill('A1-B1')
     await dialog.getByRole('button', { name: 'Lưu bài học' }).click()
-    await dialog.getByRole('alert').filter({ hasText: 'Mã bài học đã tồn tại trong chủ đề.' }).waitFor()
+    await dialog.getByRole('alert').filter({ hasText: 'Mã bài "A1-B1" đã dùng cho bài "Các thành phần của máy tính"' }).waitFor()
+    assert.equal(lastCall(api, 'POST', '/admin/lessons'), undefined)
   })
 
   check('E2E-AC-13', 'Soạn bài: nhập mã có sẵn → hiện tài liệu tham khảo, bấm chèn → nội dung được thêm', async ({ page, context }) => {
@@ -235,5 +251,22 @@ process.exitCode = await suite('admin-content', (check) => {
     await dialog.getByRole('button', { name: 'Lưu bài học' }).click()
     await dialog.getByRole('alert').filter({ hasText: 'Máy chủ gặp sự cố' }).waitFor()
     assert.equal(await dialog.getByLabel('Tên bài học').inputValue(), 'Bài sẽ lỗi')
+  })
+
+  check('E2E-AC-20', 'Nút ↑ ↓: đổi thứ tự chủ đề và bài; nút ở đầu / cuối bị khóa', async ({ page, context }) => {
+    const { api } = await openGrade(context, page)
+    await page.getByRole('button', { name: 'Kết nối tri thức' }).click()
+    assert.ok(await page.getByRole('button', { name: 'Đưa chủ đề Thông tin và xử lý lên' }).isDisabled())
+    await page.getByRole('button', { name: 'Cánh Diều' }).click()
+    assert.ok(await page.getByRole('button', { name: 'Đưa chủ đề Máy tính và em lên' }).isDisabled())
+    await page.getByRole('button', { name: 'Đưa chủ đề Giải quyết vấn đề lên' }).click()
+    await page.getByRole('button', { name: 'Đưa chủ đề Giải quyết vấn đề lên' }).and(page.locator(':disabled')).waitFor()
+    assert.deepEqual(lastCall(api, 'POST', '/admin/topics/t2/move').body, { direction: 'up' })
+    const titles = await page.locator('article h3').allTextContents()
+    assert.deepEqual(titles.slice(0, 2), ['Giải quyết vấn đề', 'Máy tính và em'])
+    await topicCard(page, 'Máy tính và em').getByRole('button', { name: 'Xem bài học →' }).click()
+    await page.getByRole('button', { name: 'Đưa bài Làm việc với máy tính lên' }).click()
+    await page.getByRole('button', { name: 'Đưa bài Làm việc với máy tính lên' }).and(page.locator(':disabled')).waitFor()
+    assert.deepEqual(lastCall(api, 'POST', `/admin/lessons/${'lesson-a1-2'}/move`).body, { direction: 'up' })
   })
 })

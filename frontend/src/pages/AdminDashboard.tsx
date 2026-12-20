@@ -32,7 +32,10 @@ function useAdminStats() {
     lessons: data?.lessons.filter((l) => l.is_active && l.grade_level === grade).length ?? 0,
     students: data?.students.filter((st) => st.grade_level === grade).length ?? 0,
   }))
-  return { rows, students: data?.students.length ?? 0, loading: !data && !error, error, retry }
+  // Học sinh chưa chọn lớp không thuộc dòng lớp nào → dòng riêng để tổng trong bảng khớp ô "học sinh".
+  const students = data?.students.length ?? 0
+  const ungraded = students - rows.reduce((n, r) => n + r.students, 0)
+  return { rows, ungraded, students, loading: !data && !error, error, retry }
 }
 
 const icons = {
@@ -78,7 +81,7 @@ function Cell({ loading, value }: { loading: boolean; value: number }) {
 
 export default function AdminDashboard() {
   const { student } = useAuth()
-  const { rows, students, loading, error, retry } = useAdminStats()
+  const { rows, ungraded, students, loading, error, retry } = useAdminStats()
   const total = rows.reduce((sum, row) => ({ topics: sum.topics + row.topics, lessons: sum.lessons + row.lessons }), { topics: 0, lessons: 0 })
 
   return (
@@ -122,13 +125,23 @@ export default function AdminDashboard() {
                   <Cell loading={loading} value={row.students} />
                 </tr>
               ))}
+              {!loading && ungraded > 0 && (
+                <tr className="transition hover:bg-slate-50/70">
+                  <th scope="row" className="px-5 py-3 text-left">
+                    <span className="inline-block rounded-full bg-slate-100 px-3 py-0.5 text-base font-bold text-slate-600">Chưa chọn lớp</span>
+                  </th>
+                  <td className="px-5 py-3 text-right text-base font-bold text-slate-400">—</td>
+                  <td className="px-5 py-3 text-right text-base font-bold text-slate-400">—</td>
+                  <Cell loading={false} value={ungraded} />
+                </tr>
+              )}
             </tbody>
             <tfoot className="bg-indigo-50">
               <tr>
                 <th scope="row" className="px-5 py-3 text-left text-base font-extrabold text-indigo-900">Tổng cộng</th>
                 <td className="px-5 py-3 text-right text-base font-extrabold tabular-nums text-indigo-700">{loading ? '…' : number.format(total.topics)}</td>
                 <td className="px-5 py-3 text-right text-base font-extrabold tabular-nums text-indigo-700">{loading ? '…' : number.format(total.lessons)}</td>
-                <td className="px-5 py-3 text-right text-base font-extrabold tabular-nums text-indigo-700">{loading ? '…' : number.format(rows.reduce((n, r) => n + r.students, 0))}</td>
+                <td className="px-5 py-3 text-right text-base font-extrabold tabular-nums text-indigo-700">{loading ? '…' : number.format(students)}</td>
               </tr>
             </tfoot>
           </table>

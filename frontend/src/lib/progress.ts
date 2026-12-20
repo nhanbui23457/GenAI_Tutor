@@ -168,7 +168,8 @@ export function useProgressDashboard(grade: number) {
       const sessions: LearningSession[] = []
       let cursor: string | null = null
       for (let page = 0; page < MAX_SESSION_PAGES; page += 1) {
-        const result = await api.sessions(cursor, signal)
+        // Mở trang Gia sư mà chưa hỏi câu nào không tính là phiên học.
+        const result = await api.sessions(cursor, signal, true)
         sessions.push(...result.items)
         cursor = result.next_cursor
         if (!cursor) break

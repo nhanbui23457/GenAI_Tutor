@@ -22,6 +22,7 @@ from app.services.workbook_catalog import (workbook_catalog, workbook_catalog_wi
     manual_workbook_rule, source_override_id)
 from app.services.workbook_rules import valid_rule
 from app.services.lesson_media import image_bytes, save_image
+from app.services.workbook_ai import AiUnavailable, available as ai_available, draft_solution
 from app.tutor_mock.domain import PrivateExercise, TutorError, validate_answer
 from app.tutor_mock.schemas import Answer, PublicQuestion, SolutionDisplay
 
@@ -43,7 +44,8 @@ class TopicCreate(StrictBody):
     parent_id: UUID | None = None
     code: str = Field(min_length=1, max_length=40, pattern=r'^[A-Za-z0-9-]+$')
     title: str = Field(min_length=1, max_length=200)
-    sort_order: int = Field(default=0, ge=0)
+    # Vị trí 1, 2, 3… trong bộ sách; bỏ trống hoặc 0 = xếp cuối.
+    sort_order: int | None = Field(default=None, ge=0)
 
 
 class ConceptCreate(StrictBody):
@@ -71,7 +73,8 @@ class LessonCreate(StrictBody):
     curriculum_topic_id: UUID
     code: str = Field(min_length=1, max_length=40, pattern=r'^[A-Za-z0-9-]+$')
     title: str = Field(min_length=1, max_length=200)
-    sort_order: int = Field(default=0, ge=0)
+    # Vị trí 1, 2, 3… trong chủ đề; bỏ trống hoặc 0 = xếp cuối.
+    sort_order: int | None = Field(default=None, ge=0)
     content_md: str | None = Field(default=None, max_length=100000)
     cover_image_path: str | None = Field(default=None, pattern=r'^lesson-images/[0-9a-f-]{36}\.(png|jpg|webp)$')
 
@@ -81,11 +84,15 @@ class LessonPatch(StrictBody):
     sort_order: int | None = Field(default=None, ge=0)
     content_md: str | None = Field(default=None, max_length=100000)
     cover_image_path: str | None = Field(default=None, pattern=r'^lesson-images/[0-9a-f-]{36}\.(png|jpg|webp)$')
+    is_active: bool | None = None
+
+
+class OrderMove(StrictBody):
+    direction: Literal['up', 'down']
 
 
 class ImageUpload(StrictBody):
     data_base64: str = Field(min_length=1, max_length=3_000_000)
-    is_active: bool | None = None
 
 
 class ExerciseCreate(StrictBody):
@@ -118,7 +125,6 @@ class HintsReplace(StrictBody):
 
 class StudentPatch(StrictBody):
     is_active: bool | None = None
-    admin_note: str | None = Field(default=None, max_length=2000)
 
 
 class ResetPassword(StrictBody):
@@ -145,7 +151,7 @@ def _required(cur, query, params):
 
 
 def _update(cur, table: str, identifier: UUID, fields: dict, allowed: set[str]):
-    if not fields or set(fields) - allowed or any(value is None and key not in {'content_md','cover_image_path','admin_note','explanation'}
+    if not fields or set(fields) - allowed or any(value is None and key not in {'content_md','cover_image_path','explanation'}
                                                 for key, value in fields.items()):
         raise APIError(422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
     statement = sql.SQL('UPDATE public.{} SET {} WHERE id=%s RETURNING *').format(
@@ -154,6 +160,53 @@ def _update(cur, table: str, identifier: UUID, fields: dict, allowed: set[str]):
     values = [Jsonb(value) if key in {'question_payload','answer_key'} else value
               for key, value in fields.items()]
     return _required(cur, statement, (*values, identifier))
+
+
+# Thứ tự hiển thị: chủ đề xếp trong một bộ sách (lớp + bộ sách), bài học xếp trong một chủ đề.
+# Mỗi lần admin lưu, cả nhóm được đánh số lại 1, 2, 3… nên không có hai mục cùng số.
+# Nhập một số đã có thì mục đó chèn vào vị trí ấy, các mục từ vị trí đó lùi xuống một bậc.
+ORDER_SCOPES = {'curriculum_topics': 'textbook_edition_id', 'lessons': 'curriculum_topic_id'}
+
+
+def _ordered_ids(cur, table: str, scope_id) -> list[dict]:
+    cur.execute(sql.SQL('SELECT id, is_active FROM public.{} WHERE {}=%s ORDER BY sort_order, code, id FOR UPDATE')
+                .format(sql.Identifier(table), sql.Identifier(ORDER_SCOPES[table])), (scope_id,))
+    return cur.fetchall()
+
+
+def _write_order(cur, table: str, ids: list) -> None:
+    cur.execute(sql.SQL('UPDATE public.{} AS t SET sort_order=o.n::int '
+                        'FROM unnest(%s::uuid[]) WITH ORDINALITY AS o(id, n) '
+                        'WHERE t.id=o.id AND t.sort_order IS DISTINCT FROM o.n::int')
+                .format(sql.Identifier(table)), (ids,))
+
+
+def _place(cur, table: str, scope_id, item_id, position: int | None) -> None:
+    """Đặt một mục vào vị trí `position` (1 = đầu; None/0 = cuối) và đánh số lại cả nhóm."""
+    ids = [row['id'] for row in _ordered_ids(cur, table, scope_id) if row['id'] != item_id]
+    index = len(ids) if not position else min(position, len(ids) + 1) - 1
+    ids.insert(index, item_id)
+    _write_order(cur, table, ids)
+
+
+def _move(cur, table: str, item_id: UUID, direction: str):
+    item = _required(cur, sql.SQL('SELECT {} AS scope_id, is_active FROM public.{} WHERE id=%s').format(
+        sql.Identifier(ORDER_SCOPES[table]), sql.Identifier(table)), (item_id,))
+    rows = _ordered_ids(cur, table, item['scope_id'])
+    ids = [row['id'] for row in rows]
+    index = ids.index(item_id)
+    steps = range(index - 1, -1, -1) if direction == 'up' else range(index + 1, len(ids))
+    # Mục đang hiện thì đổi chỗ với mục đang hiện gần nhất, để bấm một lần là thấy thay đổi.
+    target = next((step for step in steps if rows[step]['is_active'] or not item['is_active']), None)
+    if target is not None:
+        ids.insert(target, ids.pop(index))
+    _write_order(cur, table, ids)
+    return _required(cur, sql.SQL('SELECT * FROM public.{} WHERE id=%s').format(sql.Identifier(table)), (item_id,))
+
+
+def _edition_lock(cur, edition_id) -> None:
+    """Hai admin cùng tạo bài/chủ đề trong một bộ sách thì lần lượt, để kiểm tra trùng mã không bị lọt."""
+    cur.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))', (f'admin-edition:{edition_id}',))
 
 
 @router.get('/topics')
@@ -221,20 +274,46 @@ def create_topic(body: TopicCreate, _admin: CurrentAdmin):
                                    (body.parent_id,))
                 if parent['textbook_edition_id'] != body.textbook_edition_id:
                     raise APIError(422, 'topic_parent_mismatch', 'Chủ đề cha phải thuộc cùng bộ sách.')
+            _edition_lock(cur, body.textbook_edition_id)
+            cur.execute('SELECT code, title FROM public.curriculum_topics '
+                        'WHERE textbook_edition_id=%s AND lower(code)=lower(%s)',
+                        (body.textbook_edition_id, body.code))
+            same = cur.fetchone()
+            if same:
+                raise APIError(409, 'topic_exists',
+                               f'Mã chủ đề "{same["code"]}" đã dùng cho chủ đề "{same["title"]}". Hãy chọn mã khác.')
             cur.execute('INSERT INTO public.curriculum_topics '
                         '(textbook_edition_id,parent_id,code,title,sort_order) '
-                        'VALUES (%s,%s,%s,%s,%s) RETURNING *',
-                        (body.textbook_edition_id, body.parent_id, body.code, body.title, body.sort_order))
-            return cur.fetchone()
+                        'VALUES (%s,%s,%s,%s,0) RETURNING id',
+                        (body.textbook_edition_id, body.parent_id, body.code, body.title))
+            topic_id = cur.fetchone()['id']
+            _place(cur, 'curriculum_topics', body.textbook_edition_id, topic_id, body.sort_order)
+            return _required(cur, 'SELECT * FROM public.curriculum_topics WHERE id=%s', (topic_id,))
     except UniqueViolation as exc:
         raise APIError(409, 'topic_exists', 'Mã chủ đề đã tồn tại.') from exc
 
 
 @router.patch('/topics/{topic_id}')
 def update_topic(topic_id: UUID, body: TopicPatch, _admin: CurrentAdmin):
+    fields = body.model_dump(exclude_unset=True)
+    position = fields.pop('sort_order', None)
+    if 'sort_order' in body.model_fields_set and position is None:
+        raise APIError(422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
-        return _update(cur, 'curriculum_topics', topic_id, body.model_dump(exclude_unset=True),
-                       {'title','sort_order','is_active'})
+        if fields or position is None:
+            row = _update(cur, 'curriculum_topics', topic_id, fields, {'title','is_active'})
+        else:
+            row = _required(cur, 'SELECT * FROM public.curriculum_topics WHERE id=%s', (topic_id,))
+        if position is not None:
+            _place(cur, 'curriculum_topics', row['textbook_edition_id'], topic_id, position)
+            row = _required(cur, 'SELECT * FROM public.curriculum_topics WHERE id=%s', (topic_id,))
+        return row
+
+
+@router.post('/topics/{topic_id}/move')
+def move_topic(topic_id: UUID, body: OrderMove, _admin: CurrentAdmin):
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        return _move(cur, 'curriculum_topics', topic_id, body.direction)
 
 
 @router.delete('/topics/{topic_id}', status_code=204)
@@ -269,14 +348,28 @@ def create_lesson(body: LessonCreate, _admin: CurrentAdmin):
         image_bytes(body.cover_image_path.split('/')[-1])
     try:
         with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
-            _required(cur, 'SELECT id FROM public.curriculum_topics WHERE id=%s AND is_active',
-                      (body.curriculum_topic_id,))
+            topic = _required(cur, 'SELECT id, textbook_edition_id FROM public.curriculum_topics WHERE id=%s AND is_active',
+                              (body.curriculum_topic_id,))
+            # Trang học sinh, vở bài tập và tài liệu tìm bài theo lớp + bộ sách + mã bài,
+            # nên mã bài không được trùng trong cả bộ sách (không chỉ trong một chủ đề).
+            _edition_lock(cur, topic['textbook_edition_id'])
+            cur.execute("""SELECT l.code, l.title, t.title AS topic_title FROM public.lessons l
+                JOIN public.curriculum_topics t ON t.id=l.curriculum_topic_id
+                WHERE t.textbook_edition_id=%s AND lower(l.code)=lower(%s) LIMIT 1""",
+                (topic['textbook_edition_id'], body.code))
+            same = cur.fetchone()
+            if same:
+                raise APIError(409, 'lesson_exists',
+                               f'Mã bài "{same["code"]}" đã dùng cho bài "{same["title"]}" '
+                               f'(chủ đề "{same["topic_title"]}"). Hãy chọn mã khác.')
             cur.execute('INSERT INTO public.lessons '
                         '(curriculum_topic_id,code,title,sort_order,content_md,cover_image_path) '
-                        'VALUES (%s,%s,%s,%s,%s,%s) RETURNING *',
-                        (body.curriculum_topic_id,body.code,body.title,body.sort_order,
+                        'VALUES (%s,%s,%s,0,%s,%s) RETURNING id',
+                        (body.curriculum_topic_id,body.code,body.title,
                          body.content_md,body.cover_image_path))
-            return cur.fetchone()
+            lesson_id = cur.fetchone()['id']
+            _place(cur, 'lessons', body.curriculum_topic_id, lesson_id, body.sort_order)
+            return _required(cur, 'SELECT * FROM public.lessons WHERE id=%s', (lesson_id,))
     except UniqueViolation as exc:
         raise APIError(409, 'lesson_exists', 'Mã bài học đã tồn tại trong chủ đề.') from exc
 
@@ -285,9 +378,26 @@ def create_lesson(body: LessonCreate, _admin: CurrentAdmin):
 def update_lesson(lesson_id: UUID, body: LessonPatch, _admin: CurrentAdmin):
     if body.cover_image_path:
         image_bytes(body.cover_image_path.split('/')[-1])
+    fields = body.model_dump(exclude_unset=True)
+    position = fields.pop('sort_order', None)
+    if 'sort_order' in body.model_fields_set and position is None:
+        raise APIError(422, 'admin_update_invalid', 'Nội dung cập nhật không hợp lệ.')
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
-        return _update(cur, 'lessons', lesson_id, body.model_dump(exclude_unset=True),
-                       {'title','sort_order','content_md','cover_image_path','is_active'})
+        if fields or position is None:
+            row = _update(cur, 'lessons', lesson_id, fields,
+                          {'title','content_md','cover_image_path','is_active'})
+        else:
+            row = _required(cur, 'SELECT * FROM public.lessons WHERE id=%s', (lesson_id,))
+        if position is not None:
+            _place(cur, 'lessons', row['curriculum_topic_id'], lesson_id, position)
+            row = _required(cur, 'SELECT * FROM public.lessons WHERE id=%s', (lesson_id,))
+        return row
+
+
+@router.post('/lessons/{lesson_id}/move')
+def move_lesson(lesson_id: UUID, body: OrderMove, _admin: CurrentAdmin):
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        return _move(cur, 'lessons', lesson_id, body.direction)
 
 
 @router.delete('/lessons/{lesson_id}', status_code=204)
@@ -450,7 +560,7 @@ def delete_exercise(exercise_id: UUID, _admin: CurrentAdmin):
 def students(_admin: CurrentAdmin):
     with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         cur.execute("""SELECT s.id,s.login_code AS email,s.nickname AS name,
-            s.is_active,s.admin_note,p.grade_level,p.school,
+            s.is_active,p.grade_level,p.school,
             count(lp.lesson_id)::int AS lessons_started,
             count(lp.lesson_id) FILTER (WHERE lp.status='completed')::int AS lessons_completed
             FROM public.students s LEFT JOIN public.student_profiles p ON p.student_id=s.id
@@ -470,8 +580,8 @@ def update_student(student_id: UUID, body: StudentPatch, _admin: CurrentAdmin):
         if student['account_role'] != 'student':
             raise APIError(403, 'admin_account_protected', 'Không thể sửa tài khoản quản trị ở đây.')
         row = _update(cur, 'students', student_id, {**fields, 'updated_at': datetime.now(timezone.utc)},
-                      {'is_active','admin_note','updated_at'})
-        return {'id': row['id'], 'is_active': row['is_active'], 'admin_note': row['admin_note']}
+                      {'is_active','updated_at'})
+        return {'id': row['id'], 'is_active': row['is_active']}
 
 
 @router.post('/students/{student_id}/reset-password', status_code=204)
@@ -602,10 +712,31 @@ def _save_source_workbook_override(question_id: UUID, prompt: str, hidden: bool,
 def source_workbook_question_for_edit(question_id: UUID, _admin: CurrentAdmin):
     if str(question_id) not in workbook_catalog().questions:
         raise APIError(404, 'workbook_question_not_found', 'Không tìm thấy câu hỏi nguồn.')
-    row = workbook_catalog_with_manual().get(str(question_id))
+    catalog = workbook_catalog_with_manual()
+    row = catalog.get(str(question_id))
+    # Ảnh lời giải gốc để admin đối chiếu (trước đây admin chỉ thấy ô chữ trống).
+    try:
+        shown = catalog.answer_display(str(question_id))
+    except APIError:
+        shown = None
     return dict(id=question_id, prompt_text=row['question']['content'], rule=row['rule'],
                 solution_text=row['solution']['content'] if row['solution'] else None,
-                revision=row['revision'])
+                solution_images=shown['images'] if shown else [],
+                revision=row['revision'], ai_available=ai_available())
+
+
+@router.post('/workbook/source-questions/{question_id}/ai-solution')
+def draft_source_workbook_solution(question_id: UUID, _admin: CurrentAdmin):
+    """Tí Bot soạn nháp lời giải (chép từ ảnh lời giải gốc, hoặc tự giải). Chưa lưu: admin xem rồi bấm Lưu."""
+    if str(question_id) not in workbook_catalog().questions:
+        raise APIError(404, 'workbook_question_not_found', 'Không tìm thấy câu hỏi nguồn.')
+    catalog = workbook_catalog_with_manual()
+    try:
+        text = draft_solution(catalog, catalog.get(str(question_id)))
+    except AiUnavailable as exc:
+        raise APIError(503, 'ai_solution_unavailable',
+                       'Tí Bot chưa soạn được lời giải (AI chưa được cấu hình hoặc tạm hết lượt). Thử lại sau.') from exc
+    return {'solution_text': text}
 
 
 @router.patch('/workbook/source-questions/{question_id}')

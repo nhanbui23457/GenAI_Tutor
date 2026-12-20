@@ -1,7 +1,7 @@
 // E2E phía học sinh: Gia sư của em (/ai-tutor), Ôn luyện (/review), Tiến độ (/progress), Hồ sơ (/profile).
 // Dữ liệu học tập được tạo sẵn trong API giả lập (seed*), không qua backend thật.
 import { seedChat, seedPractice, seedWorkbook } from './_student-mock.mjs'
-import { assert, expectPath, loggedIn, origin, suite } from './_lib.mjs'
+import { assert, expectPath, loggedIn, loginUi, origin, suite } from './_lib.mjs'
 
 const go = (page, path) => page.goto(origin + path, { waitUntil: 'domcontentloaded' })
 async function student(context, page) {
@@ -33,6 +33,24 @@ process.exitCode = await suite('student-me', (check) => {
     await page.getByText('Tí Bot trả lời: Phần mềm là gì?').waitFor()
   })
 
+  check('E2E-SM-02b', 'Gia sư: mở cuộc cũ không tải lại trang; F5 khi máy chủ chậm vẫn vào ngay, không kẹt "Đang kiểm tra đăng nhập"', async ({ page, context }) => {
+    const { api, id } = await student(context, page)
+    seedChat(api, id, { title: 'Phần mềm là gì?', at: '2026-12-01T00:00:00.000Z' })
+    seedChat(api, id, { title: 'Internet là gì?', at: '2026-12-02T00:00:00.000Z' })
+    await go(page, '/ai-tutor')
+    const history = page.getByRole('complementary', { name: 'Các cuộc trò chuyện' })
+    await page.getByText('Tí Bot trả lời: Internet là gì?').waitFor()
+    await page.evaluate(() => { window.stayed = true })
+    await history.getByRole('button', { name: /Phần mềm là gì\?/ }).click()
+    await page.getByText('Tí Bot trả lời: Phần mềm là gì?').waitFor()
+    assert.equal(await page.evaluate(() => window.stayed), true, 'Không tải lại cả trang')
+    // Máy chủ đang "ngủ": /auth/me không trả lời. F5 vẫn hiện ngay cuộc trò chuyện đang mở.
+    await page.route('**/api/v1/auth/me', () => {})
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByText('Tí Bot trả lời: Phần mềm là gì?').waitFor()
+    assert.equal(await page.getByText('Đang kiểm tra đăng nhập…').count(), 0)
+  })
+
   check('E2E-SM-03', 'Gia sư: tải lịch sử lỗi → báo lỗi, Thử lại tải được', async ({ page, context }) => {
     const { api, id } = await student(context, page)
     seedChat(api, id, { title: 'Câu hỏi cũ' })
@@ -40,6 +58,10 @@ process.exitCode = await suite('student-me', (check) => {
     await go(page, '/ai-tutor')
     const history = page.getByRole('complementary', { name: 'Các cuộc trò chuyện' })
     const alert = history.getByRole('alert')
+    // Không tải được lịch sử: vẫn mở cuộc trò chuyện mới để em hỏi được. Chờ trang ổn định rồi mới Thử lại.
+    await page.waitForURL((url) => !!url.searchParams.get('session_id'))
+    await page.getByLabel('Câu hỏi gửi Tí Bot').and(page.locator(':enabled')).waitFor()
+    await page.waitForLoadState('networkidle')
     await alert.waitFor()
     api.student.fail.clear()
     await alert.getByRole('button', { name: 'Thử lại' }).click()
@@ -56,6 +78,104 @@ process.exitCode = await suite('student-me', (check) => {
     await page.getByText('Tí Bot trả lời: Mạng máy tính là gì?').waitFor()
     const setContext = api.calls.filter((c) => c.body?.action === 'set_context').at(-1)
     assert.equal(setContext.body.context.grade_level, 5)
+  })
+
+  check('E2E-SM-04b', 'Gia sư: mở trang → vào cuộc trò chuyện gần nhất; tab mới đăng nhập lại cũng vậy, không tạo cuộc mới', async ({ page, context }) => {
+    const { api, id, user } = await student(context, page)
+    seedChat(api, id, { title: 'Câu hỏi cũ hơn', at: new Date(Date.now() - 120000).toISOString() })
+    const recent = seedChat(api, id, { title: 'Câu hỏi gần nhất', at: new Date(Date.now() - 60000).toISOString() })
+    for (const tab of [page, await context.newPage()]) {
+      if (tab !== page) await loginUi(tab, user.email, user.password)
+      await go(tab, '/ai-tutor')
+      await tab.getByLabel('Cuộc trò chuyện với Tí Bot').getByText('Tí Bot trả lời: Câu hỏi gần nhất').waitFor()
+      await tab.waitForURL((url) => url.searchParams.get('session_id') === recent.id)
+      assert.equal(await tab.getByText('Tí Bot trả lời: Câu hỏi cũ hơn').count(), 0)
+      const current = tab.getByRole('complementary', { name: 'Các cuộc trò chuyện' }).locator('[aria-current="page"]')
+      await current.getByText('Câu hỏi gần nhất').waitFor()
+    }
+    assert.equal(api.calls.filter((c) => c.method === 'POST' && c.path === '/week6/sessions').length, 0, 'Không được tạo cuộc trò chuyện mới')
+  })
+
+  check('E2E-SM-04c', 'Gia sư: đang xem cuộc cũ, bấm menu "Gia sư của em" → về cuộc gần nhất, không lẫn tin nhắn cuộc cũ', async ({ page, context }) => {
+    const { api, id } = await student(context, page)
+    seedChat(api, id, { title: 'Câu hỏi cũ hơn', at: new Date(Date.now() - 120000).toISOString() })
+    const recent = seedChat(api, id, { title: 'Câu hỏi gần nhất', at: new Date(Date.now() - 60000).toISOString() })
+    await go(page, '/ai-tutor')
+    const chat = page.getByLabel('Cuộc trò chuyện với Tí Bot')
+    await page.getByRole('complementary', { name: 'Các cuộc trò chuyện' }).getByRole('button', { name: /Câu hỏi cũ hơn/ }).click()
+    await chat.getByText('Tí Bot trả lời: Câu hỏi cũ hơn').waitFor()
+    await page.getByRole('link', { name: 'Gia sư của em' }).first().click()
+    await chat.getByText('Tí Bot trả lời: Câu hỏi gần nhất').waitFor()
+    await page.waitForURL((url) => url.searchParams.get('session_id') === recent.id)
+    assert.equal(await chat.getByText('Tí Bot trả lời: Câu hỏi cũ hơn').count(), 0)
+  })
+
+  check('E2E-SM-04d', 'Gia sư: bấm "Cuộc trò chuyện mới" rồi rời đi không hỏi → mở lại vẫn vào cuộc đã hỏi, lịch sử không có mục rỗng', async ({ page, context }) => {
+    const { api, id } = await student(context, page)
+    const asked = seedChat(api, id, { title: 'Câu đã hỏi' })
+    await go(page, '/ai-tutor')
+    const chat = page.getByLabel('Cuộc trò chuyện với Tí Bot')
+    await chat.getByText('Tí Bot trả lời: Câu đã hỏi').waitFor()
+    await page.getByRole('button', { name: /Cuộc trò chuyện mới/ }).click()
+    await page.waitForURL((url) => !!url.searchParams.get('session_id') && url.searchParams.get('session_id') !== asked.id)
+    await page.getByLabel('Câu hỏi gửi Tí Bot').and(page.locator(':enabled')).waitFor()
+    assert.equal(await chat.getByText('Tí Bot trả lời: Câu đã hỏi').count(), 0, 'Cuộc mới phải là khung trống')
+    await go(page, '/progress')
+    await page.getByRole('link', { name: 'Gia sư của em' }).first().click()
+    await chat.getByText('Tí Bot trả lời: Câu đã hỏi').waitFor()
+    const items = page.getByRole('complementary', { name: 'Các cuộc trò chuyện' }).getByRole('listitem')
+    assert.equal(await items.count(), 1)
+    assert.equal(api.calls.filter((c) => c.method === 'POST' && c.path === '/week6/sessions').length, 1)
+  })
+
+  check('E2E-SM-04e', 'Gia sư: đổi tên cuộc trò chuyện → Lưu thì tên mới hiện và còn sau F5; Hủy/Esc không đổi; tên trống không lưu được', async ({ page, context }) => {
+    const { api, id } = await student(context, page)
+    const chatSession = seedChat(api, id, { title: 'Tên cũ' })
+    await go(page, '/ai-tutor')
+    const history = page.getByRole('complementary', { name: 'Các cuộc trò chuyện' })
+    const renames = () => api.calls.filter((c) => c.method === 'PATCH' && c.path === `/learning-sessions/${chatSession.id}/title`)
+    const field = history.getByLabel('Tên mới của cuộc trò chuyện')
+    // Hủy và Esc: không gửi gì, tên giữ nguyên.
+    await history.getByRole('button', { name: 'Đổi tên' }).click()
+    assert.equal(await field.inputValue(), 'Tên cũ')
+    await field.fill('Tên bỏ đi')
+    await history.getByRole('button', { name: 'Hủy' }).click()
+    await history.getByRole('button', { name: 'Đổi tên' }).click()
+    await field.fill('Tên bỏ đi')
+    await field.press('Escape')
+    await history.getByText('Tên cũ').waitFor()
+    assert.equal(renames().length, 0)
+    // Tên trống: nút Lưu khóa.
+    await history.getByRole('button', { name: 'Đổi tên' }).click()
+    await field.fill('   ')
+    assert.ok(await history.getByRole('button', { name: 'Lưu' }).isDisabled())
+    // Lưu tên mới.
+    await field.fill('  Ôn tập bàn phím  ')
+    await history.getByRole('button', { name: 'Lưu' }).click()
+    await history.getByRole('button', { name: /Ôn tập bàn phím/ }).waitFor()
+    assert.equal(await field.count(), 0)
+    assert.equal(renames().at(-1).body.title, 'Ôn tập bàn phím')
+    await page.reload()
+    await history.getByRole('button', { name: /Ôn tập bàn phím/ }).waitFor()
+    // Tin nhắn của cuộc trò chuyện không đổi.
+    await page.getByText('Tí Bot trả lời: Tên cũ').waitFor()
+  })
+
+  check('E2E-SM-04f', 'Gia sư: đổi tên bị lỗi máy chủ → báo lỗi, giữ ô nhập; thử lại thì lưu được', async ({ page, context }) => {
+    const { api, id } = await student(context, page)
+    const chatSession = seedChat(api, id, { title: 'Tên cũ' })
+    await go(page, '/ai-tutor')
+    const history = page.getByRole('complementary', { name: 'Các cuộc trò chuyện' })
+    api.student.fail.set(`PATCH /learning-sessions/${chatSession.id}/title`, 500)
+    await history.getByRole('button', { name: 'Đổi tên' }).click()
+    await history.getByLabel('Tên mới của cuộc trò chuyện').fill('Tên mới')
+    await history.getByRole('button', { name: 'Lưu' }).click()
+    await history.getByRole('alert').waitFor()
+    assert.equal(await history.getByLabel('Tên mới của cuộc trò chuyện').inputValue(), 'Tên mới')
+    api.student.fail.clear()
+    await history.getByRole('button', { name: 'Lưu' }).click()
+    await history.getByRole('button', { name: /Tên mới/ }).waitFor()
+    assert.equal(await history.getByRole('alert').count(), 0)
   })
 
   /* ---------- Ôn luyện ---------- */
@@ -194,6 +314,29 @@ process.exitCode = await suite('student-me', (check) => {
     api.student.fail.clear()
     await alert.getByRole('button', { name: 'Thử lại' }).click()
     await page.getByRole('region', { name: 'Thống kê tổng quan' }).waitFor()
+  })
+
+  check('E2E-SM-16b', 'Tiến độ: mở Gia sư mà chưa hỏi câu nào không tính là phiên học; hỏi 1 câu thì tính', async ({ page, context }) => {
+    const { api } = await student(context, page)
+    // Mở Gia sư 2 lần (một lần bấm "Cuộc trò chuyện mới") nhưng không hỏi gì → 2 phiên rỗng.
+    await go(page, '/ai-tutor')
+    await page.getByLabel('Câu hỏi gửi Tí Bot').and(page.locator(':enabled')).waitFor()
+    await page.getByRole('button', { name: /Cuộc trò chuyện mới/ }).click()
+    await page.waitForURL((url) => !!url.searchParams.get('session_id'))
+    await page.getByLabel('Câu hỏi gửi Tí Bot').and(page.locator(':enabled')).waitFor()
+    assert.equal(api.calls.filter((c) => c.method === 'POST' && c.path === '/week6/sessions').length, 2)
+    await go(page, '/progress')
+    await page.getByRole('region', { name: 'Thống kê tổng quan' }).waitFor()
+    assert.match(await stat(page, 'Phiên học'), /^Phiên học: 0 phiên\./)
+    assert.ok(api.requests.some((r) => r === 'GET /learning-sessions'))
+    // Hỏi 1 câu → có 1 phiên học.
+    await go(page, '/ai-tutor')
+    await page.getByLabel('Câu hỏi gửi Tí Bot').fill('Chuột dùng để làm gì?')
+    await page.getByRole('button', { name: 'Gửi', exact: true }).click()
+    await page.getByText('Tí Bot trả lời: Chuột dùng để làm gì?').waitFor()
+    await go(page, '/progress')
+    await page.getByRole('region', { name: 'Thống kê tổng quan' }).waitFor()
+    assert.match(await stat(page, 'Phiên học'), /^Phiên học: 1 phiên\./)
   })
 
   /* ---------- Hồ sơ ---------- */

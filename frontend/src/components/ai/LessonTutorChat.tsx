@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import type { TutorMessage } from '../../lib/api'
+import type { TutorMessage, TutorSourceRef } from '../../lib/api'
 import { useSpeechInput } from '../../lib/useSpeechInput'
 import MarkdownMessage from './MarkdownMessage'
 
@@ -29,9 +29,46 @@ const ACTION_TEXT: Record<string, string> = {
   next: '➡️ Sang câu tiếp theo',
 }
 
+// Thao tác backend trả lời bằng câu cố định, không gọi Tí Bot (LOCAL_ACTIONS trong
+// backend/app/tutor_mock/orchestration.py): không có gì để em đọc trong khung chat.
+const BACKEND_ACTIONS = new Set(['set_context', 'ready_for_practice', 'practice_start', 'next', 'go_to', 'finish_practice', 'retry_answer'])
+
+function isBackendAction(content: string) {
+  const match = /^Thao tác:\s*(\w+)$/.exec(content.trim())
+  return !!match && BACKEND_ACTIONS.has(match[1])
+}
+
 function studentText(content: string) {
   const match = /^Thao tác:\s*(\w+)$/.exec(content.trim())
   return match ? ACTION_TEXT[match[1]] ?? content : content
+}
+
+/** "SGK Tin học 3 Cánh Diều, trang 12, 14–15": gộp các đoạn cùng sách, bỏ trang trùng. */
+function sourceText(refs: TutorSourceRef[] = []) {
+  const books = new Map<string, Set<number>>()
+  for (const ref of refs) {
+    if (!ref.book_title) continue
+    const pages = books.get(ref.book_title) ?? new Set<number>()
+    books.set(ref.book_title, pages)
+    if (!ref.book_page_start) continue
+    for (let page = ref.book_page_start; page <= (ref.book_page_end ?? ref.book_page_start); page += 1) pages.add(page)
+  }
+  return [...books].map(([title, pages]) => {
+    const ranges: [number, number][] = []
+    for (const page of [...pages].sort((a, b) => a - b)) {
+      const last = ranges.at(-1)
+      if (last && page === last[1] + 1) last[1] = page
+      else ranges.push([page, page])
+    }
+    const text = ranges.map(([from, to]) => (from === to ? `${from}` : `${from}–${to}`)).join(', ')
+    return text ? `${title}, trang ${text}` : title
+  }).join('; ')
+}
+
+function MessageSources({ refs }: { refs?: TutorSourceRef[] }) {
+  const text = sourceText(refs)
+  if (!text) return null
+  return <p className="mt-2 border-t border-[#E7EEF8] pt-2 text-xs font-bold leading-5 text-[#5B7193]"><span aria-hidden="true">📖 </span>Nguồn: {text}</p>
 }
 
 function BotAvatar() {
@@ -80,11 +117,12 @@ export default function LessonTutorChat({
       setAsked(null)
     }
   }
-  // Ẩn thao tác đặt ngữ cảnh (lời "Thao tác: set_context" và câu trả lời đi kèm).
-  const hiddenEvents = new Set(messages.filter((m) => m.role === 'user' && /^Thao tác:\s*set_context$/.test(m.content.trim())).map((m) => m.event_id))
+  // Ẩn các thao tác backend tự xử lý (lời "Thao tác: <mã>" và câu trả lời cố định
+  // "Backend đã xử lý thao tác." đi kèm), ví dụ đặt ngữ cảnh hay nút "Em sẵn sàng làm bài".
+  const hiddenEvents = new Set(messages.filter((m) => m.role === 'user' && isBackendAction(m.content)).map((m) => m.event_id))
   const visible = messages.filter((m) => !hiddenEvents.has(m.event_id))
   const lastId = visible.at(-1)?.id
-  const lastBot = [...messages].reverse().find((message) => message.role === 'assistant')?.content ?? greeting
+  const lastBot = [...visible].reverse().find((message) => message.role === 'assistant')?.content ?? greeting
 
   useEffect(() => {
     const box = scrollRef.current
@@ -135,6 +173,7 @@ export default function LessonTutorChat({
             <BotAvatar />
             <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-[#193456] shadow-sm">
               <MarkdownMessage content={message.content} />
+              <MessageSources refs={message.tutor?.source_refs} />
             </div>
           </div>
         ) : (

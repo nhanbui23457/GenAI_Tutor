@@ -135,5 +135,7 @@ def test_history_projection_preserves_citations_and_strips_private_metadata():
         source_refs=[dict(chunk_id='source-1', title='Public source', series_code='CD', page_start=7, page_end=8)],
         metadata={'grading_rubric': 'PRIVATE_RUBRIC'}, answer_key='PRIVATE_KEY'))
     public = MessageView.model_validate(row).model_dump(mode='json')
-    assert public['tutor'] == dict(generator='freellmapi', source_refs=row['tutor']['source_refs'])
+    # Tin nhắn lưu trước khi có tên sách/số trang in: vẫn đọc được, các trường đó để trống.
+    expected = [{**row['tutor']['source_refs'][0], 'book_title': None, 'book_page_start': None, 'book_page_end': None}]
+    assert public['tutor'] == dict(generator='freellmapi', source_refs=expected)
     assert 'PRIVATE_' not in json.dumps(public)
