@@ -1,4 +1,4 @@
-# Tệp SGK dùng cho Tuần 8
+# Tệp SGK cho backend
 
 Năm PDF nguồn được kiểm tra bằng SHA-256 ghi trong `backend/app/services/data/textbook_catalog.json`. PDF không nằm trong Git. API xem trang SGK chỉ hoạt động khi máy chạy backend có đủ năm tệp đúng bản.
 

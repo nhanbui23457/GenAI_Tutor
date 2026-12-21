@@ -1,7 +1,7 @@
 # Test case frontend: GenAI Tutor
 
-Phạm vi: chỉ frontend (`frontend/src`). Test backend nằm ở `backend/tests/` và không thuộc tài liệu này.
-Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md#kiểm-thử) của README gốc. Cập nhật: 11/12/2026.
+Phạm vi: chỉ frontend (`frontend/src`). Test backend: [test-cases-backend.md](test-cases-backend.md).
+Code test: `tests/frontend/`. Cách chạy, trong thư mục `frontend/`: `npm test` (Unit/Component) và `npm run test:e2e` (E2E, cần chạy `npm ci` trong `tests/backend` trước để có Playwright). Lần chạy gần nhất: 21/12/2026.
 
 **Quy ước trạng thái:** ✅ Pass · ❌ Fail (bug frontend) · ⛔ Blocked by backend
 **Loại:** Unit / Component (Vitest, jsdom, API mock) · E2E (Playwright, API giả lập trong trình duyệt)
@@ -10,12 +10,11 @@ Code test: `tests/frontend/`, cách chạy ở mục [Kiểm thử](../README.md
 
 | Nhóm | Số case | ✅ | ❌ | ⛔ |
 |---|---|---|---|---|
-| Unit/Component (mới) | 76 | 76 | 0 | 0 |
-| Unit/Component (có sẵn) | 60 | 60 | 0 | 0 |
-| E2E | 150 | 150 | 0 | 0 |
-| **Tổng** | **286** | **286** | **0** | **0** |
+| Unit/Component | 139 | 139 | 0 | 0 |
+| E2E | 153 | 153 | 0 | 0 |
+| **Tổng** | **292** | **292** | **0** | **0** |
 
-Luồng luyện tập với Tí Bot trên **backend thật** vẫn **⛔ blocked by backend**: API `/week6/sessions` chế độ practice trả 503 `practice_content_not_approved` vì DB thiếu câu hỏi đã duyệt. Phía frontend đã được kiểm tra trọn luồng (bắt đầu → sai/đúng, gợi ý → kết quả) với API giả lập mô phỏng `backend/app/tutor_mock/reducer.py`: E2E-ST-10 đến ST-13. E2E-LN-06 và LN-07 kiểm tra frontend báo đúng khi backend trả 503.
+Luyện tập với Tí Bot chỉ mở khi bài có đủ 8 câu đã duyệt; bài chưa đủ thì backend trả 503 `practice_content_not_approved`. Ở đây luồng này được kiểm tra với API giả lập (E2E-ST-10 đến ST-13); luồng với backend thật là ca E2E-BE-11 trong [test-cases-backend.md](test-cases-backend.md).
 
 ## Lưu ý về hành vi thực tế
 

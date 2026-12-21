@@ -1,4 +1,4 @@
-# Nội dung cần người phụ trách duyệt để chốt Tuần 8
+# Nội dung cần người phụ trách duyệt
 
 Số liệu từ `python backend/scripts/content_review_inventory.py` (đọc file nguồn trong repo, không ghi database):
 
@@ -15,7 +15,7 @@ Các số trên là những loại duyệt khác nhau. Đoạn lý thuyết tron
 
 Việc duyệt cần làm theo thứ tự:
 
-1. Xác định những bài sẽ mở học và luyện tập trong lần phát hành này. Mỗi bài mở luyện tập Tuần 6 cần 8 câu riêng (3 nhận biết, 3 thông hiểu, 2 vận dụng), có đáp án, giải thích, 3 gợi ý và một kiến thức chính cho mỗi câu. Quản trị viên nhập bản nháp và duyệt từng câu sau khi kiểm tra.
+1. Xác định những bài sẽ mở học và luyện tập trong lần phát hành này. Mỗi bài mở luyện tập với Tí Bot cần 8 câu riêng (3 nhận biết, 3 thông hiểu, 2 vận dụng), có đáp án, giải thích, 3 gợi ý và một kiến thức chính cho mỗi câu. Quản trị viên nhập bản nháp và duyệt từng câu sau khi kiểm tra.
 2. Với gia sư học theo bài, kiểm tra từng đoạn lý thuyết/tóm tắt, đúng lớp, bộ sách, mã bài và mã băm; sau đó mới duyệt dòng `lesson_rag_bindings`. Sáu dòng trong file duyệt cũ chỉ cho test, không tự đưa vào production.
 3. Nếu muốn mục “Kiến thức cần ôn” phản ánh VBT/SGK, giáo viên duyệt ánh xạ câu ↔ kiến thức trong trang quản lý câu hỏi. Chỉ 251 câu tự chấm là ứng viên; câu tự luận lưu bài làm nhưng không tự tính đúng/sai.
 

@@ -1,7 +1,7 @@
 # Test case backend: GenAI Tutor
 
 Phạm vi: backend FastAPI (`backend/app`) và luồng đầy đủ frontend ↔ backend ↔ DB.
-Code test: `tests/backend/`, cách chạy ở mục [Kiểm thử](../README.md#kiểm-thử) của README gốc. Test frontend: [TEST_CASES_FRONTEND.md](TEST_CASES_FRONTEND.md). Cập nhật: 12/12/2026.
+Code test: `tests/backend/`. Bộ API và E2E: chạy `python -m pytest` trong `tests/backend`; các bộ theo module: lệnh ở mục 9. Test frontend: [test-cases-frontend.md](test-cases-frontend.md). Cập nhật: 12/12/2026.
 
 **Quy ước trạng thái:** ✅ Pass · ❌ Fail (bug backend) · ⛔ Blocked (thiếu dữ liệu/cấu hình phía backend)
 **Loại:** API (pytest + TestClient, DB PostgreSQL thật trong RAM) · E2E (trình duyệt → Vite → uvicorn → PostgreSQL, **không giả lập API**)
@@ -28,7 +28,7 @@ Luyện tập với Tí Bot đã được test trọn luồng khi DB có câu đ
 
 ## Môi trường test
 
-- DB: PGlite (PostgreSQL 17 trong RAM) nạp **đủ 14 migration** `backend/db/migrations` + seed `001_vertical_slice.sql`, có pgvector. Mỗi lần chạy là DB mới.
+- DB: PGlite (PostgreSQL 17 trong RAM) nạp **đủ các migration** trong `backend/db/migrations` + seed `001_vertical_slice.sql`, có pgvector. Mỗi lần chạy là DB mới.
 - Backend: `APP_ENV=test`, `WEEK6_API_ENABLED=true`, `TUTOR_PROVIDER=fake` (không gọi LLM), `DEMO_REPLIES=true`. Không đọc `backend/.env`, không kết nối Supabase.
 - Dữ liệu sách: danh mục SGK/VBT đã duyệt có sẵn trong repo (`backend/rag`, `backend/app/services/data`). File PDF/ảnh gốc **không** có trong repo, nên route ảnh câu hỏi trả 503 (xem lưu ý).
 
@@ -237,7 +237,7 @@ Truy xuất thật cần model embedding cục bộ (`EMBEDDING_PROVIDER=onnx_e5
 
 ## 9. Test theo module (`tests/backend/modules`)
 
-Test của từng module bên trong backend (từ tuần 5 đến 8), **đã cập nhật theo backend hiện tại**. CI và `backend/scripts/*` dùng bộ này. Cách chạy: [README gốc](../README.md#kiểm-thử).
+Test của từng module bên trong backend (từ tuần 5 đến 8), **đã cập nhật theo backend hiện tại**. CI và `backend/scripts/*` dùng bộ này.
 
 | Bộ | Lệnh (từ gốc repo) | Kết quả | Ghi chú |
 |---|---|---|---|
@@ -250,7 +250,7 @@ Test của từng module bên trong backend (từ tuần 5 đến 8), **đã c�
 - `tutor/test_workbook.py` (route): route ảnh giờ gộp câu do admin tạo từ DB, nên test dùng bản danh mục không cần DB.
 - Phần cần DB của `tutor/test_curriculum_api.py` và `tutor/test_study_corpus.py` chuyển sang BE-LS-09, BE-LS-10. Phần đáp án điền ô của `tutor_postgres/test_workbook_fill.py` chuyển sang BE-WB-16.
 
-**Đã xóa vì lỗi thời** (lý do chi tiết trong README của `modules`):
+**Đã xóa vì lỗi thời**:
 - Bộ Week 4 (`test_week4*.py`, `test_browser.py`, `conftest.py`, `start_test_db.mjs`, `browser_smoke.mjs`) và `frontend/tests/*.mjs`: fixture chỉ có migration 001/003/004 nên backend hiện tại trả 503. Đã thay bằng BE-AU, BE-SS và E2E-BE.
 - 4 file retrieval về bước đề xuất và duyệt ánh xạ RAG Tuần 5 và 1 ca trong `test_retrieval_runner.py`: lỗi "Pinned inputs changed" vì dữ liệu ghim đã đổi.
 - `tutor_postgres/test_workbook_fill.py`, `test_workbook_reviewed_batch.py`: nộp từng câu (backend đã bỏ cách này).
