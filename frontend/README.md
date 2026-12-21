@@ -36,7 +36,7 @@ Khách ──► /about (Giới thiệu) ──► /register ──► /login
              │              └► …/practice (giới thiệu) ─► …/practice/play ─► …/practice/result
              │        /progress · /review · /ai-tutor · /profile   (luôn có trên menu)
              │
-             └──► Admin ──► /admin (Tổng quan) ─► /admin/grades · /admin/lessons · /admin/questions · /admin/students
+             └──► Admin ──► /admin (Tổng quan) ─► /admin/lessons · /admin/questions · /admin/students
 ```
 
 ### 2.1. Khách (chưa đăng nhập)
@@ -79,21 +79,20 @@ Khách ──► /about (Giới thiệu) ──► /register ──► /login
 
 ### 2.3. Quản trị viên (admin)
 
-Khu quản trị có khung riêng: menu sáng bên trái (Tổng quan, Lớp học, Chủ đề, Câu hỏi, Học sinh), cuối menu có tên tài khoản, **Trang học sinh** (xem giao diện học sinh) và **Đăng xuất**. Màn hình nhỏ thì menu nằm ngang phía trên.
+Khu quản trị có khung riêng: menu sáng bên trái (Tổng quan, Chủ đề, Câu hỏi, Học sinh), cuối menu có tên tài khoản, **Trang học sinh** (xem giao diện học sinh) và **Đăng xuất**. Màn hình nhỏ thì menu nằm ngang phía trên.
 
 1. **Tổng quan** (`/admin`): lời chào, 3 ô tổng (số lớp, chủ đề, bài học) và bảng số chủ đề / bài học theo từng lớp — số liệu thật từ backend.
-2. **Lớp học** (`/admin/grades`): thẻ từng lớp kèm số chủ đề, bài học thật. **+ Thêm lớp mới** (lớp 1–12, mô tả, biểu tượng, trạng thái), **Sửa lớp**, **Xóa**, bấm nhãn để chuyển *Đang mở / Tạm ẩn*.
-3. **Chủ đề** (`/admin/lessons`): đi theo 3 bước, vị trí đang xem nằm trên URL.
+2. **Chủ đề** (`/admin/lessons`): đi theo 3 bước, vị trí đang xem nằm trên URL.
    1. Chọn lớp → **Xem chủ đề →**.
-   2. Danh sách chủ đề: lọc theo bộ sách, tìm kiếm, **+ Thêm chủ đề**, **Sửa** / **Xóa** chủ đề, **Xem bài học →**.
-   3. Bài học của chủ đề: **+ Thêm bài học**; mỗi bài có **Xem** (nội dung bài đã soạn + mục tiêu kiến thức từ hệ thống), **Sửa**, **Xóa**.
+   2. Danh sách chủ đề: lọc theo bộ sách, tìm kiếm, **+ Thêm chủ đề**, **Sửa**, **Ẩn** / **Khôi phục**, đổi thứ tự bằng **↑ ↓**, **Xem bài học →**.
+   3. Bài học của chủ đề: **+ Thêm bài học**; mỗi bài có **Xem** (nội dung bài đã soạn + mục tiêu kiến thức từ hệ thống), **Sửa**, **Ẩn** / **Khôi phục**, đổi thứ tự.
    - Form bài học có ô soạn nội dung với thanh công cụ (chữ đậm, tiêu đề, danh sách, khung 💡 mẹo / ⚠️ chú ý, bảng, liên kết, chèn ảnh bằng link, **✨ Dùng mẫu**) và khung **Xem trước** đúng như học sinh thấy.
-4. **Câu hỏi** (`/admin/questions`): Lớp → Chủ đề → Bài học → danh sách câu hỏi của bài.
+3. **Câu hỏi** (`/admin/questions`): Lớp → Chủ đề → Bài học → danh sách câu hỏi của bài.
    - Lọc theo dạng, tìm kiếm, **+ Thêm câu hỏi**; mỗi câu có **Xem** (hiện như học sinh thấy, đáp án tô xanh), **Sửa**, **Xóa**.
    - Form câu hỏi: chọn 1 trong 8 dạng, mức độ, trạng thái duyệt (Nháp / Chờ duyệt / Đã duyệt), đề bài (có chèn ảnh), phần đáp án đổi theo dạng, giải thích và gợi ý 3 cấp.
-5. **Học sinh** (`/admin/students`): 4 ô thống kê, khung **Cần quan tâm**, thẻ từng học sinh (tiến độ, điểm, sao, lần học gần nhất); lọc theo lớp / tình trạng, tìm tên hoặc email, sắp xếp. **Xem chi tiết** để đặt lại mật khẩu, khóa / mở khóa tài khoản.
+4. **Học sinh** (`/admin/students`): danh sách học sinh và kết quả học; lọc theo lớp / tình trạng, tìm kiếm, sắp xếp. **Xem chi tiết** để đặt lại mật khẩu, khóa / mở khóa tài khoản.
 
-> **Lưu ý:** ở khu quản trị, danh sách lớp / chủ đề / bài học và nội dung bài là dữ liệu thật. Mọi thao tác thêm, sửa, xóa và trang Học sinh (dữ liệu mẫu) **chưa lưu vào CSDL** vì backend chưa có API ghi — tải lại trang là mất.
+> **Lưu ý:** mọi thao tác thêm, sửa, ẩn, xóa ở khu quản trị đều lưu vào CSDL và ảnh hưởng ngay tới học sinh.
 
 ### 2.4. Quy ước chung
 
@@ -120,7 +119,6 @@ Khu quản trị có khung riêng: menu sáng bên trái (Tổng quan, Lớp h�
 | | Hồ sơ cá nhân | `/profile` | Đã đăng nhập |
 | | Gia sư AI (hỏi đáp tự do) | `/ai-tutor` | Đã đăng nhập |
 | Quản trị | Tổng quan | `/admin` | Admin |
-| | Quản lý lớp | `/admin/grades` | Admin |
 | | Quản lý chủ đề: Lớp → Chủ đề → Bài học | `/admin/lessons?grade=…&topic=…` | Admin |
 | | Quản lý câu hỏi: Lớp → Chủ đề → Bài học → Câu hỏi | `/admin/questions?grade=…&topic=…&lesson=…` | Admin |
 | | Quản lý học sinh | `/admin/students` | Admin |
@@ -137,6 +135,7 @@ Mọi đường dẫn khác hiển thị trang **404**, kèm nút về trang h�
 | `/lessons/computer-parts/exercises/practice/result?session=S&lesson_id=X` | `/learn/X/practice/result?session=S` |
 | `/lessons/computer-parts` (không có `lesson_id`) | `/lessons/3` |
 | `/students` | `/admin/students` |
+| `/admin/grades` | `/admin` |
 
 ## 5. Ghi chú cho người phát triển
 
@@ -147,4 +146,4 @@ Mọi đường dẫn khác hiển thị trang **404**, kèm nút về trang h�
 - Trang Tiến độ và Ôn luyện tổng hợp từ lịch sử phiên học và trạng thái luyện tập (`src/lib/progress.ts`, `src/lib/review.ts`); chỉ xét 8 phiên luyện tập gần nhất.
 - Tên và lớp đồng bộ với máy chủ qua `GET/PATCH /api/v1/profile` (`src/lib/profileSync.ts`): đọc khi đăng nhập (chờ tối đa 3 giây), lưu khi đổi. API lỗi thì dùng bản trên trình duyệt (`lib/grades.ts`, `lib/displayName.ts`).
 - Vở bài tập dùng `/api/v1/workbook/*`; trang lấy lớp / bộ sách / mã bài từ bài học (`GET /lessons/{id}`).
-- Phần quản trị: Tổng quan, danh sách lớp/chủ đề/bài học và nội dung bài là dữ liệu thật. Thêm/sửa/xóa lớp, chủ đề, bài học, câu hỏi và toàn bộ trang Quản lý học sinh **chưa lưu vào CSDL** (backend chưa có API ghi), tải lại trang là mất.
+- Phần quản trị đọc và ghi qua `/api/v1/admin/*` (khai báo trong `src/lib/api.ts`).

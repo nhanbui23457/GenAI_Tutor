@@ -1,6 +1,8 @@
 # ERD hiện tại — GenAI Tutor
 
-Đối chiếu với [001_initial_schema.sql](../backend/db/migrations/001_initial_schema.sql): **20 bảng, 35 khóa ngoại**. Ngày 2026-10-04 đã đối chiếu thêm kết quả SQL Supabase do TV2 cung cấp: đủ 20 bảng, 35 FK, 20 PK, 12 UNIQUE và 65 CHECK; pgvector 0.8.2, cột embedding có kiểu vector. File này mô tả kiến trúc hiện có, không thay đổi schema.
+Hiện trạng theo các migration 001–018: **29 bảng, 46 khóa ngoại**. Trong đó [001_initial_schema.sql](../backend/db/migrations/001_initial_schema.sql) tạo 20 bảng, 35 khóa ngoại; migration 005, 006, 007, 009, 013, 015 và 016 thêm 9 bảng, 11 khóa ngoại. Mô tả từng bảng: [database.md](database.md).
+
+Phần đối chiếu sau chỉ áp dụng cho schema 001. Ngày 2026-10-04 đã đối chiếu thêm kết quả SQL Supabase do TV2 cung cấp: đủ 20 bảng, 35 FK, 20 PK, 12 UNIQUE và 65 CHECK; pgvector 0.8.2, cột embedding có kiểu vector. File này mô tả kiến trúc hiện có, không thay đổi schema.
 
 ## Sơ đồ khóa chính và khóa ngoại
 
@@ -99,6 +101,42 @@ erDiagram
         uuid student_id PK, FK
         uuid lesson_id PK, FK
     }
+    session_tutor_state {
+        uuid session_id PK, FK
+    }
+    tutor_events {
+        uuid session_id PK, FK
+        uuid client_event_id PK
+        uuid user_message_id FK
+        uuid assistant_message_id FK
+        uuid attempt_id FK
+    }
+    workbook_progress {
+        uuid student_id PK, FK
+        uuid question_id PK
+    }
+    workbook_events {
+        uuid student_id PK, FK
+        uuid event_id PK
+        uuid question_id FK
+    }
+    student_profiles {
+        uuid student_id PK, FK
+    }
+    lesson_rag_bindings {
+        uuid lesson_id PK, FK
+        uuid chunk_id PK "khong co FK"
+    }
+    workbook_knowledge_map {
+        uuid question_id PK
+        uuid knowledge_unit_id FK
+    }
+    lesson_images {
+        text name PK
+    }
+    source_images {
+        text key PK
+    }
     book_series ||..o{ textbook_editions : book_series_id
     textbook_editions ||..o{ curriculum_topics : textbook_edition_id
     curriculum_topics |o..o{ curriculum_topics : parent_id
@@ -134,6 +172,17 @@ erDiagram
     knowledge_units ||--o{ student_knowledge_progress : knowledge_unit_id
     students ||--o{ student_lesson_progress : student_id
     lessons ||--o{ student_lesson_progress : lesson_id
+    learning_sessions ||--o| session_tutor_state : session_id
+    session_tutor_state ||--o{ tutor_events : session_id
+    chat_messages ||..o| tutor_events : user_message_id
+    chat_messages |o..o| tutor_events : assistant_message_id
+    attempts |o..o| tutor_events : attempt_id
+    students ||--o{ workbook_progress : student_id
+    students ||--o{ workbook_events : student_id
+    workbook_progress ||--o{ workbook_events : "student_id, question_id"
+    students ||--o| student_profiles : student_id
+    lessons ||--o{ lesson_rag_bindings : lesson_id
+    knowledge_units ||..o{ workbook_knowledge_map : knowledge_unit_id
 ```
 
 ## Hành vi xóa theo SQL
@@ -175,6 +224,19 @@ erDiagram
 | student_knowledge_progress | knowledge_unit_id | knowledge_units | Không | RESTRICT |
 | student_lesson_progress | student_id | students | Không | CASCADE |
 | student_lesson_progress | lesson_id | lessons | Không | RESTRICT |
+| session_tutor_state | session_id | learning_sessions | Không | CASCADE |
+| tutor_events | session_id | session_tutor_state | Không | CASCADE |
+| tutor_events | user_message_id | chat_messages | Không | NO ACTION (kiểm tra cuối giao dịch) |
+| tutor_events | assistant_message_id | chat_messages | Có | NO ACTION (kiểm tra cuối giao dịch) |
+| tutor_events | attempt_id | attempts | Có | NO ACTION (kiểm tra cuối giao dịch) |
+| workbook_progress | student_id | students | Không | CASCADE |
+| workbook_events | student_id | students | Không | CASCADE |
+| workbook_events | (student_id, question_id) | workbook_progress | Không | CASCADE |
+| student_profiles | student_id | students | Không | CASCADE |
+| lesson_rag_bindings | lesson_id | lessons | Không | CASCADE |
+| workbook_knowledge_map | knowledge_unit_id | knowledge_units | Không | RESTRICT |
+
+`lesson_rag_bindings.chunk_id` và `question_id` của các bảng `workbook_*` không có khóa ngoại tới bảng nội dung. `lesson_images` và `source_images` đứng độc lập, không có khóa ngoại.
 
 ## Các ràng buộc đáng chú ý
 
@@ -200,6 +262,6 @@ Schema hiện để vector không cố định số chiều. Model/dimension/ind
 
 - `001_initial_schema.sql` định nghĩa schema; `001_vertical_slice.sql` tạo curriculum và fixture cho ba bài Cánh Diều lớp 3.
 - `002_fix_f1_topic_mapping.sql` sửa dữ liệu mapping F1, không thêm bảng. Seed hiện đã có mapping đúng.
-- `init_db.py` hiện chỉ chạy 001 và seed, chưa có migration ledger. Migration 002 tham chiếu dữ liệu đã được seed; không coi việc chạy mọi file theo tên trước seed là quy trình hợp lệ mặc định.
+- `scripts/migrate.py` chạy các migration theo thứ tự và ghi lịch sử vào `schema_migrations` (bảng kỹ thuật, không tính trong 29 bảng). `init_db.py` chỉ chạy 001 và seed, không đủ để tạo database mới.
 - Artifact NotebookLM thử ở `backend/rag/pilot/` hiện giữ local, chưa thuộc commit chốt Tuần 2. Đây là JSON/Markdown để duyệt. Source ID được xác định theo checksum, không trộn với fixture NotebookLM thiếu checksum trong seed. Việc đối soát ID với nguồn đã có trong DB dành cho loader sau này.
 - Lần thực hiện này không thay đổi bảng/ràng buộc, không chạy SQL, không ghi Supabase.

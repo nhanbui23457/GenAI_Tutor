@@ -158,7 +158,7 @@ Cập nhật tiến độ học
 ---
 
 
-# 9. Giải thích đơn giản 29 bảng
+## 9. Giải thích đơn giản 29 bảng
 
 ## Nhóm 1 – Chương trình học
 
@@ -354,7 +354,7 @@ Hiểu đơn giản: **Học sinh đã học bài này đến đâu?**
 
 ---
 
-# Tóm tắt 20 bảng cốt lõi trong một dòng
+## Tóm tắt 20 bảng cốt lõi trong một dòng
 
 | Bảng | Hiểu đơn giản |
 |---|---|

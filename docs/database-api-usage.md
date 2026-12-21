@@ -33,6 +33,8 @@ Tài liệu này đối chiếu schema trong `backend/db/migrations`, câu SQL v
 | `workbook_events` | Hai tuyến POST trên lưu sự kiện và hỗ trợ gửi lại an toàn | `WorkbookPractice` |
 | `workbook_knowledge_map` | Admin đọc/gắn/gỡ map qua `/admin/workbook/questions` và `/admin/workbook/questions/{id}/knowledge`; `/me/weak-points` dùng mapping đã duyệt | `QuestionManager`, `Review` |
 | `lesson_rag_bindings` | Tutor `DatabaseLessonResolver` đọc binding bài–chunk khi `WEEK6_API_ENABLED=true` | Không được frontend gọi trực tiếp; là phụ thuộc backend của tutor ở `LessonKnowledge`, `FreeChat` và các trang tutor khác khi flag bật |
+| `lesson_images` | `POST /admin/uploads` lưu ảnh; `GET /curriculum/images/{filename}` trả ảnh | `LessonManager`, `QuestionManager` tải ảnh lên; các trang bài học và câu hỏi hiển thị ảnh |
+| `source_images` | Ảnh trang SGK và hình câu VBT: `GET /curriculum/.../pages/{number}`, `GET /workbook/questions/{id}/images/{index}`; nạp bằng `scripts/upload_source_images.py` | `WorkbookPractice` hiển thị hình câu hỏi |
 
 ## API có khai báo nhưng chưa thấy trang frontend gọi
 
@@ -125,5 +127,7 @@ Danh sách dưới đây mô tả ý nghĩa dữ liệu theo schema migrations h
 | `student_profiles` | `student_id` — PK/FK học sinh; `grade_level` — lớp đã chọn (3–5 hoặc trống); `school` — tên trường; `updated_at` — lần cập nhật. |
 | `lesson_rag_bindings` | `lesson_id` — FK bài; `chunk_id` — ID chunk trong corpus đã duyệt; `content_sha256` — hash nội dung chunk; `knowledge_unit_key` — mã kiến thức trong corpus; `role` — primary/supporting; `usage` — core/auxiliary; `review_status` — trạng thái duyệt; `created_at`, `updated_at` — thời gian tạo/cập nhật. PK ghép bài/chunk. |
 | `workbook_knowledge_map` | `question_id` — ID câu workbook (PK); `question_revision` — SHA-256 phiên bản câu đã rà soát; `knowledge_unit_id` — FK kiến thức; `review_status` — approved/rejected; `reviewed_at` — thời điểm rà soát. |
+| `lesson_images` | `name` — tên tệp ảnh (PK); `content_type` — PNG/JPEG/WEBP; `data` — nội dung ảnh, tối đa 2 MB; `created_at` — lúc tải lên. |
+| `source_images` | `key` — mã ảnh theo nguồn SGK/VBT (PK); `media_type` — JPEG/PNG; `data` — nội dung ảnh, tối đa 8 MB; `created_at` — lúc nạp. |
 
 `schema_migrations` là bảng kỹ thuật ghi nhận migration đã áp dụng; không phải dữ liệu nghiệp vụ. Một số API đọc/ghi dữ liệu JSON hoặc tệp trong catalog/filesystem (ví dụ nội dung workbook, ảnh, corpus được duyệt), nên không phải mọi dữ liệu trả về API đều nằm trong một bảng PostgreSQL.

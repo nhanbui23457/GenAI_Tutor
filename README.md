@@ -38,7 +38,7 @@ Copy-Item .env.example .env      # bỏ qua nếu đã có .env
 
 Trong `frontend/.env`, đặt `API_PROXY_TARGET=http://127.0.0.1:8000`.
 
-Chỉ với **database mới, trống**, chạy `.\.venv\Scripts\python.exe scripts/init_db.py` trong `backend/`. Không chạy trên database chung của nhóm.
+Chỉ với **database mới, trống**, chạy `.\.venv\Scripts\python.exe scripts/migrate.py --apply` trong `backend/`. Không chạy trên database chung của nhóm.
 
 ## Chạy
 
